@@ -591,6 +591,7 @@ tr.stat-mean td{background:linear-gradient(180deg,#ffeeb4,#ffe28f)!important;col
 
 /* ══ IKKINÇI BOĞLANIŞ, bir qatorli ranglar va ölçamlar ══ */
 .series2-wrap{margin:2px 0 12px;padding:10px 12px;border:1px dashed var(--accent-ring,#9fc0ff);border-radius:12px;background:rgba(255,255,255,.55)}
+.s1tag{color:var(--accent);font-weight:800}
 .series2-wrap .s2-title{font-size:12px;font-weight:800;color:var(--accent);margin-bottom:8px;text-transform:uppercase;letter-spacing:.4px}
 .s2-pick .seg{display:flex;gap:6px;flex-wrap:wrap}
 .s2-pick .seg-b{flex:1 1 120px;width:auto;padding:8px 12px;border-radius:10px;border:1px solid var(--border);background:#fff;font-weight:800;font-size:13px;cursor:pointer;color:var(--navy2)}
@@ -825,11 +826,11 @@ tr.stat-mean td{background:linear-gradient(180deg,#ffeeb4,#ffe28f)!important;col
         <div class="row2" style="align-items:flex-end"><label class="f"><span data-i="chTableLabel">Grafik uçun jadval</span><select id="chTable"></select></label><button type="button" class="btn btn-ghost btn-sm" id="btnDelChart" style="flex:0 0 auto">✕ <span data-i="delChartBtn">Grafikni öçiriş</span></button></div>
         <div class="desc" data-i="chartDesc">Ikki ustun orasidagi boğlaniş nuqtalarini çizing va mos keladigan approksimatsiya turini tanlang — dastur töğri çiziqni majburan çizmaydi.</div>
         <div class="opt-row" id="bestFitRow">
-          <span class="opt-label" data-i="bestFitLabel">Best Fit</span>
+          <span class="opt-label"><span data-i="bestFitLabel">Best Fit</span><span class="s1tag" style="display:none"> (1)</span></span>
           <label class="sw"><input type="checkbox" id="swBestFit"><span class="sw-state"></span><span class="sw-track"><span class="sw-knob"></span></span></label>
         </div>
         <div class="opt-row" id="smoothRow">
-          <span class="opt-label" data-i="smoothLabel">Nuqtalarni silliq çiziq bilan tutaştiriş</span>
+          <span class="opt-label"><span data-i="smoothLabel">Nuqtalarni silliq çiziq bilan tutaştiriş</span><span class="s1tag" style="display:none"> (1)</span></span>
           <label class="sw"><input type="checkbox" id="swSmooth"><span class="sw-state"></span><span class="sw-track"><span class="sw-knob"></span></span></label>
         </div>
         <div class="opt-row smooth-lvl" id="smoothLvlRow"><label class="f"><span><span data-i="smoothLvlLbl">Silliqlik darajasi</span><b class="rv"></b></span><input type="range" id="smoothLvl" min="0" max="10" step="0.1" value="3"></label></div>
@@ -909,6 +910,8 @@ tr.stat-mean td{background:linear-gradient(180deg,#ffeeb4,#ffe28f)!important;col
         </div>
         <div class="series2-wrap" id="series2Wrap" style="display:none">
           <div class="s2-title" data-i="series2Title">2-boğlaniş (shu grafikda)</div>
+          <div class="opt-row"><span class="opt-label" data-i="bestFitLabel2">Best Fit — 2-boğlaniş uçun</span><label class="sw"><input type="checkbox" id="swBestFit2"><span class="sw-state"></span><span class="sw-track"><span class="sw-knob"></span></span></label></div>
+          <div class="opt-row"><span class="opt-label" data-i="smoothLabel2">2-boğlaniş nuqtalarini silliq çiziq bilan tutaştiriş</span><label class="sw"><input type="checkbox" id="swSmooth2"><span class="sw-state"></span><span class="sw-track"><span class="sw-knob"></span></span></label></div>
           <div class="row3">
             <label class="f"><span data-i="xColLabel2">X öqi (ustun) — 2-boğlaniş</span><select id="xCol2"></select></label>
             <label class="f"><span data-i="yColLabel2">Y öqi (ustun) — 2-boğlaniş</span><select id="yCol2"></select></label>
@@ -1092,7 +1095,7 @@ const I18N = {
     addConstBtn:"Özgarmas qöşiş", constAdded:"Özgarmas qöşildi:", constNeed:"Özgarmas nomi va qiymatini kiriting.",
     constBadName:"Nom lotin yoki yunon harfi bilan boşlanib, harf, raqam yoki _ dan iborat bölişi kerak.",
     constTaken:"Bu nom band (özgarmas, ustun yoki funksiya nomi).", constErr:"Qiymatda xatolik:", constNotNum:"Qiymat aniq son bölişi kerak.",
-    bestFitLabel:"Best Fit", chartTitleInputLabel:"Grafik sarlavhasi (title) — ixtiyoriy", chartTitleInputPh:"masalan: Tezlikning vaqtga boğliqligi",
+    bestFitLabel:"Best Fit", bestFitLabel2:"Best Fit — 2-boğlaniş uçun", smoothLabel2:"2-boğlaniş nuqtalarini silliq çiziq bilan tutaştiriş", chartTitleInputLabel:"Grafik sarlavhasi (title) — ixtiyoriy", chartTitleInputPh:"masalan: Tezlikning vaqtga boğliqligi",
     greekBtn:"Yunon harflari", greekHint:"Harfni tanlang yoki LaTeX nomini yozing (\\mu, \\alpha, \\lambda ...) — u avtomatik yunon harfiga aylanadi.",
     statErrTitle:"Örtaça kvadratik va nazariy xatolik", statErrDesc:"Ustunni tanlang — dastur öşa ustunning örtaça qiymatini va örtaça kvadratik xatoligini hisoblaydi. Agar adabiyotdagi (nazariy) qiymat kiritilsa, undan nazariy (haqiqiy) xatolik ham hisoblanadi.",
     statColLabel:"Ustunni tanlang", theorValLabel:"Adabiyotdagi (nazariy) qiymat — ixtiyoriy", theorValPh:"masalan: 9.81",
@@ -1156,7 +1159,7 @@ const I18N = {
     addConstBtn:"Добавить константу", constAdded:"Константа добавлена:", constNeed:"Введите имя и значение константы.",
     constBadName:"Имя должно начинаться с латинской или греческой буквы и состоять из букв, цифр или _.",
     constTaken:"Это имя занято (константа, столбец или функция).", constErr:"Ошибка в значении:", constNotNum:"Значение должно быть конечным числом.",
-    bestFitLabel:"Best Fit", chartTitleInputLabel:"Заголовок графика (title) — необязательно", chartTitleInputPh:"например: Зависимость скорости от времени",
+    bestFitLabel:"Best Fit", bestFitLabel2:"Best Fit — для 2-й зависимости", smoothLabel2:"Соединить точки 2-й зависимости плавной линией", chartTitleInputLabel:"Заголовок графика (title) — необязательно", chartTitleInputPh:"например: Зависимость скорости от времени",
     greekBtn:"Греческие буквы", greekHint:"Выберите букву или введите имя в LaTeX (\\mu, \\alpha, \\lambda ...) — оно автоматически станет греческой буквой.",
     statErrTitle:"Средняя квадратичная и теоретическая погрешность", statErrDesc:"Выберите столбец — программа рассчитает его среднее значение и среднюю квадратичную погрешность. Если указано табличное (теоретическое) значение, будет рассчитана и теоретическая погрешность.",
     statColLabel:"Выберите столбец", theorValLabel:"Табличное (теоретическое) значение — необязательно", theorValPh:"например: 9.81",
@@ -1221,7 +1224,7 @@ const I18N = {
     addConstBtn:"Add constant", constAdded:"Constant added:", constNeed:"Enter the constant's name and value.",
     constBadName:"The name must start with a Latin or Greek letter and contain only letters, digits or _.",
     constTaken:"This name is taken (constant, column or function).", constErr:"Error in value:", constNotNum:"The value must be a finite number.",
-    bestFitLabel:"Best Fit", chartTitleInputLabel:"Chart title — optional", chartTitleInputPh:"e.g. Speed vs. time",
+    bestFitLabel:"Best Fit", bestFitLabel2:"Best Fit — for the 2nd relation", smoothLabel2:"Connect the 2nd relation's points with a smooth line", chartTitleInputLabel:"Chart title — optional", chartTitleInputPh:"e.g. Speed vs. time",
     greekBtn:"Greek letters", greekHint:"Pick a letter or type its LaTeX name (\\mu, \\alpha, \\lambda ...) — it is converted to the Greek letter automatically.",
     statErrTitle:"Root-mean-square and theoretical error", statErrDesc:"Pick a column — the app will compute its mean value and its root-mean-square error. If you enter a reference (theoretical) value, the theoretical error will also be computed.",
     statColLabel:"Select a column", theorValLabel:"Reference (theoretical) value — optional", theorValPh:"e.g.: 9.81",
@@ -1603,9 +1606,15 @@ function isUsableVarName(n){
   if(/^[\d.\s]+$/.test(n)) return false;
   return true;
 }
+const LATEX_SYM={cdot:'·',times:'×',pm:'±',mp:'∓',approx:'≈',neq:'≠',ne:'≠',leq:'≤',le:'≤',geq:'≥',ge:'≥',infty:'∞',circ:'°',degree:'°',partial:'∂',nabla:'∇',hbar:'ħ',ell:'ℓ',propto:'∝',to:'→',rightarrow:'→',ll:'≪',gg:'≫',sim:'∼',perp:'⊥',parallel:'∥',angle:'∠',ldots:'…',dots:'…',cdots:'⋯',prime:'′',div:'÷',ast:'∗',sum:'∑',int:'∫',prod:'∏',
+  sin:'sin',cos:'cos',tan:'tan',cot:'cot',ln:'ln',log:'log',exp:'exp',sinh:'sinh',cosh:'cosh',tanh:'tanh',arcsin:'arcsin',arccos:'arccos',arctan:'arctan',lim:'lim',min:'min',max:'max'};
 function latexToGreek(str){
   if(!str || str.indexOf('\\')<0) return str;
-  return str.replace(/\\([A-Za-z]+)/g,(m,n)=> Object.prototype.hasOwnProperty.call(GREEK_LATEX,n) ? GREEK_LATEX[n] : m);
+  return String(str)
+    .replace(/\\(?:mathrm|text|textrm|mathit|mathbf|operatorname)\s*\{([^{}]*)\}/g,'$1')
+    .replace(/\\(?:left|right)(?![A-Za-z])\s*\.?/g,'')
+    .replace(/\\[,;:]/g,'\u2009').replace(/\\!/g,'')
+    .replace(/\\([A-Za-z]+)/g,(m,n)=> Object.prototype.hasOwnProperty.call(GREEK_LATEX,n) ? GREEK_LATEX[n] : (Object.prototype.hasOwnProperty.call(LATEX_SYM,n) ? LATEX_SYM[n] : m));
 }
 const SUP_MAP={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻','+':''};
 function supExp(e){ return String(e).split('').map(ch=>SUP_MAP[ch]!==undefined?SUP_MAP[ch]:ch).join(''); }
@@ -1698,7 +1707,17 @@ function tokenize(expr, names){
     }
     if(ID_START_RE.test(c)){
       let j=i; while(j<s.length && ID_PART_RE.test(s[j])) j++;
+      if(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/.test(s.slice(i,j)) && !(names||[]).includes(s.slice(i,j))){ let k=i; while(k<j && !'⁰¹²³⁴⁵⁶⁷⁸⁹'.includes(s[k])) k++; j=k; }
       { const tk={t:'id',v:s.slice(i,j),a:i,b:j}; i=readIdx(tk,s,j); toks.push(tk); } continue;
+    }
+    if('×·⋅∙'.includes(c)){ toks.push({t:'op',v:'*',a:i,b:i+1}); i++; continue; }
+    if('−–—'.includes(c)){ toks.push({t:'op',v:'-',a:i,b:i+1}); i++; continue; }
+    if(c==='÷'){ toks.push({t:'op',v:'/',a:i,b:i+1}); i++; continue; }
+    if(c==='√'){ toks.push({t:'id',v:'sqrt',a:i,b:i+1}); i++; continue; }
+    if('⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺'.includes(c)){
+      const SUPD={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-','⁺':'+'};
+      let j=i, sg='', dg=''; while(j<s.length && '⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺'.includes(s[j])){ const m=SUPD[s[j]]; if(m==='-'||m==='+') sg=m; else dg+=m; j++; }
+      toks.push({t:'op',v:'^',a:i,b:j}); if(sg==='-') toks.push({t:'op',v:'-',a:i,b:j}); toks.push({t:'num',v:parseFloat(dg||'0'),a:i,b:j}); i=j; continue;
     }
     if('+-*/^()%'.includes(c)){ toks.push({t:'op',v:c,a:i,b:i+1}); i++; continue; }
     throw new Error("Notöğri belgi: '"+c+"'");
@@ -1718,12 +1737,19 @@ function parseExpr(tokens, vars){
       const fname=tk.v.toLowerCase();
       const FUNCS={sin:Math.sin,cos:Math.cos,tan:Math.tan,asin:Math.asin,acos:Math.acos,atan:Math.atan,
         sqrt:Math.sqrt,abs:Math.abs,exp:Math.exp,ln:Math.log,log:Math.log10,log10:Math.log10,floor:Math.floor,ceil:Math.ceil,round:Math.round};
-      if(peek() && peek().t==='op' && peek().v==='(' && FUNCS[fname]){
-        next();
-        const arg=parseAdd();
-        if(!peek()||peek().v!==')') throw new Error("')' kutilgan");
-        next();
-        return FUNCS[fname](arg);
+      if(FUNCS[fname]){
+        const _p0=pos; let pw=null;
+        if(peek() && peek().v==='^'){ next(); pw=parseUnary(); }          // sin^2(x)
+        if(peek() && peek().t==='op' && peek().v==='('){
+          next();
+          const arg=parseAdd();
+          if(!peek()||peek().v!==')') throw new Error("')' kutilgan");
+          next();
+          const fv=FUNCS[fname](arg);
+          return pw===null ? fv : Math.pow(fv,pw);
+        }
+        if(pw===null && !Object.prototype.hasOwnProperty.call(vars, tk.v) && peek() && (peek().t==='num'||peek().t==='id')){ return FUNCS[fname](parsePow()); }   // \sin x
+        pos=_p0;
       }
       if(tk.idx) return resolveIndexed(tk.idx.name, tk.idx.k);
       if(!Object.prototype.hasOwnProperty.call(vars, tk.v)){ const parts=splitKnown(tk.v, Object.keys(vars)); if(parts && parts.length>1) return parts.reduce((a,k)=>a*vars[k],1); throw new Error("Noma'lum özgaruvçi: "+tk.v); }
@@ -1791,20 +1817,25 @@ function richHTML(s){
     .replace(/\^(\{[^}]*\}|[-+−]?[\p{L}\p{N}]+)/gu,(m,a)=>'<sup>'+a.replace(/^\{|\}$/g,'')+'</sup>');
 }
 function splitEq(v){ const i=v.indexOf('='); return i<0 ? [v.trim(),''] : [v.slice(0,i).trim(), v.slice(i+1).trim()]; }
-// LaTeX → oddiy ifoda: \frac{a}{b}, \sqrt[n]{x}, \cdot, ^{..}, _{..}, \left( \right), \sin ...
+// LaTeX → oddiy ifoda: \frac{a}{b}, \frac12, \sqrt[n]{x}, \cdot, \times, ^{..}, _{..}, \left( \right), \mathrm{..}, \sin ...
 function texToPlain(s){
   s=String(s);
   if(!/[\\{}]/.test(s)) return s;
-  s=s.replace(/\\left|\\right|\\,|\\;|\\!|\\ /g,'').replace(/\\(cdot|times)\b/g,'*').replace(/\\div\b/g,'/').replace(/\\(dfrac|tfrac)\b/g,'\\frac');
-  const grp=i=>{ let d=0,j=i; for(;j<s.length;j++){ if(s[j]==='{') d++; else if(s[j]==='}' && --d===0) break; } return [s.slice(i+1,j), j+1]; };
+  s=s.replace(/\\left\s*\|/g,'abs(').replace(/\\right\s*\|/g,')').replace(/\\left\s*\[/g,'(').replace(/\\right\s*\]/g,')')
+     .replace(/\\(?:left|right)\s*\./g,'').replace(/\\left|\\right|\\,|\\;|\\:|\\!|\\ /g,'')
+     .replace(/\\(cdot|times|ast)(?![A-Za-z])/g,'*').replace(/\\div(?![A-Za-z])/g,'/').replace(/\\(dfrac|tfrac)(?![A-Za-z])/g,'\\frac')
+     .replace(/\\(?:mathrm|text|textrm|mathit|mathbf|operatorname)\s*\{([^{}]*)\}/g,'$1');
+  const grp=i=>{
+    if(s[i]!=='{'){ if(s[i]==='\\'){ const m=/^\\[A-Za-z]+/.exec(s.slice(i)); const t0=m?m[0]:s.slice(i,i+2); return [t0,i+t0.length]; } return [s[i]||'',i+1]; }
+    let d=0,j=i; for(;j<s.length;j++){ if(s[j]==='{') d++; else if(s[j]==='}' && --d===0) break; } return [s.slice(i+1,j), j+1]; };
   let out='', i=0;
   while(i<s.length){
     if(s.startsWith('\\frac',i)){ let j=i+5; while(s[j]===' ') j++; const [a,e1]=grp(j); let k=e1; while(s[k]===' ') k++; const [b,e2]=grp(k); out+='(('+texToPlain(a)+')/('+texToPlain(b)+'))'; i=e2; continue; }
-    if(s.startsWith('\\sqrt',i)){ let j=i+5, n=null; if(s[j]==='['){ const e=s.indexOf(']',j); n=s.slice(j+1,e); j=e+1; } const [a,e2]=grp(j); out+= n ? '(('+texToPlain(a)+')^(1/('+n+')))' : 'sqrt('+texToPlain(a)+')'; i=e2; continue; }
+    if(s.startsWith('\\sqrt',i)){ let j=i+5, n=null; while(s[j]===' ') j++; if(s[j]==='['){ const e=s.indexOf(']',j); n=s.slice(j+1,e); j=e+1; } while(s[j]===' ') j++; const [a,e2]=grp(j); out+= n ? '(('+texToPlain(a)+')^(1/('+n+')))' : 'sqrt('+texToPlain(a)+')'; i=e2; continue; }
     if((s[i]==='^'||s[i]==='_') && s[i+1]==='{'){ const [a,e]=grp(i+1); const inner=texToPlain(a); out+= s[i]==='^' ? '^('+inner+')' : '_'+inner.replace(/[^\p{L}\p{N}_]/gu,''); i=e; continue; }
     out+=s[i++];
   }
-  return out.replace(/\\(sin|cos|tan|ln|exp|log)\b/g,'$1').replace(/[{}]/g,'');
+  return out.replace(/\\(sin|cos|tan|ln|exp|log|sinh|cosh|tanh|arcsin|arccos|arctan)(?![A-Za-z])/g,'$1').replace(/[{}]/g,'');
 }
 // Noma'lum «ma» kabi nom — ma'lum o'zgaruvçilar ko'paytmasi (m·a) sifatida tüşuniladi
 function splitKnown(nm, keys){
@@ -1821,7 +1852,192 @@ function idTex(v){
   const one=x=>GREEK_REV[x]?'\\'+GREEK_REV[x]:([...x].length===1?x:'\\mathrm{'+x+'}');
   return one(base)+(sub?'_{'+one(sub)+'}':'');
 }
-function exprToTex(expr, names){
+/* ═══ BIRLAShGAN LaTeX: LaTeX qoidalari + faqat kasr uçun «/» ═══ */
+const MIX_FN=new Set(['sin','cos','tan','cot','sec','csc','arcsin','arccos','arctan','sinh','cosh','tanh','coth','ln','log','lg','exp','min','max','lim','det','deg','ker','gcd','sup','inf','arg','dim']);
+const MIX_FNPLAIN={asin:'\\arcsin',acos:'\\arccos',atan:'\\arctan',log10:'\\log_{10}'};
+const MIX_MUL=new Set(['cdot','times','ast','bullet','div','star']);
+const MIX_ADD=new Set(['pm','mp','oplus','ominus','cup','cap','vee','wedge','setminus']);
+const MIX_REL=new Set(['approx','neq','ne','leq','le','geq','ge','ll','gg','sim','simeq','propto','equiv','to','rightarrow','leftarrow','Rightarrow','Leftarrow','leftrightarrow','Leftrightarrow','longrightarrow','mapsto','cong','perp','parallel','in','notin','subset','supset','subseteq','doteq','asymp']);
+const MIX_RAW=new Set(['mathrm','text','textrm','textbf','mathbf','mathit','mathbb','mathcal','mathsf','operatorname','boldsymbol']);
+const MIX_ACC=new Set(['vec','hat','bar','dot','ddot','tilde','overline','underline','widehat','widetilde','overrightarrow']);
+const MIX_UCH={'×':'\\times ','·':'\\cdot ','⋅':'\\cdot ','÷':'\\div ','−':'-','–':'-','—':'-','≈':'\\approx ','≠':'\\neq ','≤':'\\leq ','≥':'\\geq ','→':'\\to ','∝':'\\propto ','±':'\\pm ','∓':'\\mp ','≪':'\\ll ','≫':'\\gg ','∼':'\\sim ','∞':'\\infty ','∂':'\\partial ','∇':'\\nabla ','°':'^{\\circ}','ħ':'\\hbar ','ℓ':'\\ell '};
+const MIX_SUPD={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-','⁺':'+'};
+function mixPre(s){
+  s=String(s).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+/g,m=>'^{'+[...m].map(c=>MIX_SUPD[c]).join('')+'}');
+  s=s.replace(/√\s*\(/g,'\\sqrt(').replace(/√\s*([\p{L}\p{N}.]+)/gu,'\\sqrt{$1}');
+  return s.replace(/[×·⋅÷−–—≈≠≤≥→∝±∓≪≫∼∞∂∇°ħℓ]/g,c=>MIX_UCH[c]);
+}
+function mixToTex(src, names){
+  const S=mixPre(src), keys=(names||[]).filter(Boolean); let i=0;
+  const ws=()=>{ while(i<S.length && /\s/.test(S[i])) i++; };
+  const ex=ch=>{ ws(); if(S[i]!==ch) throw new Error('mix:'+ch); i++; };
+  const cmdAt=()=>{ if(S[i]!=='\\') return null; const m=/^\\([A-Za-z]+)/.exec(S.slice(i,i+24)); return m?m[1]:null; };
+  const W=(o,min)=>o.p<min?'\\left('+o.s+'\\right)':o.s;
+  const J=(a,b)=> (/\\[A-Za-z]+$/.test(a) && /^[A-Za-z]/.test(b)) ? a+' '+b : a+b;
+  const one=x=>GREEK_REV[x]?'\\'+GREEK_REV[x]:x;
+  function identTex(v){
+    let pr=''; const pm=/(['′’]+)$/.exec(v); if(pm){ pr="'".repeat(pm[1].length); v=v.slice(0,-pm[1].length); }
+    const known=keys.includes(v);
+    if(!known) v=v.replace(/^[A-Za-z]+/,m=>Object.prototype.hasOwnProperty.call(GREEK_LATEX,m)?GREEK_LATEX[m]:m);
+    if(known || v.indexOf('_')>0 || /^\p{L}+\d+$/u.test(v)) return idTex(v)+pr;
+    const chars=[...v];
+    if(chars.length===1) return one(v)+pr;
+    return chars.map(one).reduce((a,b)=>J(a,b),'')+pr;
+  }
+  function grp(){
+    ws(); if(S[i]==='{'){ i++; const e=rel(); ex('}'); return e.s; }
+    const c=S[i]; if(c===undefined) throw new Error('mix:arg');
+    if(c==='\\'){ return atom().s; }
+    i++; return c;
+  }
+  function rawGrp(){
+    ws(); if(S[i]!=='{'){ const c=S[i++]; if(c===undefined) throw new Error('mix:raw'); return c; }
+    let d=0,j=i,out=''; for(;j<S.length;j++){ if(S[j]==='{'){ if(d++>0) out+='{'; } else if(S[j]==='}'){ if(--d===0) break; out+='}'; } else out+=S[j]; }
+    if(j>=S.length) throw new Error('mix:raw'); i=j+1; return out;
+  }
+  function scriptArg(){
+    ws(); const c=S[i]; if(c===undefined) throw new Error('mix:script');
+    if(c==='{'){ i++; const e=rel(); ex('}'); return e.s; }
+    if(c==='('){ i++; const e=rel(); ex(')'); return e.s; }
+    if(c==='-'||c==='+'){ i++; return c+scriptArg(); }
+    if(/[0-9.]/.test(c)){ const m=/^(?:\d+(?:\.\d+)?|\.\d+)/.exec(S.slice(i)); if(!m) throw new Error('mix:num'); i+=m[0].length; return m[0]; }
+    if(c==='\\'){ return atom().s; }
+    if(/\p{L}/u.test(c)){ const m=/^\p{L}[\p{M}]*/u.exec(S.slice(i)); i+=m[0].length; return one(m[0]); }
+    i++; return c;
+  }
+  function funcArg(base){
+    ws();
+    if(S[i]==='('){ i++; const e=rel(); ex(')'); return base+'\\left('+e.s+'\\right)'; }
+    const c=S[i]; if(c!==undefined && (/[\p{L}\p{N}.]/u.test(c) || (c==='\\' && !MIX_MUL.has(cmdAt()||'') && !MIX_ADD.has(cmdAt()||'') && !MIX_REL.has(cmdAt()||'') && cmdAt()!=='right'))){
+      const a=power(); return base+' '+a.s;
+    }
+    return base;
+  }
+  function atom(){
+    ws(); const c=S[i]; if(c===undefined) throw new Error('mix:end');
+    if(/[0-9]/.test(c) || (c==='.' && /[0-9]/.test(S[i+1]||''))){
+      const m=/^(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?/.exec(S.slice(i)); let s=m[0]; i+=s.length;
+      const em=/^(.*?)[eE]([+-]?\d+)$/.exec(s); if(em) s=em[1]+'\\times10^{'+em[2].replace('+','')+'}';
+      return {s,p:4};
+    }
+    if(c==='('){ i++; const e=rel(); ex(')'); return {s:'\\left('+e.s+'\\right)',p:4,in:e.s,fr:!!e.fr}; }
+    if(c==='['){ i++; const e=rel(); ex(']'); return {s:'\\left['+e.s+'\\right]',p:4,in:e.s}; }
+    if(c==='{'){ i++; const e=rel(); ex('}'); return {s:'{'+e.s+'}',p:4,in:e.s}; }
+    if(c==='|'){ i++; const e=rel(); ex('|'); return {s:'\\left|'+e.s+'\\right|',p:4}; }
+    if(c==='\\') return cmd();
+    if(/\p{L}/u.test(c)){
+      const m=/^\p{L}[\p{L}\p{N}\p{M}]*(?:_[\p{L}\p{N}\p{M}]+)*['′’]*/u.exec(S.slice(i)); let v=m[0]; i+=v.length;
+      const low=v.toLowerCase();
+      if(S[i]==='(' && (MIX_FNPLAIN[low]||MIX_FN.has(v)||['sqrt','abs','floor','ceil','round'].includes(low))){
+        i++; const a=rel(); ex(')');
+        if(low==='sqrt') return {s:'\\sqrt{'+a.s+'}',p:4};
+        if(low==='abs') return {s:'\\left|'+a.s+'\\right|',p:4};
+        if(MIX_FNPLAIN[low]) return {s:MIX_FNPLAIN[low]+'\\left('+a.s+'\\right)',p:4};
+        if(MIX_FN.has(v)) return {s:'\\'+v+'\\left('+a.s+'\\right)',p:4};
+        return {s:'\\mathrm{'+low+'}\\left('+a.s+'\\right)',p:4};
+      }
+      let s=identTex(v);
+      const ix=/^\[\s*(\d+)\s*\]/.exec(S.slice(i)); if(ix){ s+='['+ix[1]+']'; i+=ix[0].length; }
+      return {s,p:4};
+    }
+    i++; return {s:/[%#&$~^_]/.test(c)?'\\'+c:c,p:4};
+  }
+  function cmd(){
+    i++; let nm='';
+    if(/[A-Za-z]/.test(S[i]||'')){ while(/[A-Za-z]/.test(S[i]||'')) nm+=S[i++]; } else { nm=S[i++]||''; }
+    if(nm==='frac'||nm==='dfrac'||nm==='tfrac'){ const a=grp(), b=grp(); return {s:'\\frac{'+a+'}{'+b+'}',p:4}; }
+    if(nm==='sqrt'){
+      ws(); let deg=null; if(S[i]==='['){ const e=S.indexOf(']',i); if(e<0) throw new Error('mix:sqrt'); deg=S.slice(i+1,e); i=e+1; }
+      let a; ws(); if(S[i]==='('){ i++; const e=rel(); ex(')'); a=e.s; } else a=grp();
+      return {s:'\\sqrt'+(deg!==null?'['+deg+']':'')+'{'+a+'}',p:4};
+    }
+    if(nm==='left'){
+      const dl=()=>{ ws(); let d=S[i++]||''; if(d==='\\'){ const m=/^[A-Za-z]+/.exec(S.slice(i)); if(m){ d+=m[0]; i+=m[0].length; } else d+=S[i++]||''; return d+(/[A-Za-z]$/.test(d)?' ':''); } return d; };
+      const d1=dl(); const e=rel(); ws();
+      if(!S.startsWith('\\right',i)) throw new Error('mix:right'); i+=6; const d2=dl();
+      return {s:'\\left'+d1+e.s+'\\right'+d2,p:4,in:(d1==='('&&d2===')')?e.s:undefined,fr:(d1==='('&&d2===')')&&!!e.fr};
+    }
+    if(nm==='right') throw new Error('mix:right');
+    if(MIX_RAW.has(nm)){ const t0=rawGrp(); return {s:'\\'+nm+'{'+t0+'}',p:4}; }
+    if(MIX_ACC.has(nm)){ const a=grp(); return {s:'\\'+nm+'{'+a+'}',p:4}; }
+    if(nm===',' || nm===';' || nm===':' || nm==='!' || nm===' ' || nm==='\\') return {s:'\\'+nm,p:4,sp:true};
+    if(MIX_FN.has(nm)) return {s:'\\'+nm,p:4,fn:true};
+    if(/^[A-Za-z]+$/.test(nm)) return {s:'\\'+nm,p:4};
+    return {s:'\\'+nm,p:4};
+  }
+  function scripts(b){
+    let sup=null, sub=null;
+    for(;;){
+      ws(); const c=S[i];
+      if(c==='^'){ i++; const a=scriptArg(); sup = sup===null ? a : sup+'^{'+a+'}'; }
+      else if(c==='_'){ i++; const a=scriptArg(); sub = (sub===null) ? a : sub; }
+      else break;
+    }
+    if(sup===null && sub===null) return b;
+    let base=b.s; if(b.p<4) base='{'+base+'}';
+    return {s:base+(sub!==null?'_{'+sub+'}':'')+(sup!==null?'^{'+sup+'}':''),p:3,sc:true};
+  }
+  function power(){
+    const b=atom();
+    if(b.sp) return b;
+    if(b.fn){ const t1=scripts(b); const r=funcArg(t1.s); return scripts({s:r,p:4}); }
+    const r=scripts(b);
+    if(r===b && b.fr && b.in!==undefined) return {s:b.in,p:4,in:b.in};
+    return r;
+  }
+  function unary(){
+    ws(); const c=S[i];
+    if(c==='-'||c==='+'){ i++; const o=unary(); return {s:c+o.s,p:1.5}; }
+    const nm=cmdAt(); if(nm==='pm'||nm==='mp'){ i+=1+nm.length; const o=unary(); return {s:'\\'+nm+' '+o.s,p:1.5}; }
+    const r=power();
+    return r;
+  }
+  const startsFactor=()=>{
+    ws(); const c=S[i]; if(c===undefined) return false;
+    if(/[\p{L}\p{N}.(\[{]/u.test(c)) return true;
+    if(c==='\\'){ const nm=cmdAt(); if(nm===null) return /[,;:! ]/.test(S[i+1]||'')?true:/[{}%&#_$]/.test(S[i+1]||''); return !(MIX_MUL.has(nm)||MIX_ADD.has(nm)||MIX_REL.has(nm)||nm==='right'||nm==='end'); }
+    return false;
+  };
+  function mulE(){
+    let cur=unary();
+    for(;;){
+      ws(); const c=S[i]; if(c===undefined) break;
+      if(c==='*'){ i++; const r=unary(); cur={s:cur.s+'\\cdot '+r.s,p:2}; continue; }
+      if(c==='/'){ i++; const r=unary(); cur={s:'\\frac{'+(cur.in||cur.s)+'}{'+(r.in||r.s)+'}',p:4,fr:true}; continue; }
+      if(c==='%'){ i++; const r=unary(); cur={s:W(cur,2)+'\\bmod '+W(r,3),p:2}; continue; }
+      const nm=cmdAt();
+      if(nm && MIX_MUL.has(nm)){ i+=1+nm.length; const r=unary(); cur={s:cur.s+'\\'+nm+' '+r.s,p:2}; continue; }
+      if(startsFactor()){ const r=unary(); cur={s:J(cur.s,r.s),p:2}; continue; }
+      break;
+    }
+    return cur;
+  }
+  function addE(){
+    let cur=mulE();
+    for(;;){
+      ws(); const c=S[i];
+      if(c==='+'||c==='-'){ i++; const r=mulE(); cur={s:cur.s+c+r.s,p:1}; continue; }
+      const nm=cmdAt(); if(nm && MIX_ADD.has(nm)){ i+=1+nm.length; const r=mulE(); cur={s:cur.s+'\\'+nm+' '+r.s,p:1}; continue; }
+      break;
+    }
+    return cur;
+  }
+  function rel(){
+    let cur=addE();
+    for(;;){
+      ws(); const c=S[i];
+      if(c==='='||c==='<'||c==='>'){ i++; const r=addE(); cur={s:cur.s+' '+c+' '+r.s,p:0}; continue; }
+      if(c===','||c===';'){ i++; const r=addE(); cur={s:cur.s+c+'\\,'+r.s,p:0}; continue; }
+      const nm=cmdAt(); if(nm && MIX_REL.has(nm)){ i+=1+nm.length; const r=addE(); cur={s:cur.s+' \\'+nm+' '+r.s,p:0}; continue; }
+      break;
+    }
+    return cur;
+  }
+  const r=rel(); ws(); if(i<S.length) throw new Error('mix:rest');
+  return r.s;
+}
+
+function exprToTexLegacy(expr, names){
   const tk=tokenize(expr,names); let p=0; const pk=()=>tk[p], nx=()=>tk[p++], keys=names||[];
   const W=(o,min)=>o.p<min?'\\left('+o.s+'\\right)':o.s;
   const FN={sin:'\\sin',cos:'\\cos',tan:'\\tan',asin:'\\arcsin',acos:'\\arccos',atan:'\\arctan',ln:'\\ln',log:'\\log',log10:'\\log_{10}',exp:'\\exp'};
@@ -1861,11 +2077,15 @@ function exprToTex(expr, names){
   function add(){ let cur=mul(); while(pk() && pk().t==='op' && (pk().v==='+'||pk().v==='-')){ const o=nx().v; const r=mul(); cur={s:cur.s+o+r.s,p:1}; } return cur; }
   const r=add(); if(p<tk.length) throw 0; return r.s;
 }
+function exprToTex(expr, names){
+  try{ return mixToTex(expr, names); }catch(e){}
+  return exprToTexLegacy(expr, names);
+}
 function knownNames(){ return Object.values(getVarNamesMap()).concat(Object.keys(constVals)); }
 function texInto(el, expr){
   let tex=null; try{ tex=exprToTex(expr, knownNames()); }catch(e){}
   if(window.katex && tex){ try{ katex.render(tex, el, {throwOnError:false}); return; }catch(_){} }
-  el.innerHTML=richHTML(expr);
+  el.innerHTML=richHTML(latexToGreek(texToPlain(expr)));
 }
 const PREVS=[];
 function bindPreview(inpId, prevId){
@@ -1875,7 +2095,7 @@ function bindPreview(inpId, prevId){
     if(!sp[0] && !sp[1]) return;
     const nm=document.createElement('span'); nm.innerHTML=richHTML(texToPlain(sp[0]));
     pv.appendChild(nm);
-    if(sp[1]){ pv.appendChild(document.createTextNode(' = ')); const ex=document.createElement('span'); pv.appendChild(ex); texInto(ex, latexToGreek(texToPlain(sp[1]))); }
+    if(sp[1]){ pv.appendChild(document.createTextNode(' = ')); const ex=document.createElement('span'); pv.appendChild(ex); texInto(ex, sp[1]); }
   };
   inp.addEventListener('input',upd); PREVS.push(upd);
 }
@@ -1992,7 +2212,7 @@ function initPages(){
 function chartSnapshots(){
   const a=ACT;
   const out=charts.map(ch=>{ activate(ch); return {uid:ch.uid,name:ch.name||'',table:CQ('chTable').value,x:CQ('xCol').value,y:CQ('yCol').value,fit:CQ('fitType').value,custom:CQ('customFitFormula').value,x2:CQ('xCol2').value,y2:CQ('yCol2').value,fit2:CQ('fitType2').value,custom2:CQ('customFitFormula2').value,
-    sw:{swSeries2:CQ('swSeries2').checked,swBestFit:CQ('swBestFit').checked,swSmooth:CQ('swSmooth').checked,swLegend:CQ('swLegend').checked,swPoints:CQ('swPoints').checked},st:Object.fromEntries(CH_STYLE_IDS.map(k=>[k,CQ(k).value])),plotted:!!lastFit,ui:chartUI,leg:legendState}; });
+    sw:{swSeries2:CQ('swSeries2').checked,swBestFit:CQ('swBestFit').checked,swSmooth:CQ('swSmooth').checked,swBestFit2:CQ('swBestFit2').checked,swSmooth2:CQ('swSmooth2').checked,swLegend:CQ('swLegend').checked,swPoints:CQ('swPoints').checked},st:Object.fromEntries(CH_STYLE_IDS.map(k=>[k,CQ(k).value])),plotted:!!lastFit,ui:chartUI,leg:legendState}; });
   if(a) activate(a); return out;
 }
 function restoreCharts(list,idMap){
@@ -2008,7 +2228,9 @@ function restoreCharts(list,idMap){
     if(cs.fit) CQ('fitType').value=cs.fit; CQ('customFitFormula').value=cs.custom||'';
     if(cs.x2 && idMap[cs.x2]) CQ('xCol2').value=idMap[cs.x2]; if(cs.y2 && idMap[cs.y2]) CQ('yCol2').value=idMap[cs.y2];
     if(cs.fit2) CQ('fitType2').value=cs.fit2; CQ('customFitFormula2').value=cs.custom2||''; updateFitControlsVisibility();
-    Object.keys(cs.sw||{}).forEach(id=>{ const el=CQ(id); if(el) el.checked=!!cs.sw[id]; }); syncSwitches(); try{ syncSeries2UI(); }catch(e){}
+    Object.keys(cs.sw||{}).forEach(id=>{ const el=CQ(id); if(el) el.checked=!!cs.sw[id]; });
+    if(cs.sw && cs.sw.swBestFit2===undefined){ CQ('swBestFit2').checked=!!cs.sw.swBestFit; CQ('swSmooth2').checked=!!cs.sw.swSmooth; }   // eski saqlangan loyihalar: 2-boğlaniş 1-nikidek
+    ACT.s2Init=true; updateFitControlsVisibility(); syncSwitches(); try{ syncSeries2UI(); }catch(e){}
     Object.keys(cs.st||{}).forEach(k=>{ const el=CQ(k); if(el) el.value=cs.st[k]; }); updRv();
     if(cs.plotted){ CQ('btnPlot').click(); chartUI=Object.assign({},chartUI,cs.ui||{}); legendState=Object.assign({},legendState,cs.leg||{}); try{ drawChart(); }catch(e){} }
   });
@@ -2063,7 +2285,7 @@ function renderChartTabs(){
 /* ═══ BIR NEÇTA GRAFIK (har birining öz holati; faol grafikka almaştirilib işlanadi) ═══ */
 let charts=[], ACT=null, chartSeq=0; const CHBIND=[];
 CHBIND.push(()=>bindChartStyle());
-const CH_IDS=['swPoints','chShape','ptEvery','ptSize','ptColor','lnWidth','fitColor','smoothColor','btnStyleReset','swBestFit','fitCanvas','fitType','btnSaveImg','swSmooth','chartTitleHint','chartHover','fitTypeWrap','customFitWrap','fitEq','fitStats','btnPlot','xCol','yCol','customFitFormula','swLegend','chartMsg','chartStage','chTable','btnDelChart','smoothLvl','smoothLvlRow','ptTools','ptSel','ptSelCount','ptEvery2','ptSel2','ptLegVals2','swSeries2','series2Wrap','xCol2','yCol2','fitType2','fitTypeWrap2','customFitWrap2','customFitFormula2','styleSeriesWrap','styleSeries1','styleSeries2','ptSize2','ptColor2','lnWidth2','fitColor2','smoothColor2','btnPtPick','btnPtMax','btnPtMin','btnPtAll','btnPtNone','chW','chH','chRzE','chRzS','chRzSE','gridX','gridY','ptLegVals','fitOverlay','extraX','btnPtAdd','btnExtraClear','btnLegRestore'];
+const CH_IDS=['swPoints','chShape','ptEvery','ptSize','ptColor','lnWidth','fitColor','smoothColor','btnStyleReset','swBestFit','swBestFit2','swSmooth2','fitCanvas','fitType','btnSaveImg','swSmooth','chartTitleHint','chartHover','fitTypeWrap','customFitWrap','fitEq','fitStats','btnPlot','xCol','yCol','customFitFormula','swLegend','chartMsg','chartStage','chTable','btnDelChart','smoothLvl','smoothLvlRow','ptTools','ptSel','ptSelCount','ptEvery2','ptSel2','ptLegVals2','swSeries2','series2Wrap','xCol2','yCol2','fitType2','fitTypeWrap2','customFitWrap2','customFitFormula2','styleSeriesWrap','styleSeries1','styleSeries2','ptSize2','ptColor2','lnWidth2','fitColor2','smoothColor2','btnPtPick','btnPtMax','btnPtMin','btnPtAll','btnPtNone','chW','chH','chRzE','chRzS','chRzSE','gridX','gridY','ptLegVals','fitOverlay','extraX','btnPtAdd','btnExtraClear','btnLegRestore'];
 function newChartState(){ return {lastFit:null, chartUI:{title:'',xOv:null,yOv:null,legData:'',legFit:'',legSmooth:'',regions:{},legRows:[],legDefaults:{}}, legendState:{pos:null,preset:'auto'}, legendRect:null, chartEditor:null}; }
 function activate(ch){
   if(ACT===ch) return;
@@ -3468,14 +3690,18 @@ function updateFitControlsVisibility(){
   const ftw=CQ('fitTypeWrap'); if(ftw) ftw.style.display = on ? '' : 'none';
   const cw=CQ('customFitWrap');
   if(cw) cw.style.display = (on && CQ('fitType').value==='custom') ? 'block' : 'none';
-  const ftw2=CQ('fitTypeWrap2'); if(ftw2) ftw2.style.display = on ? '' : 'none';
-  const cw2=CQ('customFitWrap2'); if(cw2) cw2.style.display = (on && CQ('fitType2').value==='custom') ? 'block' : 'none';
+  const on2=fitOn('2');
+  const ftw2=CQ('fitTypeWrap2'); if(ftw2) ftw2.style.display = on2 ? '' : 'none';
+  const cw2=CQ('customFitWrap2'); if(cw2) cw2.style.display = (on2 && CQ('fitType2').value==='custom') ? 'block' : 'none';
 }
 CHBIND.push(()=>CQ('fitType').addEventListener('change', updateFitControlsVisibility));
 CHBIND.push(()=>CQ('fitType2').addEventListener('change', updateFitControlsVisibility));
 
 /* ═══ IKKINÇI BOĞLANIŞ: bitta grafikda 2 ta boğlaniş ═══ */
 function activeS2(){ return (lastFit && lastFit.s2 && CQ('swSeries2') && CQ('swSeries2').checked) ? lastFit.s2 : null; }
+// Har bir boğlaniş uçun Best Fit va tutaştiruvçi çiziq alohida yoqiladi: k='' — 1-boğlaniş, k='2' — 2-boğlaniş
+function fitOn(k){ const el=CQ(k==='2'?'swBestFit2':'swBestFit'); return !!(el && el.checked); }
+function smoothOn(k){ const el=CQ(k==='2'?'swSmooth2':'swSmooth'); return !!(el && el.checked); }
 function setStyleSeries(k){
   if(!ACT) return; ACT.root.dataset.sty = (k==='2' && CQ('swSeries2') && CQ('swSeries2').checked) ? '2' : '1';
   const cur=ACT.root.dataset.sty;
@@ -3487,6 +3713,7 @@ function syncSeries2UI(){
   const on=CQ('swSeries2').checked;
   CQ('series2Wrap').style.display = on ? '' : 'none';
   CQ('styleSeriesWrap').style.display = on ? '' : 'none';
+  ACT.root.querySelectorAll('.s1tag').forEach(e=>{ e.style.display = on ? '' : 'none'; });
   setStyleSeries(on ? (ACT.root.dataset.sty||'1') : '1');
   updateFitControlsVisibility();
 }
@@ -3494,6 +3721,9 @@ CHBIND.push(()=>{
   CQ('styleSeries1').addEventListener('click',()=>setStyleSeries('1'));
   CQ('styleSeries2').addEventListener('click',()=>setStyleSeries('2'));
   CQ('swSeries2').addEventListener('change',()=>{
+    if(CQ('swSeries2').checked && !ACT.s2Init){      // birinçi marta yoqilganda 2-boğlaniş 1-nikidek boshlanadi, keyin mustaqil özgartiriladi
+      ACT.s2Init=true; CQ('swBestFit2').checked=CQ('swBestFit').checked; CQ('swSmooth2').checked=CQ('swSmooth').checked; syncSwitches(); updateFitControlsVisibility(); syncExtraUI();
+    }
     syncSeries2UI();
     if(!lastFit) return;
     if(CQ('swSeries2').checked) CQ('btnPlot').click();      // yoqilganda ikkinçi boğlanişni ham hisoblab çizadi
@@ -3510,7 +3740,7 @@ function refreshChartUI(){
     try{ lastFit.fit=computeFit(lastFit.xs, lastFit.ys, lastFit.fitType, lastFit.customFormula); }
     catch(e){ lastFit.fitFailed=true; setChartMsg(t('fitFailedNote')+' '+e.message, 'err'); }
   }
-  if(sw.checked && lastFit.s2 && !lastFit.s2.fit && !lastFit.s2.fitFailed){
+  if(fitOn('2') && lastFit.s2 && !lastFit.s2.fit && !lastFit.s2.fitFailed){
     try{ lastFit.s2.fit=computeFit(lastFit.s2.xs, lastFit.s2.ys, lastFit.s2.fitType, lastFit.s2.customFormula); }
     catch(e){ lastFit.s2.fitFailed=true; setChartMsg(t('fitFailedNote')+' '+e.message, 'err'); }
   }
@@ -3528,7 +3758,7 @@ function refreshChartUI(){
   const eqL=[], stH=[];
   sers.forEach((S,k)=>{
     const pre = sers.length>1 ? (k+1)+') ' : '';
-    const f = (sw.checked && S.fit) ? S.fit : null;
+    const f = ((k===0 ? sw.checked : fitOn('2')) && S.fit) ? S.fit : null;
     if(f){
       const usedLabel = f.auto ? ` — ${fitTypeLabel(f.type)} ${t('autoUsed')}` : '';
       eqL.push(pre+`${f.equation}   (R² = ${f.r2.toFixed(4)})${usedLabel}`);
@@ -3568,7 +3798,7 @@ CHBIND.push(()=>CQ('btnPlot').addEventListener('click',()=>{
     if(pts2.length<2){ setChartMsg(t('needPoints'), 'err'); return; }
     const xs2=pts2.map(q=>q[0]), ys2=pts2.map(q=>q[1]), fitType2=CQ('fitType2').value, customFormula2=CQ('customFitFormula2').value;
     let fit2=null;
-    if(CQ('swBestFit').checked){ try{ fit2=computeFit(xs2, ys2, fitType2, customFormula2); }catch(e){ fitErr2=e; } }
+    if(fitOn('2')){ try{ fit2=computeFit(xs2, ys2, fitType2, customFormula2); }catch(e){ fitErr2=e; } }
     s2={xs:xs2,ys:ys2,fit:fit2,fitType:fitType2,customFormula:customFormula2,fitFailed:!!fitErr2,xid:xid2,yid:yid2,xLabel:axisLabel(findCol(xid2)),yLabel:axisLabel(findCol(yid2))};
   }
   setChartMsg((fitErr||fitErr2) ? (t('fitFailedNote')+' '+(fitErr?fitErr.message:fitErr2.message)) : '', 'err');
@@ -3579,6 +3809,7 @@ CHBIND.push(()=>CQ('btnPlot').addEventListener('click',()=>{
   CQ('btnSaveImg').style.display='inline-flex';
 }));
 CHBIND.push(()=>CQ('swBestFit').addEventListener('change', ()=>{ if(lastFit) lastFit.fitFailed=false; updateFitControlsVisibility(); refreshChartUI(); }));
+CHBIND.push(()=>CQ('swBestFit2').addEventListener('change', ()=>{ if(lastFit && lastFit.s2) lastFit.s2.fitFailed=false; updateFitControlsVisibility(); refreshChartUI(); }));
 
 function roundRectPath(ctx,x,y,w,h,r){
   ctx.beginPath();
@@ -3597,7 +3828,7 @@ function drawChart(){
   if(!lastFit) return;
   const {xs,ys,fit}=lastFit;
   const S2=activeS2(); if(!S2) lastFit.ptPos2=null;
-  const showFit2=!!(S2 && S2.fit && CQ('swBestFit').checked);
+  const showFit2=!!(S2 && S2.fit && fitOn('2'));
   const cxo=findCol(lastFit.xid), cyo=findCol(lastFit.yid);
   const cxo2=S2?findCol(S2.xid):null, cyo2=S2?findCol(S2.yid):null;
   const xLabel=cxo?axisLabel(cxo):lastFit.xLabel, yLabel=cyo?axisLabel(cyo):lastFit.yLabel;
@@ -3713,7 +3944,8 @@ function drawChart(){
   YL.draw(-YL.w/2, 0); ctx.restore();
   { const rh=Math.max(YL.w+12,110); chartUI.regions.y={x:yBaseX-Math.max(YL.a,12)-4, y:yCy-rh/2, w:Math.max(YL.a,12)+Math.max(YL.d,6)+8, h:rh}; }
 
-  const showSmooth = !!(CQ('swSmooth') && CQ('swSmooth').checked);
+  const showSmooth = smoothOn('');
+  const showSmooth2 = !!(S2 && smoothOn('2'));
   const sty=chartStyle();
   const fit2v=x=>S2&&S2.fit?S2.fit.predict(x):NaN;
   ctx.save(); ctx.beginPath(); ctx.rect(padL, padT, W-padL-padR, H-pad-padT); ctx.clip();   // egri chiziq grafikdan tashqariga chiqmasin
@@ -3748,7 +3980,7 @@ function drawChart(){
 
   // ── 2-boğlaniş: silliq çiziq va best fit ──
   if(S2){
-    if(showSmooth){
+    if(showSmooth2){
       const sp2=smoothCurve(S2.xs,S2.ys);
       if(sp2 && sp2.length>1){
         ctx.strokeStyle=sty.smoothColor2; ctx.lineWidth=sty.lw2; ctx.lineJoin='round'; ctx.lineCap='round';
@@ -3838,8 +4070,8 @@ function drawChart(){
   const showSelVals2=(lvMode2==='x'||lvMode2==='y'||lvMode2==='xy') && legPts2.length>0;
   const legHid=chartUI.legHidden||{};
   const legAny=(showFit&&!legHid.legFit)||(showSmooth&&!legHid.legSmooth)||(showSelVals&&!legHid.legSel)||(sty.pts&&!legHid.legData&&(legHid.legFit||legHid.legSmooth||legHid.legSel))
-    ||(showFit2&&!legHid.legFit2)||(showSmooth&&S2&&!legHid.legSmooth2)||(showSelVals2&&!legHid.legSel2)||(!!S2&&sty.pts&&(!legHid.legData||!legHid.legData2));
-  lastFit.legRestoreNeeded=!!(legOn && (showFit||showSmooth||showSelVals||showSelVals2||!!S2) && !legAny);
+    ||(showFit2&&!legHid.legFit2)||(showSmooth2&&!legHid.legSmooth2)||(showSelVals2&&!legHid.legSel2)||(!!S2&&sty.pts&&(!legHid.legData||!legHid.legData2));
+  lastFit.legRestoreNeeded=!!(legOn && (showFit||showSmooth||showFit2||showSmooth2||showSelVals||showSelVals2||!!S2) && !legAny);
   if(legOn && legAny){
     const lv=k=>latexToGreek((chartUI[k]||'').trim());
     const hdr=c=>c?latexToGreek(c.header):'';
@@ -3852,7 +4084,7 @@ function drawChart(){
     if(S2){
       if(sty.pts && !legHid.legData2) legendItems.push({key:'legData2', kind:'point', color:sty.ptColor2, label:lv('legData2')||dataDef2});
       if(showFit2 && !legHid.legFit2) legendItems.push({key:'legFit2', kind:'line', color:sty.fitColor2, label:lv('legFit2')||S2.fit.equation.replace(/\s{3}\(/,'\n(')});
-      if(showSmooth && !legHid.legSmooth2) legendItems.push({key:'legSmooth2', kind:'line', color:sty.smoothColor2, label:lv('legSmooth2')||(t('legendSmooth')+' (2)')});
+      if(showSmooth2 && !legHid.legSmooth2) legendItems.push({key:'legSmooth2', kind:'line', color:sty.smoothColor2, label:lv('legSmooth2')||(t('legendSmooth')+' (2)')});
     }
     const selText=(lp, mode, nx, ny)=>{
       const cap=36, byX=(p,q)=>p.x-q.x; let pts=lp.slice().sort(byX);
@@ -3900,6 +4132,8 @@ function drawChart(){
         if(S2) S2.xs.forEach((x,i)=>pts.push([sx(x), sy(S2.ys[i])]));
         if(showFit && fit){ for(let i=0;i<=60;i++){ const xv=X0+(X1-X0)*i/60, yv=fit.predict(xv); if(isFinite(yv)) pts.push([sx(xv), sy(yv)]); } }
         if(showSmooth){ const sp=smoothCurve(xs,ys); if(sp) sp.forEach((q,i)=>{ if(i%3===0) pts.push([sx(q[0]), sy(q[1])]); }); }
+        if(showFit2 && S2 && S2.fit){ for(let i=0;i<=60;i++){ const xv=X0+(X1-X0)*i/60, yv=S2.fit.predict(xv); if(isFinite(yv)) pts.push([sx(xv), sy(yv)]); } }
+        if(showSmooth2){ const sp2=smoothCurve(S2.xs,S2.ys); if(sp2) sp2.forEach((q,i)=>{ if(i%3===0) pts.push([sx(q[0]), sy(q[1])]); }); }
         let bestN=Infinity; pr='tl';
         ['tl','tr','bl','br'].forEach(c=>{
           const bx=corners[c][0], by=corners[c][1]; let cnt=0;
@@ -4587,7 +4821,7 @@ function syncPtBtns(){
 }
 function syncExtraUI(){
   if(!ACT) return;
-  const sw=CQ('swSmooth'), lr=CQ('smoothLvlRow'); if(sw&&lr) lr.style.display=sw.checked?'':'none';
+  const sw=CQ('swSmooth'), lr=CQ('smoothLvlRow'); if(sw&&lr) lr.style.display=(sw.checked || (CQ('swSeries2').checked && smoothOn('2')))?'':'none';
   const pw=CQ('swPoints'), pt=CQ('ptTools'); if(pw&&pt) pt.style.display=pw.checked?'':'none';
   updPtCount();
   try{ syncSeries2UI(); }catch(e){}
@@ -4620,7 +4854,7 @@ function initPtTools(){
   CQ('btnPtMin').addEventListener('click',grp('min'));
   CQ('btnPtAll').addEventListener('click',grp('all'));
   CQ('btnPtNone').addEventListener('click',()=>{ ensureSel(); setPtSel(new Set()); redo(); });
-  ['swSmooth','swPoints'].forEach(id=>CQ(id).addEventListener('change',syncExtraUI));
+  ['swSmooth','swSmooth2','swPoints'].forEach(id=>CQ(id).addEventListener('change',syncExtraUI));
   ['ptEvery','ptEvery2'].forEach(id=>CQ(id).addEventListener('change',()=>{ if(CQ(id).value!=='sel'){ setPick(false); if(lastFit) lastFit.hoverIdx=-1; } syncPtBtns(); }));
   CQ('styleSeries1').addEventListener('click',()=>{ if(stage.classList.contains('picking')) setPick(false); if(lastFit) lastFit.hoverIdx=-1; });
   CQ('styleSeries2').addEventListener('click',()=>{ if(stage.classList.contains('picking')) setPick(false); if(lastFit) lastFit.hoverIdx=-1; });
@@ -4659,7 +4893,7 @@ function initChartResize(){
 function initChartExtras(){
   const redraw=()=>{ if(lastFit) drawChart(); };
   CQ('swLegend').addEventListener('change',()=>{ if(CQ('swLegend').checked) chartUI.legHidden={}; });   // legend qayta yoqilsa — hamma qator qaytadi
-  ['swSmooth','swLegend'].forEach(id=>CQ(id).addEventListener('change', redraw));
+  ['swSmooth','swSmooth2','swLegend'].forEach(id=>CQ(id).addEventListener('change', redraw));
   // nazariy qiymat darajasi (faqat son, minus)
   document.getElementById('theorExp').addEventListener('input',e=>{ e.target.value=e.target.value.replace(/[−–—]/g,'-').replace(/[^0-9+-]/g,''); });
   initChartInteractive();
@@ -4697,15 +4931,36 @@ function initVideoUI(){
 /* ════════════════════════════════════════════════
    BOY MATN: kasr (a/b), daraja (x^2), indeks (x_1) — grafik o'q nomlari uchun
    ════════════════════════════════════════════════ */
-const RT_SEP = ' +-−=*·×,;:/^_()';
+const RT_SEP = ' +-−=*·×,;:/^_(){}\\';
 function rtIsNumeric(n){ return !!n && n.k==='t' && /^[\d.]+$/.test(n.s); }
-function rtUnwrap(n){ return n.k==='group' ? n.inner : n; }
+function rtUnwrap(n){ return (n.k==='group'||n.k==='bgroup') ? n.inner : n; }
 // mode: 'all' — hamma a/b kasr bo'ladi; 'num' — faqat suratida raqam bo'lsa (1/m^2); aks holda m/s ko'rinishida qoladi
 function rtParse(S, mode){
   let i = 0;
+  function barg(){
+    while(S[i]===' ') i++;
+    if(S[i]==='{'){ i++; const inner=parseRow('}'); if(S[i]==='}') i++; return {k:'bgroup', inner}; }
+    if(S[i]==='\\'){ const c=cmd(); return c||{k:'t',s:''}; }
+    if(i>=S.length) return {k:'t',s:''};
+    const ch=S[i++]; return {k:'t',s:ch};
+  }
+  function cmd(){
+    i++; let nm='';
+    if(/[A-Za-z]/.test(S[i]||'')){ while(/[A-Za-z]/.test(S[i]||'')) nm+=S[i++]; } else { nm=S[i]||''; i++; }
+    if(nm==='frac'||nm==='dfrac'||nm==='tfrac'){ const a=barg(), b=barg(); return {k:'frac', n:a, d:b}; }
+    if(nm==='sqrt'){
+      let deg=null; if(S[i]==='['){ const e=S.indexOf(']',i); if(e>0){ deg={k:'t',s:S.slice(i+1,e)}; i=e+1; } }
+      return {k:'rad', deg, inner:barg()};
+    }
+    if(nm==='' || /^[{}%&#_$]$/.test(nm)) return {k:'t', s:nm};
+    if(nm==='\\') return {k:'t', s:' '};
+    return {k:'t', s:nm};
+  }
   function parseOperand(){
     let base;
-    if(S[i]==='('){
+    if(S[i]==='{'){ i++; const inner=parseRow('}'); if(S[i]==='}') i++; base={k:'bgroup', inner}; }
+    else if(S[i]==='\\'){ base=cmd(); }
+    else if(S[i]==='('){
       i++; const inner=parseRow(')'); if(S[i]===')') i++;
       base = {k:'group', inner};
     } else {
@@ -4721,9 +4976,11 @@ function rtParse(S, mode){
     while(S[i]==='^' || S[i]==='_'){
       const kind=S[i]; i++;
       let arg=null;
-      if(S[i]==='('){ i++; arg=parseRow(')'); if(S[i]===')') i++; }
+      if(S[i]==='{'){ i++; arg=parseRow('}'); if(S[i]==='}') i++; }
+      else if(S[i]==='\\'){ arg=cmd(); }
+      else if(S[i]==='('){ i++; arg=parseRow(')'); if(S[i]===')') i++; }
       else {
-        const mm=/^[+\-−]?(?:\d+(?:\.\d+)?|[^\s+\-−=*·×,;:/^_()\d]+\d*)/.exec(S.slice(i));
+        const mm=/^[+\-−]?(?:\d+(?:\.\d+)?|[^\s+\-−=*·×,;:/^_(){}\\\d]+\d*)/.exec(S.slice(i));
         if(!mm){ i--; break; }
         arg={k:'t', s:mm[0].replace('-','−')}; i+=mm[0].length;
       }
@@ -4737,6 +4994,7 @@ function rtParse(S, mode){
       const c=S[i];
       if(stop && c===stop) break;
       if(c===' '){ if(!(items.length && items[items.length-1].s===' ')) items.push({k:'t', s:' '}); i++; continue; }
+      if(c==='}' && !stop){ i++; continue; }
       if(c==='+'||c==='-'||c==='−'||c==='='){ items.push({k:'op', s:c==='-'?'−':c}); i++; continue; }
       if(c==='*'||c==='·'||c==='×'){ items.push({k:'op', s:c==='*'?'·':c}); i++; continue; }
       let left=parseOperand();
@@ -4770,6 +5028,19 @@ function rtLay(ctx, node, fs, bold){
       let w=0, a=fs*0.76, d=fs*0.24;
       parts.forEach(p=>{ w+=p.w; a=Math.max(a,p.a); d=Math.max(d,p.d); });
       return {w, a, d, draw:(x,y)=>{ let cx=x; parts.forEach(p=>{ p.draw(cx,y); cx+=p.w; }); }};
+    }
+    case 'bgroup': return rtLay(ctx,node.inner,fs,bold);
+    case 'rad': {
+      const inn=rtLay(ctx,rtUnwrap(node.inner),fs,bold), dg=node.deg?rtLay(ctx,node.deg,fs*0.55,bold):null;
+      const tick=fs*0.62, gap=fs*0.14, dgw=dg?Math.max(0,dg.w-tick*0.45):0;
+      const w=dgw+tick+inn.w+3;
+      return {w, a:inn.a+gap+1.5, d:inn.d, draw:(x,y)=>{
+        const x0=x+dgw, top=y-inn.a-gap, bot=y+inn.d*0.55+fs*0.04;
+        ctx.save(); ctx.strokeStyle=ctx.fillStyle; ctx.lineWidth=Math.max(1,fs*0.075); ctx.lineJoin='round'; ctx.lineCap='round';
+        ctx.beginPath(); ctx.moveTo(x0,y-fs*0.3); ctx.lineTo(x0+tick*0.22,y-fs*0.38); ctx.lineTo(x0+tick*0.5,bot); ctx.lineTo(x0+tick,top); ctx.lineTo(x0+tick+inn.w+2,top); ctx.stroke(); ctx.restore();
+        if(dg) dg.draw(x, top+dg.a+fs*0.12);
+        inn.draw(x0+tick+1,y);
+      }};
     }
     case 'group': {
       const o=rtLay(ctx,{k:'t',s:'('},fs,bold), c=rtLay(ctx,{k:'t',s:')'},fs,bold), inn=rtLay(ctx,node.inner,fs,bold);
@@ -4828,7 +5099,7 @@ function splitNameUnit(raw){
   let depth=0, idx=-1;
   for(let i=0;i<raw.length;i++){
     const ch=raw[i];
-    if(ch==='(') depth++; else if(ch===')') depth=Math.max(0,depth-1);
+    if(ch==='('||ch==='{') depth++; else if(ch===')'||ch==='}') depth=Math.max(0,depth-1);
     else if(ch===',' && depth===0) idx=i;
   }
   if(idx<0) return {name:raw.trim(), unit:''};
@@ -5874,11 +6145,13 @@ const REP_GREEK_RE=new RegExp('(?<![\\p{L}\\p{N}])('+Object.keys(GREEK_LATEX).so
 function repFormulaTex(str){
   str=String(str||'').trim(); if(!str) return '';
   const names=knownNames();
+  try{ return mixToTex(str,names); }catch(e){}
   return str.split('=').map(p=>{
     p=p.trim(); if(!p) return '';
+    try{ return mixToTex(p,names); }catch(e){}
     if(/\\/.test(p)) return p;
     p=p.replace(REP_GREEK_RE,m=>GREEK_LATEX[m]);
-    try{ return exprToTex(p,names); }catch(e){}
+    try{ return exprToTexLegacy(p,names); }catch(e){}
     return '\\text{'+p.replace(/[\\{}^_%#&$~]/g,m=>'\\'+m)+'}';
   }).join(' = ');
 }
@@ -6020,7 +6293,8 @@ function texToOmml(tex, sz){
   const WR='<w:rPr><w:rFonts w:ascii="Cambria Math" w:hAnsi="Cambria Math" w:cs="Times New Roman"/><w:sz w:val="'+sz+'"/><w:szCs w:val="'+sz+'"/></w:rPr>';
   const run=(txt,sty)=>'<m:r>'+(sty?'<m:rPr><m:sty m:val="'+sty+'"/></m:rPr>':'')+WR+'<m:t xml:space="preserve">'+esc(txt)+'</m:t></m:r>';
   const FUNCS=['sin','cos','tan','cot','ln','log','exp','arcsin','arccos','arctan','sinh','cosh','tanh','min','max','lim'];
-  const SYM={cdot:'⋅',times:'×',div:'÷',pm:'±',approx:'≈',neq:'≠',leq:'≤',geq:'≥',infty:'∞',partial:'∂',nabla:'∇',degree:'°',circ:'°',to:'→',rightarrow:'→'};
+  const SYM={cdot:'⋅',times:'×',div:'÷',pm:'±',approx:'≈',neq:'≠',leq:'≤',geq:'≥',infty:'∞',partial:'∂',nabla:'∇',degree:'°',circ:'°',to:'→',rightarrow:'→',mp:'∓',ll:'≪',gg:'≫',sim:'∼',propto:'∝',hbar:'ħ',ell:'ℓ',perp:'⊥',parallel:'∥',angle:'∠',ldots:'…',dots:'…',cdots:'⋯',ast:'∗',sum:'∑',int:'∫',prod:'∏',le:'≤',ge:'≥',ne:'≠',prime:'′',bullet:'•',star:'⋆',leftarrow:'←',Rightarrow:'⇒',Leftarrow:'⇐',leftrightarrow:'↔',Leftrightarrow:'⇔'};
+  const ACC={vec:'\u20D7',hat:'\u0302',bar:'\u0304',dot:'\u0307',ddot:'\u0308',tilde:'\u0303',overline:'\u0305',widehat:'\u0302',widetilde:'\u0303',overrightarrow:'\u20D7'};
   const merge=atoms=>{ let out='',buf=''; atoms.forEach(a=>{ if(a.ch!==undefined) buf+=a.ch; else { if(buf){ out+=run(buf); buf=''; } out+=a.x(); } }); if(buf) out+=run(buf); return out; };
   const ws=()=>{ while(S[i]===' ') i++; };
   const scr=sc=>{
@@ -6053,7 +6327,8 @@ function texToOmml(tex, sz){
       return {x:()=>'<m:d><m:dPr><m:begChr m:val="'+esc(open)+'"/><m:endChr m:val="'+esc(close)+'"/></m:dPr><m:e>'+inner+'</m:e></m:d>'};
     }
     if(name==='bmod') return {x:()=>run(' mod ','p')};
-    if(name==='mathrm'||name==='text'||name==='mathbf'||name==='operatorname'||name==='textrm'){ const txt=rawGroup(); return {x:()=>run(txt,'p')}; }
+    if(ACC[name]){ const a=arg(); const ch=ACC[name]; return {x:()=>'<m:acc><m:accPr><m:chr m:val="'+ch+'"/></m:accPr><m:e>'+a+'</m:e></m:acc>'}; }
+    if(name==='mathrm'||name==='text'||name==='mathbf'||name==='operatorname'||name==='textrm'||name==='mathit'||name==='mathbb'||name==='mathcal'||name==='mathsf'||name==='textbf'||name==='boldsymbol'){ const txt=rawGroup(); return {x:()=>run(txt,'p')}; }
     if(name===','||name===';'||name===':'||name===' ') return {ch:'\u2009'};
     if(name==='!') return null;
     if(SYM[name]) return {ch:SYM[name]};
