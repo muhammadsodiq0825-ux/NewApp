@@ -604,6 +604,23 @@ tr.stat-mean td{background:linear-gradient(180deg,#ffeeb4,#ffe28f)!important;col
 .style-row label.f{margin-bottom:6px}
 .chart-card:not([data-sty="2"]) .sg2{display:none!important}
 .chart-card[data-sty="2"] .sg1{display:none!important}
+
+/* ══ BOĞLANIŞLAR PANELI: n ta boğlaniş, sozlamalar bir joyda ══ */
+.ser-box{margin:4px 0 16px;padding:12px 14px 14px;border:1.5px solid var(--accent-ring,#93c5fd);border-radius:14px;background:rgba(255,255,255,.5)}
+.ser-lbl{font-size:12.5px;color:var(--sub);line-height:1.5;margin-bottom:10px}
+.ser-bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.ser-tab{display:inline-flex;align-items:center;gap:8px;width:auto;padding:8px 14px;border-radius:10px;border:1px solid var(--border);background:#fff;font-weight:800;font-size:13px;cursor:pointer;color:var(--navy2);font-family:inherit}
+.ser-tab:hover{border-color:var(--accent)}
+.ser-tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.ser-tab.ser-add{border-style:dashed;color:var(--accent);background:#fffefb}
+.ser-tab.ser-add:hover{background:var(--accent-l)}
+.ser-dot{flex:0 0 auto;width:12px;height:12px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(15,23,42,.35)}
+.ser-x{opacity:.7;font-size:11px;padding:0 2px}
+.ser-x:hover{opacity:1}
+.ser-panel{padding:12px 14px 4px;border:1px dashed var(--accent-ring,#9fc0ff);border-radius:12px;background:rgba(255,255,255,.55)}
+.ser-panel .s2-title{font-size:12px;font-weight:800;color:var(--accent);margin-bottom:10px;text-transform:uppercase;letter-spacing:.4px}
+.ser-panel .ser-style{padding:4px 0 8px}
+.ser-gen-title{font-size:12px;font-weight:800;color:var(--accent);margin:4px 0 8px;text-transform:uppercase;letter-spacing:.4px}
 .cp-box{position:relative;display:block;padding:0;border:0;background:none}
 .cp-box .cp-cur{cursor:pointer;display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--border);border-radius:12px;background:rgba(255,255,255,.8);min-width:0}
 .cp-box .cp-cur:hover,.cp-box.open .cp-cur{border-color:var(--accent)}
@@ -825,116 +842,97 @@ tr.stat-mean td{background:linear-gradient(180deg,#ffeeb4,#ffe28f)!important;col
         <h2>📈 <span data-i="chartTitle">Boğlaniş grafigi va eng mos çiziq (best fit)</span></h2>
         <div class="row2" style="align-items:flex-end"><label class="f"><span data-i="chTableLabel">Grafik uçun jadval</span><select id="chTable"></select></label><button type="button" class="btn btn-ghost btn-sm" id="btnDelChart" style="flex:0 0 auto">✕ <span data-i="delChartBtn">Grafikni öçiriş</span></button></div>
         <div class="desc" data-i="chartDesc">Ikki ustun orasidagi boğlaniş nuqtalarini çizing va mos keladigan approksimatsiya turini tanlang — dastur töğri çiziqni majburan çizmaydi.</div>
-        <div class="opt-row" id="bestFitRow">
-          <span class="opt-label"><span data-i="bestFitLabel">Best Fit</span><span class="s1tag" style="display:none"> (1)</span></span>
-          <label class="sw"><input type="checkbox" id="swBestFit"><span class="sw-state"></span><span class="sw-track"><span class="sw-knob"></span></span></label>
+
+        <!-- BOĞLANIŞLAR: birini tanlaysiz — pastdagi hamma sozlama şu boğlaniş uçun (bir joydan boşqariladi) -->
+        <div class="ser-box">
+          <div class="ser-lbl" data-i="serBarLbl">Boğlanişlar: birini tanlang — pastdagi hamma sozlamalar şu boğlaniş uçun işlaydi.</div>
+          <div class="ser-bar" id="serBar"></div>
+          <div class="ser-panel" id="serPanel">
+            <div class="s2-title" id="serPanelTitle"></div>
+            <div class="row3">
+              <label class="f"><span data-i="xColLabel">X öqi (ustun)</span><select id="xCol"></select></label>
+              <label class="f"><span data-i="yColLabel">Y öqi (ustun)</span><select id="yCol"></select></label>
+            </div>
+            <div class="opt-row" id="bestFitRow">
+              <span class="opt-label" data-i="bestFitLabel">Best Fit</span>
+              <label class="sw"><input type="checkbox" id="swBestFit"><span class="sw-state"></span><span class="sw-track"><span class="sw-knob"></span></span></label>
+            </div>
+            <label class="f" id="fitTypeWrap"><span data-i="fitTypeLabel">Approksimatsiya turi</span>
+              <select id="fitType">
+                <option value="auto" data-i="fitAuto">Avtomatik (eng mosini tanlaydi)</option>
+                <option value="linear" data-i="fitLinear">Çiziqli: y = a + b·x</option>
+                <option value="quad" data-i="fitQuad">Kvadratik: y = a + b·x + c·x²</option>
+                <option value="cubic" data-i="fitCubic">Kubik: y = a + b·x + c·x² + d·x³</option>
+                <option value="power" data-i="fitPower">Darajali: y = a·x^b</option>
+                <option value="exp" data-i="fitExp">Eksponensial: y = a·e^(b·x)</option>
+                <option value="log" data-i="fitLog">Logarifmik: y = a + b·ln(x)</option>
+                <option value="sqrt" data-i="fitSqrt">Kvadrat ildiz: y = a + b·√x</option>
+                <option value="custom" data-i="fitCustom">✏️ Qölda kiritiş (öz formulangiz)</option>
+              </select>
+            </label>
+            <div class="f" id="customFitWrap" style="display:none">
+              <label class="f"><span data-i="customFitLabel">Formula (x — mustaqil özgaruvçi, a, b, c... — topiladigan parametrlar)</span>
+                <input type="text" id="customFitFormula" data-i-ph="customFitPh" placeholder="masalan: a + b*x + c*x^2">
+              </label>
+              <div class="varhint" data-i="customFitHint">
+                X örnida har doim <b>x</b> işlatiladi. Boşqa har qanday harf (a, b, c, k, m...) — dastur avtomatik topadigan noma'lum parametr hisoblanadi. Ruxsat etilgan amallar va funksiyalar formuladagi kabi: <b>+ − * / ^ ()</b>, <b>sin cos tan sqrt abs ln log10 exp</b>. Özgarmaslar (π, e va h.k.) faqat «Özgarmas kattaliklar» bandida özingiz kiritgandagina işlaydi; e^x uçun <b>exp(x)</b> dan foydalaning.
+              </div>
+            </div>
+            <div class="opt-row" id="smoothRow">
+              <span class="opt-label" data-i="smoothLabel">Nuqtalarni silliq çiziq bilan tutaştiriş</span>
+              <label class="sw"><input type="checkbox" id="swSmooth"><span class="sw-state"></span><span class="sw-track"><span class="sw-knob"></span></span></label>
+            </div>
+            <div class="opt-row smooth-lvl" id="smoothLvlRow"><label class="f"><span><span data-i="smoothLvlLbl">Silliqlik darajasi</span><b class="rv"></b></span><input type="range" id="smoothLvl" min="0" max="10" step="0.1" value="3"></label></div>
+            <div class="opt-row" id="ptRow">
+              <span class="opt-label" data-i="ptShowLabel">Nuqtalarni körsatiş</span>
+              <label class="sw"><input type="checkbox" id="swPoints" checked><span class="sw-state"></span><span class="sw-track"><span class="sw-knob"></span></span></label>
+            </div>
+            <div class="pt-tools" id="ptTools">
+              <button type="button" class="btn btn-ghost btn-sm" id="btnPtPick">🎯 <span data-i="ptPickBtn">Grafikda nuqta tanlaş</span></button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnPtMax">▲ <span data-i="ptMaxBtn">Maksimumlar</span></button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnPtMin">▼ <span data-i="ptMinBtn">Minimumlar</span></button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnPtAll"><span data-i="ptAllBtn">Hammasi</span></button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnPtNone">✕ <span data-i="ptNoneBtn">Tozalaş</span></button>
+              <span class="ptn" id="ptSelCount"></span>
+              <div class="varhint" style="flex-basis:100%;margin:0" data-i="ptPickHint"></div>
+            </div>
+            <div class="row2" id="ptOpts">
+              <label class="f"><span data-i="ptEveryLbl">Qaysi nuqtalar körinsin</span><select id="ptEvery"><option value="1" data-i="pe1">Hammasi</option><option value="2" data-i="pe2">Har 2-si</option><option value="3" data-i="pe3">Har 3-si</option><option value="5" data-i="pe5">Har 5-si</option><option value="10" data-i="pe10">Har 10-si</option><option value="20" data-i="pe20">Har 20-si</option><option value="sel" data-i="peSel">Qölda tanlanganlar</option></select></label>
+              <label class="f"><span data-i="legValsLbl">Legendda tanlangan nuqtalar qiymati</span><select id="ptLegVals"><option value="none" data-i="lvNone">Körsatilmasin</option><option value="x" data-i="lvX">X öqi qiymatlari</option><option value="y" data-i="lvY">Y öqi qiymatlari</option><option value="xy" data-i="lvXY">X va Y (juftlik)</option></select></label>
+            </div>
+            <div class="row2" id="extraRow" style="align-items:flex-end">
+              <label class="f" style="flex:3 1 220px"><span data-i="extraXLbl">Qöşimça nuqtalar uçun X qiymatlari (; yoki böş joy bilan ajrating)</span><input type="text" id="extraX" data-i-ph="extraXPh" placeholder="masalan: 0.75; 1.2; 2.5" autocomplete="off"></label>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnPtAdd">📍 <span data-i="ptAddBtn">Çiziqda nuqta qöyiş</span></button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnExtraClear">✕ <span data-i="extraClr">Tozalaş</span></button>
+            </div>
+            <div class="varhint" data-i="extraHint" style="margin:0 0 10px"></div>
+            <div class="style-grid ser-style">
+              <div class="style-row"><div class="f cp-wrap"><span data-i="ptColorLbl">Nuqta rangi</span><input type="color" id="ptColor" value="#dc2626" class="cp-native"></div><div class="f cp-wrap"><span data-i="fitColorLbl">Best fit çiziq rangi</span><input type="color" id="fitColor" value="#1d4ed8" class="cp-native"></div><div class="f cp-wrap"><span data-i="smoothColorLbl">Silliq çiziq rangi</span><input type="color" id="smoothColor" value="#0d9488" class="cp-native"></div></div>
+              <div class="style-row"><label class="f"><span><span data-i="ptSizeLbl">Nuqta hajmi</span><b class="rv"></b></span><input type="range" id="ptSize" min="1" max="12" step="0.1" value="4.2"></label><label class="f"><span><span data-i="lnWidthLbl">Çiziq qalinligi</span><b class="rv"></b></span><input type="range" id="lnWidth" min="0.5" max="8" step="0.1" value="2.4"></label></div>
+            </div>
+          </div>
         </div>
-        <div class="opt-row" id="smoothRow">
-          <span class="opt-label"><span data-i="smoothLabel">Nuqtalarni silliq çiziq bilan tutaştiriş</span><span class="s1tag" style="display:none"> (1)</span></span>
-          <label class="sw"><input type="checkbox" id="swSmooth"><span class="sw-state"></span><span class="sw-track"><span class="sw-knob"></span></span></label>
-        </div>
-        <div class="opt-row smooth-lvl" id="smoothLvlRow"><label class="f"><span><span data-i="smoothLvlLbl">Silliqlik darajasi</span><b class="rv"></b></span><input type="range" id="smoothLvl" min="0" max="10" step="0.1" value="3"></label></div>
+
+        <!-- UMUMIY SOZLAMALAR (butun grafik uçun) -->
+        <div class="ser-gen-title" data-i="genTitle">Umumiy sozlamalar (butun grafik uçun)</div>
         <div class="opt-row" id="legendRow">
           <span class="opt-label" data-i="legShowLabel">Legendni körsatiş</span>
-          <label class="sw"><input type="checkbox" id="swLegend"><span class="sw-state"></span><span class="sw-track"><span class="sw-knob"></span></span></label>
+          <span style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+            <button type="button" class="btn btn-ghost btn-sm" id="btnLegRestore" style="width:auto;flex:0 0 auto">↺ <span data-i="legRestore">Legend qatorlarini qaytariş</span></button>
+            <label class="sw"><input type="checkbox" id="swLegend"><span class="sw-state"></span><span class="sw-track"><span class="sw-knob"></span></span></label>
+          </span>
         </div>
-        <div class="f s2-pick" id="styleSeriesWrap" style="display:none;margin:2px 0 12px"><span data-i="styleSeriesLbl">Nuqta va körinişni qaysi boğlaniş uçun sozlaş</span>
-              <div class="seg"><button type="button" class="seg-b on" id="styleSeries1" data-i="styleSeries1">1-boğlaniş</button><button type="button" class="seg-b" id="styleSeries2" data-i="styleSeries2">2-boğlaniş</button></div></div>
-        <div class="opt-row" id="ptRow">
-          <span class="opt-label" data-i="ptShowLabel">Nuqtalarni körsatiş</span>
-          <label class="sw"><input type="checkbox" id="swPoints" checked><span class="sw-state"></span><span class="sw-track"><span class="sw-knob"></span></span></label>
-        </div>
-        <div class="pt-tools" id="ptTools">
-          <button type="button" class="btn btn-ghost btn-sm" id="btnPtPick">🎯 <span data-i="ptPickBtn">Grafikda nuqta tanlaş</span></button>
-          <button type="button" class="btn btn-ghost btn-sm" id="btnPtMax">▲ <span data-i="ptMaxBtn">Maksimumlar</span></button>
-          <button type="button" class="btn btn-ghost btn-sm" id="btnPtMin">▼ <span data-i="ptMinBtn">Minimumlar</span></button>
-          <button type="button" class="btn btn-ghost btn-sm" id="btnPtAll"><span data-i="ptAllBtn">Hammasi</span></button>
-          <button type="button" class="btn btn-ghost btn-sm" id="btnPtNone">✕ <span data-i="ptNoneBtn">Tozalaş</span></button>
-          <span class="ptn" id="ptSelCount"></span>
-          <div class="varhint" style="flex-basis:100%;margin:0" data-i="ptPickHint"></div>
-        </div>
-        <div class="row3" id="gridLegRow">
+        <div class="row2" id="gridLegRow">
           <label class="f"><span data-i="gridXLbl">Katak qadami — X (böş = avtomatik)</span><input type="text" inputmode="decimal" id="gridX" data-i-ph="gridPh" placeholder="avto" autocomplete="off"></label>
           <label class="f"><span data-i="gridYLbl">Katak qadami — Y (böş = avtomatik)</span><input type="text" inputmode="decimal" id="gridY" data-i-ph="gridPh" placeholder="avto" autocomplete="off"></label>
-          <label class="f sg1"><span data-i="legValsLbl">Legendda tanlangan nuqtalar qiymati</span><select id="ptLegVals"><option value="none" data-i="lvNone">Körsatilmasin</option><option value="x" data-i="lvX">X öqi qiymatlari</option><option value="y" data-i="lvY">Y öqi qiymatlari</option><option value="xy" data-i="lvXY">X va Y (juftlik)</option></select></label>
-          <label class="f sg2"><span data-i="legValsLbl">Legendda tanlangan nuqtalar qiymati</span><select id="ptLegVals2"><option value="none" data-i="lvNone">Körsatilmasin</option><option value="x" data-i="lvX">X öqi qiymatlari</option><option value="y" data-i="lvY">Y öqi qiymatlari</option><option value="xy" data-i="lvXY">X va Y (juftlik)</option></select></label>
         </div>
-        <div class="row2" id="extraRow" style="align-items:flex-end">
-          <label class="f" style="flex:3 1 220px"><span data-i="extraXLbl">Qöşimça nuqtalar uçun X qiymatlari (; yoki böş joy bilan ajrating)</span><input type="text" id="extraX" data-i-ph="extraXPh" placeholder="masalan: 0.75; 1.2; 2.5" autocomplete="off"></label>
-          <button type="button" class="btn btn-ghost btn-sm" id="btnPtAdd">📍 <span data-i="ptAddBtn">Çiziqda nuqta qöyiş</span></button>
-          <button type="button" class="btn btn-ghost btn-sm" id="btnExtraClear">✕ <span data-i="extraClr">Tozalaş</span></button>
-          <button type="button" class="btn btn-ghost btn-sm" id="btnLegRestore">↺ <span data-i="legRestore">Legend qatorlarini qaytariş</span></button>
-        </div>
-        <div class="varhint" data-i="extraHint" style="margin:0 0 10px"></div>
-        <details class="style-box"><summary>🎨 <span data-i="styleTitle">Grafik körinişi (nuqta, çiziq, shakl)</span></summary>
+        <details class="style-box"><summary>🎨 <span data-i="shapeBoxTitle">Grafik shakli (ölçami)</span></summary>
           <div class="style-grid">
             <label class="f"><span data-i="shapeLbl">Grafik shakli</span><select id="chShape"><option value="std" data-i="shStd">Standart</option><option value="wide" data-i="shWide">Keng (16:9)</option><option value="ultra" data-i="shUltra">Juda keng (7:3)</option><option value="square" data-i="shSquare">Kvadrat (1:1)</option><option value="tall" data-i="shTall">Böyiga (3:4)</option><option value="custom" data-i="shCustom">Qölda (chetidan sudrab)</option></select></label>
-            <label class="f sg1"><span data-i="ptEveryLbl">Qaysi nuqtalar körinsin</span><select id="ptEvery"><option value="1" data-i="pe1">Hammasi</option><option value="2" data-i="pe2">Har 2-si</option><option value="3" data-i="pe3">Har 3-si</option><option value="5" data-i="pe5">Har 5-si</option><option value="10" data-i="pe10">Har 10-si</option><option value="20" data-i="pe20">Har 20-si</option><option value="sel" data-i="peSel">Qölda tanlanganlar</option></select></label>
-            <label class="f sg2"><span data-i="ptEveryLbl">Qaysi nuqtalar körinsin</span><select id="ptEvery2"><option value="1" data-i="pe1">Hammasi</option><option value="2" data-i="pe2">Har 2-si</option><option value="3" data-i="pe3">Har 3-si</option><option value="5" data-i="pe5">Har 5-si</option><option value="10" data-i="pe10">Har 10-si</option><option value="20" data-i="pe20">Har 20-si</option><option value="sel" data-i="peSel">Qölda tanlanganlar</option></select></label>
-            <div class="style-row sg1"><div class="f cp-wrap"><span data-i="ptColorLbl">Nuqta rangi</span><input type="color" id="ptColor" value="#dc2626" class="cp-native"></div><div class="f cp-wrap"><span data-i="fitColorLbl">Best fit çiziq rangi</span><input type="color" id="fitColor" value="#1d4ed8" class="cp-native"></div><div class="f cp-wrap"><span data-i="smoothColorLbl">Silliq çiziq rangi</span><input type="color" id="smoothColor" value="#0d9488" class="cp-native"></div></div>
-            <div class="style-row sg1"><label class="f"><span><span data-i="ptSizeLbl">Nuqta hajmi</span><b class="rv"></b></span><input type="range" id="ptSize" min="1" max="12" step="0.1" value="4.2"></label><label class="f"><span><span data-i="lnWidthLbl">Çiziq qalinligi</span><b class="rv"></b></span><input type="range" id="lnWidth" min="0.5" max="8" step="0.1" value="2.4"></label></div>
-            <div class="style-row sg2"><div class="f cp-wrap"><span data-i="ptColorLbl">Nuqta rangi</span><input type="color" id="ptColor2" value="#7c3aed" class="cp-native"></div><div class="f cp-wrap"><span data-i="fitColorLbl">Best fit çiziq rangi</span><input type="color" id="fitColor2" value="#ea580c" class="cp-native"></div><div class="f cp-wrap"><span data-i="smoothColorLbl">Silliq çiziq rangi</span><input type="color" id="smoothColor2" value="#db2777" class="cp-native"></div></div>
-            <div class="style-row sg2"><label class="f"><span><span data-i="ptSizeLbl">Nuqta hajmi</span><b class="rv"></b></span><input type="range" id="ptSize2" min="1" max="12" step="0.1" value="4.2"></label><label class="f"><span><span data-i="lnWidthLbl">Çiziq qalinligi</span><b class="rv"></b></span><input type="range" id="lnWidth2" min="0.5" max="8" step="0.1" value="2.4"></label></div>
             <div class="f" style="justify-content:flex-end"><button type="button" class="btn btn-ghost btn-sm" id="btnStyleReset">↺ <span data-i="styleReset">Boşlanğiç körinişga qaytariş</span></button></div>
           </div>
         </details>
-        <input type="hidden" id="chW" value=""><input type="hidden" id="chH" value=""><input type="hidden" id="ptSel" value=""><input type="hidden" id="ptSel2" value="">
-        <div class="row3">
-          <label class="f"><span data-i="xColLabel">X öqi (ustun)</span><select id="xCol"></select></label>
-          <label class="f"><span data-i="yColLabel">Y öqi (ustun)</span><select id="yCol"></select></label>
-          <label class="f" id="fitTypeWrap"><span data-i="fitTypeLabel">Approksimatsiya turi</span>
-            <select id="fitType">
-              <option value="auto" data-i="fitAuto">Avtomatik (eng mosini tanlaydi)</option>
-              <option value="linear" data-i="fitLinear">Çiziqli: y = a + b·x</option>
-              <option value="quad" data-i="fitQuad">Kvadratik: y = a + b·x + c·x²</option>
-              <option value="cubic" data-i="fitCubic">Kubik: y = a + b·x + c·x² + d·x³</option>
-              <option value="power" data-i="fitPower">Darajali: y = a·x^b</option>
-              <option value="exp" data-i="fitExp">Eksponensial: y = a·e^(b·x)</option>
-              <option value="log" data-i="fitLog">Logarifmik: y = a + b·ln(x)</option>
-              <option value="sqrt" data-i="fitSqrt">Kvadrat ildiz: y = a + b·√x</option>
-              <option value="custom" data-i="fitCustom">✏️ Qölda kiritiş (öz formulangiz)</option>
-            </select>
-          </label>
-        </div>
-        <div class="f" id="customFitWrap" style="display:none">
-          <label class="f"><span data-i="customFitLabel">Formula (x — mustaqil özgaruvçi, a, b, c... — topiladigan parametrlar)</span>
-            <input type="text" id="customFitFormula" data-i-ph="customFitPh" placeholder="masalan: a + b*x + c*x^2">
-          </label>
-          <div class="varhint" data-i="customFitHint">
-            X örnida har doim <b>x</b> işlatiladi. Boşqa har qanday harf (a, b, c, k, m...) — dastur avtomatik topadigan noma'lum parametr hisoblanadi. Ruxsat etilgan amallar va funksiyalar formuladagi kabi: <b>+ − * / ^ ()</b>, <b>sin cos tan sqrt abs ln log10 exp</b>. Özgarmaslar (π, e va h.k.) faqat «Özgarmas kattaliklar» bandida özingiz kiritgandagina işlaydi; e^x uçun <b>exp(x)</b> dan foydalaning.
-          </div>
-        </div>
-        <div class="opt-row" id="series2Row">
-          <span class="opt-label" data-i="series2Label">Shu grafikka ikkinçi boğlaniş qöşiş</span>
-          <label class="sw"><input type="checkbox" id="swSeries2"><span class="sw-state"></span><span class="sw-track"><span class="sw-knob"></span></span></label>
-        </div>
-        <div class="series2-wrap" id="series2Wrap" style="display:none">
-          <div class="s2-title" data-i="series2Title">2-boğlaniş (shu grafikda)</div>
-          <div class="opt-row"><span class="opt-label" data-i="bestFitLabel2">Best Fit — 2-boğlaniş uçun</span><label class="sw"><input type="checkbox" id="swBestFit2"><span class="sw-state"></span><span class="sw-track"><span class="sw-knob"></span></span></label></div>
-          <div class="opt-row"><span class="opt-label" data-i="smoothLabel2">2-boğlaniş nuqtalarini silliq çiziq bilan tutaştiriş</span><label class="sw"><input type="checkbox" id="swSmooth2"><span class="sw-state"></span><span class="sw-track"><span class="sw-knob"></span></span></label></div>
-          <div class="row3">
-            <label class="f"><span data-i="xColLabel2">X öqi (ustun) — 2-boğlaniş</span><select id="xCol2"></select></label>
-            <label class="f"><span data-i="yColLabel2">Y öqi (ustun) — 2-boğlaniş</span><select id="yCol2"></select></label>
-            <label class="f" id="fitTypeWrap2"><span data-i="fitTypeLabel">Approksimatsiya turi</span>
-              <select id="fitType2">
-              <option value="auto" data-i="fitAuto">Avtomatik (eng mosini tanlaydi)</option>
-              <option value="linear" data-i="fitLinear">Çiziqli: y = a + b·x</option>
-              <option value="quad" data-i="fitQuad">Kvadratik: y = a + b·x + c·x²</option>
-              <option value="cubic" data-i="fitCubic">Kubik: y = a + b·x + c·x² + d·x³</option>
-              <option value="power" data-i="fitPower">Darajali: y = a·x^b</option>
-              <option value="exp" data-i="fitExp">Eksponensial: y = a·e^(b·x)</option>
-              <option value="log" data-i="fitLog">Logarifmik: y = a + b·ln(x)</option>
-              <option value="sqrt" data-i="fitSqrt">Kvadrat ildiz: y = a + b·√x</option>
-              <option value="custom" data-i="fitCustom">✏️ Qölda kiritiş (öz formulangiz)</option>
-            </select>
-            </label>
-          </div>
-          <div class="f" id="customFitWrap2" style="display:none">
-            <label class="f"><span data-i="customFitLabel">Formula (x — mustaqil özgaruvçi, a, b, c... — topiladigan parametrlar)</span>
-              <input type="text" id="customFitFormula2" data-i-ph="customFitPh" placeholder="masalan: a + b*x + c*x^2">
-            </label>
-          </div>
-        </div>
+        <input type="hidden" id="chW" value=""><input type="hidden" id="chH" value=""><input type="hidden" id="ptSel" value="">
         <button class="btn btn-primary" id="btnPlot">📈 <span data-i="plotBtn">Grafik çiziş</span></button>
         <div id="chartMsg" class="msg"></div>
         <div class="chart-wrap" style="margin-top:14px">
@@ -1360,6 +1358,9 @@ I18N.en.extraHint += " In “Place point on the line” mode you can drag a poin
 I18N.uz.ptPickHint += " Maksimumlar / Minimumlar / Hammasi tugmalari bosilganda yonadi va nuqtalarni tanlaydi, yana bosilsa öçadi va şu nuqtalarni tanlovdan çiqaradi.";
 I18N.ru.ptPickHint += " Кнопки «Максимумы / Минимумы / Все» при нажатии загораются и выбирают точки, при повторном нажатии гаснут и снимают выбор.";
 I18N.en.ptPickHint += " The Maxima / Minima / All buttons light up and select points; press again to turn them off and deselect those points.";
+Object.assign(I18N.uz,{ serLabel:"{n}-boğlaniş", serAdd:"➕ Boğlaniş qöşiş", serDel:"Bu boğlanişni öçiriş", serPanelTitle:"{n}-boğlaniş — sozlamalar", serBarLbl:"Boğlanişlar: birini tanlang — pastdagi hamma sozlamalar (ustunlar, best fit, silliq çiziq, nuqtalar, ranglar) şu tanlangan boğlaniş uçun işlaydi. Istalgan sondagi boğlaniş qöşiş mumkin.", genTitle:"Umumiy sozlamalar (butun grafik uçun)", shapeBoxTitle:"Grafik shakli (ölçami)" });
+Object.assign(I18N.ru,{ serLabel:"Зависимость {n}", serAdd:"➕ Добавить зависимость", serDel:"Удалить эту зависимость", serPanelTitle:"Зависимость {n} — настройки", serBarLbl:"Зависимости: выберите одну — все настройки ниже (столбцы, best fit, плавная линия, точки, цвета) относятся к выбранной зависимости. Можно добавить любое количество.", genTitle:"Общие настройки (для всего графика)", shapeBoxTitle:"Форма графика (размер)" });
+Object.assign(I18N.en,{ serLabel:"Relation {n}", serAdd:"➕ Add relation", serDel:"Remove this relation", serPanelTitle:"Relation {n} — settings", serBarLbl:"Relations: pick one — every setting below (columns, best fit, smooth line, points, colors) applies to the selected relation. You can add as many as you need.", genTitle:"General settings (whole chart)", shapeBoxTitle:"Chart shape (size)" });
 const I18N_EXTRA5 = {
   uz:{ guideBtn:"Qöllanma",
     idxBad:"Indeks butun musbat son bölişi kerak, masalan: n1[5].",
@@ -1499,6 +1500,7 @@ function applyI18n(){
   if(helpBody) helpBody.innerHTML = HELP_CONTENT[lang] || HELP_CONTENT.uz;
   if(typeof renderGuide==='function' && typeof GUIDE!=='undefined') renderGuide();
   if(typeof syncSwitches==='function') syncSwitches();
+  if(typeof renderSerBarAll==='function') renderSerBarAll();
   if(typeof refreshLegendPlaceholders==='function') refreshLegendPlaceholders(lastFit && lastFit.fit);
 }
 function setLang(l){
@@ -2161,22 +2163,53 @@ function chartDims(){
   if(v==='custom'){ const h=parseFloat(CQ('chH').value); if(isFinite(h)&&h>0) return {W:640,H:Math.min(1600,Math.max(220,Math.round(h)))}; v='std'; }
   return {W:640,H:CH_SHAPES[v]||420};
 }
-function chartStyle(){
-  const g=(id,d)=>{ const el=CQ(id); return el?el.value:d; };
-  const num=(v,d,a,b)=>{ v=parseFloat(v); return isFinite(v)?Math.min(b,Math.max(a,v)):d; };
-  return {pts:CQ('swPoints')?CQ('swPoints').checked:true, every:Math.max(1,parseInt(g('ptEvery','1'))||1), sel:g('ptEvery','1')==='sel', every2:Math.max(1,parseInt(g('ptEvery2','1'))||1), sel2:g('ptEvery2','1')==='sel', size:num(g('ptSize','4.2'),4.2,0.5,14),
-    ptColor:g('ptColor','#dc2626'), lw:num(g('lnWidth','2.4'),2.4,0.5,10), fitColor:g('fitColor','#1d4ed8'), smoothColor:g('smoothColor','#0d9488'),
-    size2:num(g('ptSize2','4.2'),4.2,0.5,14), ptColor2:g('ptColor2','#7c3aed'), lw2:num(g('lnWidth2','2.4'),2.4,0.5,10), fitColor2:g('fitColor2','#ea580c'), smoothColor2:g('smoothColor2','#db2777')};
+/* ═══ BOĞLANIŞ (series) sozlamalari: har bir grafikda ixtiyoriy n ta boğlaniş; formada faqat tanlangan boğlaniş körsatiladi ═══ */
+const SER_PAL=[['#dc2626','#1d4ed8','#0d9488'],['#7c3aed','#ea580c','#db2777'],['#16a34a','#0891b2','#ca8a04'],['#0ea5e9','#be123c','#4d7c0f'],['#f59e0b','#6d28d9','#0f766e'],['#64748b','#b91c1c','#1e40af']];
+function serDefaults(k){ const p=SER_PAL[k%SER_PAL.length]; return {x:'',y:'',fitType:'auto',custom:'',bestFit:false,smooth:false,smoothLvl:'3',points:true,every:'1',sel:'',legVals:'none',size:'4.2',ptColor:p[0],lw:'2.4',fitColor:p[1],smoothColor:p[2],extraX:''}; }
+// [boğlaniş maydoni, formadagi element id, 'v' = value | 'c' = checked]
+const SER_MAP=[['x','xCol','v'],['y','yCol','v'],['fitType','fitType','v'],['custom','customFitFormula','v'],['bestFit','swBestFit','c'],['smooth','swSmooth','c'],['smoothLvl','smoothLvl','v'],['points','swPoints','c'],['every','ptEvery','v'],['sel','ptSel','v'],['legVals','ptLegVals','v'],['size','ptSize','v'],['ptColor','ptColor','v'],['lw','lnWidth','v'],['fitColor','fitColor','v'],['smoothColor','smoothColor','v'],['extraX','extraX','v']];
+function serFlush(){          // formadagi qiymatlar -> tanlangan boğlaniş
+  if(!ACT || !ACT.ser) return; const c=ACT.ser[ACT.si]; if(!c) return;
+  SER_MAP.forEach(([k,id,m])=>{ const el=CQ(id); if(!el) return; if(m==='c') c[k]=!!el.checked; else c[k]=el.value; });
 }
-const CH_STYLE_IDS=['chShape','ptEvery','ptSize','ptColor','lnWidth','fitColor','smoothColor','ptSize2','ptColor2','lnWidth2','fitColor2','smoothColor2','ptEvery2','ptSel2','ptLegVals2','smoothLvl','chW','chH','ptSel','gridX','gridY','ptLegVals','extraX'];
-const CH_STYLE_DEF={chShape:'std',ptEvery:'1',ptSize:'4.2',ptColor:'#dc2626',lnWidth:'2.4',fitColor:'#1d4ed8',smoothColor:'#0d9488',ptEvery2:'1',ptSel2:'',ptLegVals2:'none',ptSize2:'4.2',ptColor2:'#7c3aed',lnWidth2:'2.4',fitColor2:'#ea580c',smoothColor2:'#db2777',smoothLvl:'3',chW:'',chH:'',ptSel:'',gridX:'',gridY:'',ptLegVals:'none',extraX:''};
-function updRv(){ ['ptSize','lnWidth','ptSize2','lnWidth2','smoothLvl'].forEach(id=>{ const el=CQ(id); if(!el) return; const b=el.closest('label').querySelector('.rv'); if(b) b.textContent=(id==='smoothLvl'?(+el.value).toFixed(1):el.value); }); try{ syncPalettes(); }catch(e){} }
+function serLoad(){           // tanlangan boğlaniş -> formadagi elementlar
+  if(!ACT || !ACT.ser) return; const c=ACT.ser[ACT.si]; if(!c) return;
+  SER_MAP.forEach(([k,id,m])=>{ const el=CQ(id); if(!el) return; if(m==='c') el.checked=!!c[k]; else el.value=c[k]; });
+  try{ updRv(); }catch(e){}
+  try{ updateFitControlsVisibility(); }catch(e){}
+  try{ syncSwitches(); }catch(e){}
+  try{ syncExtraUI(); }catch(e){}
+  try{ syncPtBtns(); }catch(e){}
+}
+function allSers(){ serFlush(); return ACT.ser; }
+function serOf(k){ serFlush(); return ACT.ser[k===undefined?ACT.si:k]; }
+function curS(){ return (lastFit && lastFit.sers && ACT) ? lastFit.sers[ACT.si] : null; }
+function smLevel(c){ const v=parseFloat(c.smoothLvl); return isFinite(v)?Math.max(0,Math.min(10,v)):3; }
+function serStyle(c){
+  const num=(v,d,a,b)=>{ v=parseFloat(v); return isFinite(v)?Math.min(b,Math.max(a,v)):d; };
+  return {pts:!!c.points, every:Math.max(1,parseInt(c.every)||1), sel:c.every==='sel', size:num(c.size,4.2,0.5,14), ptColor:c.ptColor, lw:num(c.lw,2.4,0.5,10), fitColor:c.fitColor, smoothColor:c.smoothColor};
+}
+function legKey(base,i){ return base+(i===0?'':String(i+1)); }      // 1-boğlaniş: legData; 2-boğlaniş: legData2 ...
+// umumiy (butun grafik uçun) körinish sozlamalari
+const CH_STYLE_IDS=['chShape','chW','chH','gridX','gridY'];
+const CH_STYLE_DEF={chShape:'std',chW:'',chH:'',gridX:'',gridY:''};
+const SER_STYLE_IDS=['ptEvery','ptSize','ptColor','lnWidth','fitColor','smoothColor','smoothLvl','ptLegVals','extraX','ptSel'];
+function updRv(){ ['ptSize','lnWidth','smoothLvl'].forEach(id=>{ const el=CQ(id); if(!el) return; const b=el.closest('label').querySelector('.rv'); if(b) b.textContent=(id==='smoothLvl'?(+el.value).toFixed(1):el.value); }); try{ syncPalettes(); }catch(e){} }
+function updSerDots(){
+  if(!ACT||!ACT.ser) return; const bar=CQ('serBar'); if(!bar) return;
+  bar.querySelectorAll('.ser-dot').forEach((d,i)=>{ if(ACT.ser[i]) d.style.background=ACT.ser[i].ptColor; });
+}
 function bindChartStyle(){
-  const redo=()=>{ updRv(); if(lastFit) drawChart(); };
+  const redo=()=>{ updRv(); serFlush(); updSerDots(); if(lastFit) drawChart(); };
   let rafId=0;      // sürgi sudralganda har kadrda bir marta çizadi (qotmaydi)
-  const redoRaf=()=>{ updRv(); if(rafId) return; rafId=requestAnimationFrame(()=>{ rafId=0; if(lastFit) drawChart(); }); };
-  ['swPoints'].concat(CH_STYLE_IDS).forEach(id=>{ const el=CQ(id); el.addEventListener('input',redoRaf); el.addEventListener('change',()=>{ if(rafId){ cancelAnimationFrame(rafId); rafId=0; } redo(); }); });
-  CQ('btnStyleReset').addEventListener('click',()=>{ CH_STYLE_IDS.forEach(id=>{ CQ(id).value=CH_STYLE_DEF[id]; }); CQ('swPoints').checked=true; syncSwitches(); redo(); });
+  const redoRaf=()=>{ updRv(); serFlush(); updSerDots(); if(rafId) return; rafId=requestAnimationFrame(()=>{ rafId=0; if(lastFit) drawChart(); }); };
+  ['swPoints'].concat(SER_STYLE_IDS, CH_STYLE_IDS).forEach(id=>{ const el=CQ(id); el.addEventListener('input',redoRaf); el.addEventListener('change',()=>{ if(rafId){ cancelAnimationFrame(rafId); rafId=0; } redo(); }); });
+  CQ('btnStyleReset').addEventListener('click',()=>{
+    CH_STYLE_IDS.forEach(id=>{ CQ(id).value=CH_STYLE_DEF[id]; });
+    serFlush();
+    ACT.ser.forEach((c,k)=>{ const d=serDefaults(k); ['smoothLvl','every','sel','legVals','size','ptColor','lw','fitColor','smoothColor','extraX','points'].forEach(f=>{ c[f]=d[f]; }); });
+    serLoad(); updSerDots(); redo();
+  });
   updRv();
 }
 
@@ -2211,9 +2244,22 @@ function initPages(){
 }
 function chartSnapshots(){
   const a=ACT;
-  const out=charts.map(ch=>{ activate(ch); return {uid:ch.uid,name:ch.name||'',table:CQ('chTable').value,x:CQ('xCol').value,y:CQ('yCol').value,fit:CQ('fitType').value,custom:CQ('customFitFormula').value,x2:CQ('xCol2').value,y2:CQ('yCol2').value,fit2:CQ('fitType2').value,custom2:CQ('customFitFormula2').value,
-    sw:{swSeries2:CQ('swSeries2').checked,swBestFit:CQ('swBestFit').checked,swSmooth:CQ('swSmooth').checked,swBestFit2:CQ('swBestFit2').checked,swSmooth2:CQ('swSmooth2').checked,swLegend:CQ('swLegend').checked,swPoints:CQ('swPoints').checked},st:Object.fromEntries(CH_STYLE_IDS.map(k=>[k,CQ(k).value])),plotted:!!lastFit,ui:chartUI,leg:legendState}; });
+  const out=charts.map(ch=>{ activate(ch); serFlush(); return {uid:ch.uid,name:ch.name||'',table:CQ('chTable').value,
+    series:ch.ser.map(c=>Object.assign({},c)), si:ch.si,
+    sw:{swLegend:CQ('swLegend').checked},
+    st:Object.fromEntries(CH_STYLE_IDS.map(k=>[k,CQ(k).value])),plotted:!!lastFit,ui:chartUI,leg:legendState}; });
   if(a) activate(a); return out;
+}
+// eski saqlangan loyihalar (1 yoki 2 ta boğlaniş, alohida maydonlar) -> yangi boğlaniş ro'yxati
+function legacyChartSeries(cs){
+  const sw=cs.sw||{}, st=cs.st||{}, mk=(k,o)=>Object.assign(serDefaults(k),o);
+  const s1=mk(0,{x:cs.x,y:cs.y,fitType:cs.fit||'auto',custom:cs.custom||'',bestFit:!!sw.swBestFit,smooth:!!sw.swSmooth,smoothLvl:st.smoothLvl!==undefined?st.smoothLvl:'3',points:sw.swPoints!==false,every:st.ptEvery||'1',sel:st.ptSel||'',legVals:st.ptLegVals||'none',size:st.ptSize||'4.2',ptColor:st.ptColor||'#dc2626',lw:st.lnWidth||'2.4',fitColor:st.fitColor||'#1d4ed8',smoothColor:st.smoothColor||'#0d9488',extraX:st.extraX||''});
+  const out=[s1];
+  if(sw.swSeries2){
+    const b2=sw.swBestFit2===undefined?!!sw.swBestFit:!!sw.swBestFit2, sm2=sw.swSmooth2===undefined?!!sw.swSmooth:!!sw.swSmooth2;
+    out.push(mk(1,{x:cs.x2,y:cs.y2,fitType:cs.fit2||'auto',custom:cs.custom2||'',bestFit:b2,smooth:sm2,smoothLvl:s1.smoothLvl,points:s1.points,every:st.ptEvery2||'1',sel:st.ptSel2||'',legVals:st.ptLegVals2||'none',size:st.ptSize2||'4.2',ptColor:st.ptColor2||'#7c3aed',lw:st.lnWidth2||'2.4',fitColor:st.fitColor2||'#ea580c',smoothColor:st.smoothColor2||'#db2777'}));
+  }
+  return out;
 }
 function restoreCharts(list,idMap){
   if(!list || !list.length) return;
@@ -2224,14 +2270,13 @@ function restoreCharts(list,idMap){
     showChart(ch); ch.name=cs.name||''; if(!firstShown) firstShown=ch;
     if(cs.uid){ if(!charts.some(c=>c!==ch && c.uid===cs.uid)) ch.uid=cs.uid; idMap['@c:'+cs.uid]=ch.uid; }
     CQ('chTable').value=tid; renderColSelects();
-    if(idMap[cs.x]) CQ('xCol').value=idMap[cs.x]; if(idMap[cs.y]) CQ('yCol').value=idMap[cs.y];
-    if(cs.fit) CQ('fitType').value=cs.fit; CQ('customFitFormula').value=cs.custom||'';
-    if(cs.x2 && idMap[cs.x2]) CQ('xCol2').value=idMap[cs.x2]; if(cs.y2 && idMap[cs.y2]) CQ('yCol2').value=idMap[cs.y2];
-    if(cs.fit2) CQ('fitType2').value=cs.fit2; CQ('customFitFormula2').value=cs.custom2||''; updateFitControlsVisibility();
-    Object.keys(cs.sw||{}).forEach(id=>{ const el=CQ(id); if(el) el.checked=!!cs.sw[id]; });
-    if(cs.sw && cs.sw.swBestFit2===undefined){ CQ('swBestFit2').checked=!!cs.sw.swBestFit; CQ('swSmooth2').checked=!!cs.sw.swSmooth; }   // eski saqlangan loyihalar: 2-boğlaniş 1-nikidek
-    ACT.s2Init=true; updateFitControlsVisibility(); syncSwitches(); try{ syncSeries2UI(); }catch(e){}
-    Object.keys(cs.st||{}).forEach(k=>{ const el=CQ(k); if(el) el.value=cs.st[k]; }); updRv();
+    const src=(cs.series && cs.series.length) ? cs.series : legacyChartSeries(cs);
+    ch.ser=src.map((s,k)=>{ const c=Object.assign(serDefaults(k),s); c.x=idMap[s.x]||''; c.y=idMap[s.y]||''; return c; });
+    fixSerCols();
+    ch.si=Math.max(0,Math.min(ch.ser.length-1,(cs.si|0)));
+    if(cs.sw && cs.sw.swLegend!==undefined) CQ('swLegend').checked=!!cs.sw.swLegend;
+    Object.keys(cs.st||{}).forEach(k=>{ if(CH_STYLE_IDS.includes(k)){ const el=CQ(k); if(el) el.value=cs.st[k]; } });
+    serLoad(); renderSerBar(); updRv();
     if(cs.plotted){ CQ('btnPlot').click(); chartUI=Object.assign({},chartUI,cs.ui||{}); legendState=Object.assign({},legendState,cs.leg||{}); try{ drawChart(); }catch(e){} }
   });
   if(firstShown) showChart(firstShown); renderChartTabs();
@@ -2285,7 +2330,7 @@ function renderChartTabs(){
 /* ═══ BIR NEÇTA GRAFIK (har birining öz holati; faol grafikka almaştirilib işlanadi) ═══ */
 let charts=[], ACT=null, chartSeq=0; const CHBIND=[];
 CHBIND.push(()=>bindChartStyle());
-const CH_IDS=['swPoints','chShape','ptEvery','ptSize','ptColor','lnWidth','fitColor','smoothColor','btnStyleReset','swBestFit','swBestFit2','swSmooth2','fitCanvas','fitType','btnSaveImg','swSmooth','chartTitleHint','chartHover','fitTypeWrap','customFitWrap','fitEq','fitStats','btnPlot','xCol','yCol','customFitFormula','swLegend','chartMsg','chartStage','chTable','btnDelChart','smoothLvl','smoothLvlRow','ptTools','ptSel','ptSelCount','ptEvery2','ptSel2','ptLegVals2','swSeries2','series2Wrap','xCol2','yCol2','fitType2','fitTypeWrap2','customFitWrap2','customFitFormula2','styleSeriesWrap','styleSeries1','styleSeries2','ptSize2','ptColor2','lnWidth2','fitColor2','smoothColor2','btnPtPick','btnPtMax','btnPtMin','btnPtAll','btnPtNone','chW','chH','chRzE','chRzS','chRzSE','gridX','gridY','ptLegVals','fitOverlay','extraX','btnPtAdd','btnExtraClear','btnLegRestore'];
+const CH_IDS=['swPoints','chShape','ptEvery','ptSize','ptColor','lnWidth','fitColor','smoothColor','btnStyleReset','swBestFit','fitCanvas','fitType','btnSaveImg','swSmooth','chartTitleHint','chartHover','fitTypeWrap','customFitWrap','fitEq','fitStats','btnPlot','xCol','yCol','customFitFormula','swLegend','chartMsg','chartStage','chTable','btnDelChart','smoothLvl','smoothLvlRow','ptTools','ptOpts','ptSel','ptSelCount','btnPtPick','btnPtMax','btnPtMin','btnPtAll','btnPtNone','chW','chH','chRzE','chRzS','chRzSE','gridX','gridY','ptLegVals','fitOverlay','extraX','btnPtAdd','btnExtraClear','btnLegRestore','serBar','serPanel','serPanelTitle'];
 function newChartState(){ return {lastFit:null, chartUI:{title:'',xOv:null,yOv:null,legData:'',legFit:'',legSmooth:'',regions:{},legRows:[],legDefaults:{}}, legendState:{pos:null,preset:'auto'}, legendRect:null, chartEditor:null}; }
 function activate(ch){
   if(ACT===ch) return;
@@ -2299,7 +2344,7 @@ function addChart(){
   const w=document.createElement('div'); w.innerHTML=html; const root=w.firstElementChild;
   document.getElementById('chartsHost').appendChild(root);
   let _u; do{ _u='g'+(++chartSeq); }while(charts.some(c=>c.uid===_u));
-  const ch={root, s:newChartState(), name:'', uid:_u}; charts.push(ch);
+  const ch={root, s:newChartState(), name:'', uid:_u, ser:[serDefaults(0)], si:0}; charts.push(ch);
   ['pointerdown','focusin','change','input','click','keydown','mousemove','touchstart'].forEach(ev=>root.addEventListener(ev,()=>activate(ch),true));
   activate(ch);
   CHBIND.forEach(f=>f()); initChartExtras(); CQ('chTable').addEventListener('change',()=>renderColSelects()); attachGreek(CQ('customFitFormula'));
@@ -2308,7 +2353,7 @@ function addChart(){
     if(charts.length<2) return;
     charts=charts.filter(c=>c!==ch); root.remove(); ACT=null; showChart(charts[0]); renderColSelects();
   });
-  applyI18n(); syncSwitches(); updateFitControlsVisibility(); renderColSelects();
+  applyI18n(); syncSwitches(); updateFitControlsVisibility(); renderColSelects(); renderSerBar();
   const ts=CQ('chTable'); if(ts && tables[curTab]) ts.value=tables[curTab].id;
   showChart(ch);
 }
@@ -2910,21 +2955,14 @@ function renderFormulaList(){
 
 function renderColSelects(){
   const _a=ACT; charts.forEach(ch=>{ activate(ch);
-    const xs=CQ('xCol'), ys=CQ('yCol'), ts=CQ('chTable'); const prevX=xs.value, prevY=ys.value, prevT=ts.value;
+    serFlush();      // tanlangan boğlanişning joriy qiymatlari saqlanadi
+    const xs=CQ('xCol'), ys=CQ('yCol'), ts=CQ('chTable'); const prevT=ts.value;
     ts.innerHTML=''; tables.forEach((tb,i)=>{ const o=document.createElement('option'); o.value=tb.id; o.textContent=tabName(i); ts.appendChild(o); });
     ts.value = tables.some(x=>x.id===prevT) ? prevT : tables[curTab].id;
     const tb=tables.find(x=>x.id===ts.value)||tables[curTab], tc=(tb===tables[curTab])?cols:tb.cols;
     xs.innerHTML=''; ys.innerHTML='';
     tc.forEach(c=>{ [xs,ys].forEach(s=>{ const o=document.createElement('option'); o.value=c.id; o.textContent=c.header; s.appendChild(o); }); });
-    if(tc.some(c=>c.id===prevX)) xs.value=prevX;
-    if(tc.some(c=>c.id===prevY)) ys.value=prevY; else if(tc.length>1) ys.value=tc[1].id;
-    const x2=CQ('xCol2'), y2=CQ('yCol2');
-    if(x2 && y2){
-      const pX2=x2.value, pY2=y2.value; x2.innerHTML=''; y2.innerHTML='';
-      tc.forEach(c=>{ [x2,y2].forEach(sl=>{ const o=document.createElement('option'); o.value=c.id; o.textContent=c.header; sl.appendChild(o); }); });
-      x2.value = tc.some(c=>c.id===pX2) ? pX2 : (tc[0]?tc[0].id:'');
-      y2.value = tc.some(c=>c.id===pY2) ? pY2 : (tc.length>2 ? tc[2].id : (tc.length>1 ? tc[1].id : ''));
-    }
+    fixSerCols(); serLoad();      // hamma boğlanişlarning X/Y si jadvalga moslanadi
   }); if(_a) activate(_a);
 
   // statCol — faqat sonli qiymat beradigan ustunlar (data, formula, qator o'rtachasi)
@@ -3686,79 +3724,108 @@ function fitTypeLabel(type){
   return {linear:t('fitLinear'), quad:t('fitQuad'), cubic:t('fitCubic'), power:t('fitPower'), exp:t('fitExp'), log:t('fitLog'), sqrt:t('fitSqrt')}[type] || type;
 }
 function updateFitControlsVisibility(){
-  const on=CQ('swBestFit').checked;
+  if(!ACT) return;
+  const on=CQ('swBestFit').checked;                        // tanlangan boğlaniş uçun
   const ftw=CQ('fitTypeWrap'); if(ftw) ftw.style.display = on ? '' : 'none';
   const cw=CQ('customFitWrap');
   if(cw) cw.style.display = (on && CQ('fitType').value==='custom') ? 'block' : 'none';
-  const on2=fitOn('2');
-  const ftw2=CQ('fitTypeWrap2'); if(ftw2) ftw2.style.display = on2 ? '' : 'none';
-  const cw2=CQ('customFitWrap2'); if(cw2) cw2.style.display = (on2 && CQ('fitType2').value==='custom') ? 'block' : 'none';
 }
-CHBIND.push(()=>CQ('fitType').addEventListener('change', updateFitControlsVisibility));
-CHBIND.push(()=>CQ('fitType2').addEventListener('change', updateFitControlsVisibility));
 
-/* ═══ IKKINÇI BOĞLANIŞ: bitta grafikda 2 ta boğlaniş ═══ */
-function activeS2(){ return (lastFit && lastFit.s2 && CQ('swSeries2') && CQ('swSeries2').checked) ? lastFit.s2 : null; }
-// Har bir boğlaniş uçun Best Fit va tutaştiruvçi çiziq alohida yoqiladi: k='' — 1-boğlaniş, k='2' — 2-boğlaniş
-function fitOn(k){ const el=CQ(k==='2'?'swBestFit2':'swBestFit'); return !!(el && el.checked); }
-function smoothOn(k){ const el=CQ(k==='2'?'swSmooth2':'swSmooth'); return !!(el && el.checked); }
-function setStyleSeries(k){
-  if(!ACT) return; ACT.root.dataset.sty = (k==='2' && CQ('swSeries2') && CQ('swSeries2').checked) ? '2' : '1';
-  const cur=ACT.root.dataset.sty;
-  CQ('styleSeries1').classList.toggle('on',cur==='1'); CQ('styleSeries2').classList.toggle('on',cur==='2');
-  try{ syncPalettes(); updPtCount(); syncPtBtns(); if(lastFit) drawChart(); }catch(e){}
+/* ═══ BOĞLANIŞLAR: bitta grafikda ixtiyoriy n ta boğlaniş. Hamma sozlama bitta panelda, tanlangan boğlaniş uçun ═══ */
+function serName(i){ return t('serLabel').replace('{n}', i+1); }
+function chartCols(){
+  const ts=CQ('chTable'); const tb=tables.find(x=>x.id===(ts&&ts.value))||tables[curTab];
+  return (tb===tables[curTab])?cols:tb.cols;
 }
-function syncSeries2UI(){
-  if(!ACT || !CQ('swSeries2')) return;
-  const on=CQ('swSeries2').checked;
-  CQ('series2Wrap').style.display = on ? '' : 'none';
-  CQ('styleSeriesWrap').style.display = on ? '' : 'none';
-  ACT.root.querySelectorAll('.s1tag').forEach(e=>{ e.style.display = on ? '' : 'none'; });
-  setStyleSeries(on ? (ACT.root.dataset.sty||'1') : '1');
-  updateFitControlsVisibility();
+function serDefY(k,tc){ if(!tc.length) return ''; if(tc.length<2) return tc[0].id; return tc[1+(k%(tc.length-1))].id; }
+function fixSerCols(){      // jadvaldagi ustunlarga mos kelmaydigan X/Y tanlovlari standartga qaytadi
+  if(!ACT || !ACT.ser) return; const tc=chartCols(); if(!tc.length) return;
+  ACT.ser.forEach((c,k)=>{
+    if(!tc.some(q=>q.id===c.x)) c.x=tc[0].id;
+    if(!tc.some(q=>q.id===c.y)) c.y=serDefY(k,tc);
+  });
+}
+function renderSerBar(){
+  if(!ACT || !ACT.ser) return; const bar=CQ('serBar'); if(!bar) return; bar.innerHTML='';
+  const many=ACT.ser.length>1;
+  ACT.ser.forEach((c,i)=>{
+    const b=document.createElement('button'); b.type='button'; b.className='ser-tab'+(i===ACT.si?' on':'');
+    const dot=document.createElement('span'); dot.className='ser-dot'; dot.style.background=c.ptColor; b.appendChild(dot);
+    const sp=document.createElement('span'); sp.textContent=serName(i); b.appendChild(sp);
+    if(many){ const x=document.createElement('span'); x.className='ser-x'; x.textContent='✕'; x.title=t('serDel'); x.addEventListener('click',e=>{ e.stopPropagation(); delSeries(i); }); b.appendChild(x); }
+    b.addEventListener('click',()=>selectSeries(i));
+    bar.appendChild(b);
+  });
+  const a=document.createElement('button'); a.type='button'; a.className='ser-tab ser-add'; a.textContent=t('serAdd'); a.addEventListener('click',()=>addSeries()); bar.appendChild(a);
+  const ti=CQ('serPanelTitle'); if(ti) ti.textContent=t('serPanelTitle').replace('{n}',ACT.si+1);
+}
+function renderSerBarAll(){
+  try{ const a=ACT; charts.forEach(ch=>{ activate(ch); renderSerBar(); }); if(a) activate(a); }catch(e){}
+}
+function selectSeries(i){
+  if(!ACT || i<0 || i>=ACT.ser.length) return;
+  serFlush(); ACT.si=i; serLoad(); renderSerBar();
+  ACT.root.dispatchEvent(new CustomEvent('serchange'));
+  if(lastFit){ lastFit.hoverIdx=-1; try{ drawChart(); }catch(e){} }
+}
+function addSeries(){
+  if(!ACT) return; serFlush();
+  const k=ACT.ser.length, src=ACT.ser[ACT.si], c=serDefaults(k), tc=chartCols();
+  c.bestFit=src.bestFit; c.smooth=src.smooth; c.smoothLvl=src.smoothLvl;      // yangi boğlaniş tanlangan boğlanişning holatidan boshlanadi
+  c.x=tc[0]?tc[0].id:''; c.y=serDefY(k,tc);
+  ACT.ser.push(c); ACT.si=k; serLoad(); renderSerBar();
+  ACT.root.dispatchEvent(new CustomEvent('serchange'));
+  if(lastFit) CQ('btnPlot').click();            // yangi boğlanişni ham hisoblab çizadi
+}
+function shiftLegKeys(rm, nOld){      // boğlaniş öçirilganda legend yozuvlari va yashirilgan qatorlar raqami siljiydi
+  const bases=['legData','legFit','legSmooth','legSel'], hid=Object.assign({},chartUI.legHidden||{});
+  bases.forEach(b=>{
+    for(let i=rm;i<nOld;i++){
+      const kTo=legKey(b,i), kFrom=legKey(b,i+1), has=(i+1<nOld);
+      if(has && chartUI[kFrom]!==undefined) chartUI[kTo]=chartUI[kFrom]; else delete chartUI[kTo];
+      if(has && hid[kFrom]) hid[kTo]=true; else delete hid[kTo];
+    }
+  });
+  chartUI.legHidden=hid;
+}
+function delSeries(i){
+  if(!ACT || ACT.ser.length<2) return; serFlush();
+  const nOld=ACT.ser.length;
+  ACT.ser.splice(i,1);
+  if(ACT.si>i) ACT.si--; else if(ACT.si>=ACT.ser.length) ACT.si=ACT.ser.length-1;
+  shiftLegKeys(i,nOld);
+  serLoad(); renderSerBar();
+  ACT.root.dispatchEvent(new CustomEvent('serchange'));
+  if(lastFit){ if(lastFit.sers) lastFit.sers.splice(i,1); lastFit.hoverIdx=-1; CQ('btnPlot').click(); }
 }
 CHBIND.push(()=>{
-  CQ('styleSeries1').addEventListener('click',()=>setStyleSeries('1'));
-  CQ('styleSeries2').addEventListener('click',()=>setStyleSeries('2'));
-  CQ('swSeries2').addEventListener('change',()=>{
-    if(CQ('swSeries2').checked && !ACT.s2Init){      // birinçi marta yoqilganda 2-boğlaniş 1-nikidek boshlanadi, keyin mustaqil özgartiriladi
-      ACT.s2Init=true; CQ('swBestFit2').checked=CQ('swBestFit').checked; CQ('swSmooth2').checked=CQ('swSmooth').checked; syncSwitches(); updateFitControlsVisibility(); syncExtraUI();
-    }
-    syncSeries2UI();
-    if(!lastFit) return;
-    if(CQ('swSeries2').checked) CQ('btnPlot').click();      // yoqilganda ikkinçi boğlanişni ham hisoblab çizadi
-    else drawChart();
-  });
-  ['xCol2','yCol2','fitType2','customFitFormula2'].forEach(id=>CQ(id).addEventListener('change',()=>{ if(lastFit && CQ('swSeries2').checked) CQ('btnPlot').click(); }));
+  CQ('fitType').addEventListener('change', ()=>{ updateFitControlsVisibility(); if(lastFit) plotChart(); });
+  ['xCol','yCol','customFitFormula'].forEach(id=>CQ(id).addEventListener('change',()=>{ if(lastFit) plotChart(); }));
 });
 
 // Grafik ostidagi tenglama/statistika va chizmani joriy holatga moslab yangilaydi
 function refreshChartUI(){
-  if(!lastFit) return;
-  const sw=CQ('swBestFit');
-  if(sw.checked && !lastFit.fit && !lastFit.fitFailed){
-    try{ lastFit.fit=computeFit(lastFit.xs, lastFit.ys, lastFit.fitType, lastFit.customFormula); }
-    catch(e){ lastFit.fitFailed=true; setChartMsg(t('fitFailedNote')+' '+e.message, 'err'); }
-  }
-  if(fitOn('2') && lastFit.s2 && !lastFit.s2.fit && !lastFit.s2.fitFailed){
-    try{ lastFit.s2.fit=computeFit(lastFit.s2.xs, lastFit.s2.ys, lastFit.s2.fitType, lastFit.s2.customFormula); }
-    catch(e){ lastFit.s2.fitFailed=true; setChartMsg(t('fitFailedNote')+' '+e.message, 'err'); }
-  }
-  if(sw.checked && lastFit.fit && lastFit.fit.unknownConsts && lastFit.fit.unknownConsts.length){
-    setChartMsg(t('customPiWarn').replace('{n}', lastFit.fit.unknownConsts.join(', ')), 'warn');
-  } else if(sw.checked && lastFit.fit && lastFit.fit.degenerate){
-    setChartMsg(t('customDegenerate'), 'warn');
-  } else if(!lastFit.fitFailed || !sw.checked){
-    setChartMsg('');
-  }
+  if(!lastFit || !lastFit.sers) return;
+  const SR=allSers(), D=lastFit.sers;
+  D.forEach((S,k)=>{
+    const c=SR[k]; if(!c) return;
+    if(c.bestFit && !S.fit && !S.fitFailed){
+      try{ S.fit=computeFit(S.xs, S.ys, S.fitType, S.customFormula); }
+      catch(e){ S.fitFailed=true; setChartMsg((D.length>1?serName(k)+': ':'')+t('fitFailedNote')+' '+e.message, 'err'); }
+    }
+  });
+  let warn=null;
+  D.forEach((S,k)=>{ if(warn || !SR[k] || !SR[k].bestFit || !S.fit) return; if(S.fit.unknownConsts && S.fit.unknownConsts.length) warn=t('customPiWarn').replace('{n}', S.fit.unknownConsts.join(', ')); });
+  if(!warn) D.forEach((S,k)=>{ if(warn || !SR[k] || !SR[k].bestFit || !S.fit) return; if(S.fit.degenerate) warn=t('customDegenerate'); });
+  if(warn) setChartMsg(warn, 'warn');
+  else if(!D.some((S,k)=>SR[k] && SR[k].bestFit && S.fitFailed)) setChartMsg('');
   drawChart();
   const eqEl=CQ('fitEq');
   const stEl=CQ('fitStats');
-  const sers=[lastFit]; const S2a=activeS2(); if(S2a) sers.push(S2a);
   const eqL=[], stH=[];
-  sers.forEach((S,k)=>{
-    const pre = sers.length>1 ? (k+1)+') ' : '';
-    const f = ((k===0 ? sw.checked : fitOn('2')) && S.fit) ? S.fit : null;
+  D.forEach((S,k)=>{
+    const pre = D.length>1 ? (k+1)+') ' : '';
+    const f = (SR[k] && SR[k].bestFit && S.fit) ? S.fit : null;
     if(f){
       const usedLabel = f.auto ? ` — ${fitTypeLabel(f.type)} ${t('autoUsed')}` : '';
       eqL.push(pre+`${f.equation}   (R² = ${f.r2.toFixed(4)})${usedLabel}`);
@@ -3770,46 +3837,32 @@ function refreshChartUI(){
   stEl.innerHTML=stH.join('');
 }
 
-CHBIND.push(()=>CQ('btnPlot').addEventListener('click',()=>{
-  const xid=CQ('xCol').value;
-  const yid=CQ('yCol').value;
-  if(!xid||!yid||xid===yid){ setChartMsg(t('diffCols'), 'err'); return; }
-  const _tv=withTab(CQ('chTable').value,()=>[colValues(xid),colValues(yid)]); const xv=_tv[0], yv=_tv[1];
-  const pts=[];
-  for(let i=0;i<Math.min(xv.length,yv.length);i++){
-    if(!isNaN(xv[i]) && !isNaN(yv[i])) pts.push([xv[i],yv[i]]);
+// hamma boğlanişlar uçun nuqtalarni olib, grafikni qayta hisoblaydi
+function plotChart(){
+  const SR=allSers(), n=SR.length, data=[];
+  for(let k=0;k<n;k++){
+    const c=SR[k], pre = n>1 ? serName(k)+': ' : '';
+    if(!c.x||!c.y||c.x===c.y){ setChartMsg(pre+t('diffCols'), 'err'); return; }
+    const _tv=withTab(CQ('chTable').value,()=>[colValues(c.x),colValues(c.y)]);
+    const pts=[];
+    for(let i=0;i<Math.min(_tv[0].length,_tv[1].length);i++){ if(!isNaN(_tv[0][i]) && !isNaN(_tv[1][i])) pts.push([_tv[0][i],_tv[1][i]]); }
+    if(pts.length<2){ setChartMsg(pre+t('needPoints'), 'err'); return; }
+    const xs=pts.map(p=>p[0]), ys=pts.map(p=>p[1]);
+    let fit=null, fitErr=null;
+    if(c.bestFit){ try{ fit=computeFit(xs, ys, c.fitType, c.custom); }catch(e){ fitErr=e; } }
+    data.push({xs,ys,fit,fitType:c.fitType,customFormula:c.custom,fitFailed:!!fitErr,fitErr,xid:c.x,yid:c.y,xLabel:axisLabel(findCol(c.x)),yLabel:axisLabel(findCol(c.y))});
   }
-  if(pts.length<2){ setChartMsg(t('needPoints'), 'err'); return; }
-  const xs=pts.map(p=>p[0]), ys=pts.map(p=>p[1]);
-  const fitType=CQ('fitType').value;
-  const customFormula=CQ('customFitFormula').value;
-  let fit=null, fitErr=null;
-  if(CQ('swBestFit').checked){
-    try{ fit=computeFit(xs, ys, fitType, customFormula); }catch(e){ fitErr=e; }
-  }
-  // ── ikkinçi boğlaniş (ixtiyoriy) ──
-  let s2=null, fitErr2=null;
-  if(CQ('swSeries2').checked){
-    const xid2=CQ('xCol2').value, yid2=CQ('yCol2').value;
-    if(!xid2||!yid2||xid2===yid2){ setChartMsg(t('diffCols'), 'err'); return; }
-    const _tv2=withTab(CQ('chTable').value,()=>[colValues(xid2),colValues(yid2)]);
-    const pts2=[];
-    for(let i=0;i<Math.min(_tv2[0].length,_tv2[1].length);i++){ if(!isNaN(_tv2[0][i]) && !isNaN(_tv2[1][i])) pts2.push([_tv2[0][i],_tv2[1][i]]); }
-    if(pts2.length<2){ setChartMsg(t('needPoints'), 'err'); return; }
-    const xs2=pts2.map(q=>q[0]), ys2=pts2.map(q=>q[1]), fitType2=CQ('fitType2').value, customFormula2=CQ('customFitFormula2').value;
-    let fit2=null;
-    if(fitOn('2')){ try{ fit2=computeFit(xs2, ys2, fitType2, customFormula2); }catch(e){ fitErr2=e; } }
-    s2={xs:xs2,ys:ys2,fit:fit2,fitType:fitType2,customFormula:customFormula2,fitFailed:!!fitErr2,xid:xid2,yid:yid2,xLabel:axisLabel(findCol(xid2)),yLabel:axisLabel(findCol(yid2))};
-  }
-  setChartMsg((fitErr||fitErr2) ? (t('fitFailedNote')+' '+(fitErr?fitErr.message:fitErr2.message)) : '', 'err');
-  if(lastFit && lastFit.xid!==xid) chartUI.xOv=null;
-  if(lastFit && lastFit.yid!==yid) chartUI.yOv=null;
-  lastFit={xs,ys,fit,fitType,customFormula,fitFailed:!!fitErr,xid,yid,xLabel:axisLabel(findCol(xid)),yLabel:axisLabel(findCol(yid)),s2};
+  const bad=data.findIndex(d=>d.fitErr);
+  setChartMsg(bad>=0 ? ((n>1?serName(bad)+': ':'')+t('fitFailedNote')+' '+data[bad].fitErr.message) : '', 'err');
+  const axX=[...new Set(data.map(d=>d.xid))].join('|'), axY=[...new Set(data.map(d=>d.yid))].join('|');
+  if(lastFit && lastFit.axX!==axX) chartUI.xOv=null;
+  if(lastFit && lastFit.axY!==axY) chartUI.yOv=null;
+  lastFit={sers:data, axX, axY};
   refreshChartUI();
   CQ('btnSaveImg').style.display='inline-flex';
-}));
-CHBIND.push(()=>CQ('swBestFit').addEventListener('change', ()=>{ if(lastFit) lastFit.fitFailed=false; updateFitControlsVisibility(); refreshChartUI(); }));
-CHBIND.push(()=>CQ('swBestFit2').addEventListener('change', ()=>{ if(lastFit && lastFit.s2) lastFit.s2.fitFailed=false; updateFitControlsVisibility(); refreshChartUI(); }));
+}
+CHBIND.push(()=>CQ('btnPlot').addEventListener('click',plotChart));
+CHBIND.push(()=>CQ('swBestFit').addEventListener('change', ()=>{ const S=curS(); if(S) S.fitFailed=false; updateFitControlsVisibility(); refreshChartUI(); }));
 
 function roundRectPath(ctx,x,y,w,h,r){
   ctx.beginPath();
@@ -3825,15 +3878,10 @@ function shortFitName(type){
   return full.split(':')[0].trim();
 }
 function drawChart(){
-  if(!lastFit) return;
-  const {xs,ys,fit}=lastFit;
-  const S2=activeS2(); if(!S2) lastFit.ptPos2=null;
-  const showFit2=!!(S2 && S2.fit && fitOn('2'));
-  const cxo=findCol(lastFit.xid), cyo=findCol(lastFit.yid);
-  const cxo2=S2?findCol(S2.xid):null, cyo2=S2?findCol(S2.yid):null;
-  const xLabel=cxo?axisLabel(cxo):lastFit.xLabel, yLabel=cyo?axisLabel(cyo):lastFit.yLabel;
-  refreshLegendPlaceholders(fit);
-  const showFit = !!fit && CQ('swBestFit').checked;
+  if(!lastFit || !lastFit.sers || !ACT) return;
+  const SR=allSers(), D=lastFit.sers.slice(0,SR.length), n=D.length;
+  if(!n) return;
+  const cxo=D.map(S=>findCol(S.xid)), cyo=D.map(S=>findCol(S.yid));
   const title=latexToGreek((chartUI.title||'').trim());
   const cv=CQ('fitCanvas');
   // Rasm/eksport tiniq chiqishi uchun canvas'ning haqiqiy piksel zichligini
@@ -3860,9 +3908,8 @@ function drawChart(){
     { const rw=Math.max(TL.w+12,140); chartUI.regions.title={x:W/2-rw/2, y:36-TL.a-4, w:rw, h:TL.a+TL.d+8}; }
   }
 
-  const axs=S2?xs.concat(S2.xs):xs, ays=S2?ys.concat(S2.ys):ys;
-  const xmin=Math.min(...axs), xmax=Math.max(...axs);
-  const ymin=Math.min(...ays), ymax=Math.max(...ays);
+  let xmin=Infinity, xmax=-Infinity, ymin=Infinity, ymax=-Infinity;
+  D.forEach(S=>{ for(let i=0;i<S.xs.length;i++){ const x=S.xs[i], y=S.ys[i]; if(x<xmin) xmin=x; if(x>xmax) xmax=x; if(y<ymin) ymin=y; if(y>ymax) ymax=y; } });
   const xr=(xmax-xmin)||Math.abs(xmax)||1, yr=(ymax-ymin)||Math.abs(ymax)||1;
   const xPad=xr*0.12, yPad=yr*0.12;
   const X0=xmin-xPad, X1=xmax+xPad, Y0=ymin-yPad, Y1=ymax+yPad;
@@ -3944,57 +3991,33 @@ function drawChart(){
   YL.draw(-YL.w/2, 0); ctx.restore();
   { const rh=Math.max(YL.w+12,110); chartUI.regions.y={x:yBaseX-Math.max(YL.a,12)-4, y:yCy-rh/2, w:Math.max(YL.a,12)+Math.max(YL.d,6)+8, h:rh}; }
 
-  const showSmooth = smoothOn('');
-  const showSmooth2 = !!(S2 && smoothOn('2'));
-  const sty=chartStyle();
-  const fit2v=x=>S2&&S2.fit?S2.fit.predict(x):NaN;
+  const STY=SR.slice(0,n).map(serStyle);
   ctx.save(); ctx.beginPath(); ctx.rect(padL, padT, W-padL-padR, H-pad-padT); ctx.clip();   // egri chiziq grafikdan tashqariga chiqmasin
 
-  // silliq tutashtiruvchi chiziq (Best Fit'ga bog'liq emas)
-  if(showSmooth){
-    const sp=smoothCurve(xs,ys);
-    if(sp && sp.length>1){
-      ctx.strokeStyle=sty.smoothColor; ctx.lineWidth=sty.lw; ctx.lineJoin='round'; ctx.lineCap='round';
-      ctx.beginPath();
-      sp.forEach((p,i)=>{ const px=sx(p[0]), py=sy(p[1]); if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py); });
-      ctx.stroke();
-      ctx.lineJoin='miter'; ctx.lineCap='butt';
-    }
-  }
-
-  // best-fit egri chiziq (faqat Best Fit yoqilgan bo'lsa)
-  if(showFit){
-    ctx.strokeStyle=sty.fitColor; ctx.lineWidth=sty.lw;
-    ctx.beginPath();
-    const steps=140;
-    let started=false;
-    for(let i=0;i<=steps;i++){
-      const xv=X0+(X1-X0)*i/steps;
-      const yv=fit.predict(xv);
-      if(!isFinite(yv)){ started=false; continue; }
-      const px=sx(xv), py=sy(yv);
-      if(!started){ ctx.moveTo(px,py); started=true; } else ctx.lineTo(px,py);
-    }
-    ctx.stroke();
-  }
-
-  // ── 2-boğlaniş: silliq çiziq va best fit ──
-  if(S2){
-    if(showSmooth2){
-      const sp2=smoothCurve(S2.xs,S2.ys);
-      if(sp2 && sp2.length>1){
-        ctx.strokeStyle=sty.smoothColor2; ctx.lineWidth=sty.lw2; ctx.lineJoin='round'; ctx.lineCap='round';
-        ctx.beginPath(); sp2.forEach((q,i)=>{ const px=sx(q[0]), py=sy(q[1]); if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py); });
-        ctx.stroke(); ctx.lineJoin='miter'; ctx.lineCap='butt';
+  for(let k=0;k<n;k++){
+    const S=D[k], c=SR[k], sty=STY[k];
+    // silliq tutashtiruvchi chiziq (Best Fit'ga bog'liq emas)
+    if(c.smooth){
+      const sp=smoothCurve(S.xs,S.ys,smLevel(c));
+      if(sp && sp.length>1){
+        ctx.strokeStyle=sty.smoothColor; ctx.lineWidth=sty.lw; ctx.lineJoin='round'; ctx.lineCap='round';
+        ctx.beginPath();
+        sp.forEach((p,i)=>{ const px=sx(p[0]), py=sy(p[1]); if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py); });
+        ctx.stroke();
+        ctx.lineJoin='miter'; ctx.lineCap='butt';
       }
     }
-    if(showFit2){
-      ctx.strokeStyle=sty.fitColor2; ctx.lineWidth=sty.lw2; ctx.beginPath();
-      let st2=false;
+    // best-fit egri chiziq (faqat shu boğlanişda Best Fit yoqilgan bo'lsa)
+    if(c.bestFit && S.fit){
+      ctx.strokeStyle=sty.fitColor; ctx.lineWidth=sty.lw;
+      ctx.beginPath();
+      let started=false;
       for(let i=0;i<=140;i++){
-        const xv=X0+(X1-X0)*i/140, yv=fit2v(xv);
-        if(!isFinite(yv)){ st2=false; continue; }
-        const px=sx(xv), py=sy(yv); if(!st2){ ctx.moveTo(px,py); st2=true; } else ctx.lineTo(px,py);
+        const xv=X0+(X1-X0)*i/140;
+        const yv=S.fit.predict(xv);
+        if(!isFinite(yv)){ started=false; continue; }
+        const px=sx(xv), py=sy(yv);
+        if(!started){ ctx.moveTo(px,py); started=true; } else ctx.lineTo(px,py);
       }
       ctx.stroke();
     }
@@ -4003,89 +4026,76 @@ function drawChart(){
   ctx.restore();
 
   lastFit.geom={padL,padR,padT,padB:pad,W,H,X0,X1,Y0,Y1};
-  // nuqtalar
-  lastFit.ptPos = xs.map((x,i)=>[sx(x), sy(ys[i]), i]);
-  if(sty.pts){
-    const selSet = sty.sel ? getPtSel() : null;
-    const stg = CQ('chartStage');
-    const ghost = !!(selSet && !ghostOff && stg && stg.classList.contains('picking') && actK()==='');
+  // nuqtalar (har bir boğlaniş uçun alohida)
+  const stg = CQ('chartStage');
+  for(let k=0;k<n;k++){
+    const S=D[k], sty=STY[k];
+    S.ptPos = S.xs.map((x,i)=>[sx(x), sy(S.ys[i]), i]);
+    if(!sty.pts) continue;
+    const selSet = sty.sel ? getPtSel(k) : null;
+    const ghost = !!(selSet && !ghostOff && stg && stg.classList.contains('picking') && k===ACT.si);
     if(ghost){      // tanlaş rejimi: tanlanmagan nuqtalar xira körinadi (rasmga çiqmaydi)
       ctx.fillStyle='rgba(100,116,139,.45)';
-      lastFit.ptPos.forEach(([px,py,i])=>{ if(selSet.has(i)) return; ctx.beginPath(); ctx.arc(px,py,Math.max(1.6,sty.size*0.55),0,Math.PI*2); ctx.fill(); });
+      S.ptPos.forEach(([px,py,i])=>{ if(selSet.has(i)) return; ctx.beginPath(); ctx.arc(px,py,Math.max(1.6,sty.size*0.55),0,Math.PI*2); ctx.fill(); });
     }
     ctx.fillStyle=sty.ptColor;
-    lastFit.ptPos.forEach(([px,py,i])=>{
+    S.ptPos.forEach(([px,py,i])=>{
       if(selSet ? !selSet.has(i) : (i%sty.every!==0)) return;
       ctx.beginPath(); ctx.arc(px, py, sty.size, 0, Math.PI*2); ctx.fill();
     });
-    if(ghost && lastFit.hoverIdx>=0 && lastFit.ptPos[lastFit.hoverIdx]){
-      const [px,py]=lastFit.ptPos[lastFit.hoverIdx];
+    if(ghost && lastFit.hoverIdx>=0 && S.ptPos[lastFit.hoverIdx]){
+      const [px,py]=S.ptPos[lastFit.hoverIdx];
       ctx.strokeStyle=sty.ptColor; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(px,py,sty.size+4,0,Math.PI*2); ctx.stroke();
     }
   }
 
-  if(S2){
-    lastFit.ptPos2 = S2.xs.map((x,i)=>[sx(x), sy(S2.ys[i]), i]);
-    if(sty.pts){
-      const selSet2 = sty.sel2 ? getPtSel('2') : null;
-      const stg2 = CQ('chartStage');
-      const ghost2 = !!(selSet2 && !ghostOff && stg2 && stg2.classList.contains('picking') && actK()==='2');
-      if(ghost2){
-        ctx.fillStyle='rgba(100,116,139,.45)';
-        lastFit.ptPos2.forEach(([px,py,i])=>{ if(selSet2.has(i)) return; ctx.beginPath(); ctx.arc(px,py,Math.max(1.6,sty.size2*0.55),0,Math.PI*2); ctx.fill(); });
-      }
-      ctx.fillStyle=sty.ptColor2;
-      lastFit.ptPos2.forEach(([px,py,i])=>{ if(selSet2 ? !selSet2.has(i) : (i%sty.every2!==0)) return; ctx.beginPath(); ctx.arc(px,py,sty.size2,0,Math.PI*2); ctx.fill(); });
-      if(ghost2 && lastFit.hoverIdx>=0 && lastFit.ptPos2[lastFit.hoverIdx]){
-        const [px,py]=lastFit.ptPos2[lastFit.hoverIdx];
-        ctx.strokeStyle=sty.ptColor2; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(px,py,sty.size2+4,0,Math.PI*2); ctx.stroke();
-      }
-    }
-  }
-
-  // ── QÖŞIMÇA NUQTALAR: kiritilgan X uçun çiziqdagi Y avtomatik topiladi; oddiy nuqtalar kabi çiziladi ──
-  lastFit.extraPts=[]; lastFit.extraPos=[];
-  { const ev=parseExtra(), cvv=ev.length?getCurve():null;
-    if(cvv) ev.forEach((x,k)=>{ const y=cvv.fn(x); if(isFinite(y)) lastFit.extraPts.push({x,y,k}); });
+  // ── QÖŞIMÇA NUQTALAR: kiritilgan X uçun şu boğlanişning çiziğidagi Y avtomatik topiladi; oddiy nuqtalar kabi çiziladi ──
+  for(let k=0;k<n;k++){
+    const S=D[k], sty=STY[k]; S.extraPts=[]; S.extraPos=[];
+    const ev=parseExtra(k), cvv=ev.length?getCurve(k):null;
+    if(cvv) ev.forEach((x,j)=>{ const y=cvv.fn(x); if(isFinite(y)) S.extraPts.push({x,y,k:j}); });
     ctx.fillStyle=sty.ptColor;
-    lastFit.extraPts.forEach(({x,y,k})=>{
-      const px=sx(x), py=sy(y); lastFit.extraPos.push([px,py,k]);
+    S.extraPts.forEach(({x,y,k:j})=>{
+      const px=sx(x), py=sy(y); S.extraPos.push([px,py,j]);
       if(!sty.pts || px<padL-1||px>W-padR+1||py<padT-1||py>H-pad+1) return;
       ctx.beginPath(); ctx.arc(px,py,sty.size,0,Math.PI*2); ctx.fill();
     });
   }
 
-  // ── LEGEND (best fit yoki tutashtiruvchi chiziq yoqilgan bo'lsa; joyi va yozuvlari o'zgartiriladi) ──
+  // ── LEGEND (best fit yoki tutashtiruvchi çiziq yoqilgan bo'lsa; joyi va yozuvlari o'zgartiriladi) ──
   legendRect=null;
   const legSw=CQ('swLegend');
   const legOn = legSw ? legSw.checked : true;
-  const lvMode=(CQ('ptLegVals')?CQ('ptLegVals').value:'none');
-  // tanlangan nuqtalar (tanlaş rejimi) yoki körinib turgan nuqtalar (Har 2-si, Hammasi ...)
-  const selIdx=!sty.pts ? [] : (sty.sel ? [...getPtSel()].filter(i=>i<xs.length) : xs.map((_,i)=>i).filter(i=>i%sty.every===0)).sort((a,b)=>xs[a]-xs[b]||a-b);
-  const legPts=selIdx.map(i=>({x:xs[i],y:ys[i],ex:false}));
-  if(sty.pts) lastFit.extraPts.forEach(q=>legPts.push({x:q.x,y:q.y,ex:true}));     // qöşilgan nuqtalar ham oddiy nuqtalar qatorida
-  const showSelVals=(lvMode==='x'||lvMode==='y'||lvMode==='xy') && legPts.length>0;
-  const lvMode2=(S2 && CQ('ptLegVals2')) ? CQ('ptLegVals2').value : 'none';
-  const legPts2=(!S2||!sty.pts) ? [] : (sty.sel2 ? [...getPtSel('2')].filter(i=>i<S2.xs.length) : S2.xs.map((_,i)=>i).filter(i=>i%sty.every2===0)).map(i=>({x:S2.xs[i],y:S2.ys[i],ex:false}));
-  const showSelVals2=(lvMode2==='x'||lvMode2==='y'||lvMode2==='xy') && legPts2.length>0;
   const legHid=chartUI.legHidden||{};
-  const legAny=(showFit&&!legHid.legFit)||(showSmooth&&!legHid.legSmooth)||(showSelVals&&!legHid.legSel)||(sty.pts&&!legHid.legData&&(legHid.legFit||legHid.legSmooth||legHid.legSel))
-    ||(showFit2&&!legHid.legFit2)||(showSmooth2&&!legHid.legSmooth2)||(showSelVals2&&!legHid.legSel2)||(!!S2&&sty.pts&&(!legHid.legData||!legHid.legData2));
-  lastFit.legRestoreNeeded=!!(legOn && (showFit||showSmooth||showFit2||showSmooth2||showSelVals||showSelVals2||!!S2) && !legAny);
+  const LG=[];      // har bir boğlaniş uçun legend ma'lumotlari
+  for(let k=0;k<n;k++){
+    const S=D[k], c=SR[k], sty=STY[k], suf=(k===0?'':String(k+1));
+    const showFit=!!(S.fit && c.bestFit), showSmooth=!!c.smooth, lvMode=c.legVals;
+    // tanlangan nuqtalar (tanlaş rejimi) yoki körinib turgan nuqtalar (Har 2-si, Hammasi ...)
+    const selIdx=!sty.pts ? [] : (sty.sel ? [...getPtSel(k)].filter(i=>i<S.xs.length) : S.xs.map((_,i)=>i).filter(i=>i%sty.every===0)).sort((a,b)=>S.xs[a]-S.xs[b]||a-b);
+    const legPts=selIdx.map(i=>({x:S.xs[i],y:S.ys[i],ex:false}));
+    if(sty.pts) S.extraPts.forEach(q=>legPts.push({x:q.x,y:q.y,ex:true}));     // qöşilgan nuqtalar ham oddiy nuqtalar qatorida
+    const showSelVals=(lvMode==='x'||lvMode==='y'||lvMode==='xy') && legPts.length>0;
+    LG.push({k,S,c,sty,suf,showFit,showSmooth,lvMode,legPts,showSelVals});
+  }
+  const legAny=LG.some(g=>
+    (g.showFit&&!legHid['legFit'+g.suf])||(g.showSmooth&&!legHid['legSmooth'+g.suf])||(g.showSelVals&&!legHid['legSel'+g.suf])||
+    (n>1 ? (g.sty.pts&&!legHid['legData'+g.suf]) : (g.sty.pts&&!legHid.legData&&(legHid.legFit||legHid.legSmooth||legHid.legSel))));
+  lastFit.legRestoreNeeded=!!(legOn && (n>1 || LG.some(g=>g.showFit||g.showSmooth||g.showSelVals)) && !legAny);
   if(legOn && legAny){
-    const lv=k=>latexToGreek((chartUI[k]||'').trim());
+    const lv=key=>latexToGreek((chartUI[key]||'').trim());
     const hdr=c=>c?latexToGreek(c.header):'';
-    const dataDef1 = S2 ? (hdr(cyo)+'('+hdr(cxo)+')') : t('legendData');
-    const dataDef2 = S2 ? (hdr(cyo2)+'('+hdr(cxo2)+')') : '';
-    chartUI.legDefaults={legData:dataDef1, legFit:(fit?fit.equation:''), legSmooth:t('legendSmooth'), legData2:dataDef2, legFit2:(S2&&S2.fit?S2.fit.equation:''), legSmooth2:t('legendSmooth')+' (2)'};
-    const legendItems=[]; if(sty.pts && !legHid.legData) legendItems.push({key:'legData', kind:'point', color:sty.ptColor, label:lv('legData')||dataDef1});
-    if(showFit && !legHid.legFit) legendItems.push({key:'legFit', kind:'line', color:sty.fitColor, label:lv('legFit')||fit.equation.replace(/\s{3}\(/,'\n(')});
-    if(showSmooth && !legHid.legSmooth) legendItems.push({key:'legSmooth', kind:'line', color:sty.smoothColor, label:lv('legSmooth')||t('legendSmooth')});
-    if(S2){
-      if(sty.pts && !legHid.legData2) legendItems.push({key:'legData2', kind:'point', color:sty.ptColor2, label:lv('legData2')||dataDef2});
-      if(showFit2 && !legHid.legFit2) legendItems.push({key:'legFit2', kind:'line', color:sty.fitColor2, label:lv('legFit2')||S2.fit.equation.replace(/\s{3}\(/,'\n(')});
-      if(showSmooth2 && !legHid.legSmooth2) legendItems.push({key:'legSmooth2', kind:'line', color:sty.smoothColor2, label:lv('legSmooth2')||(t('legendSmooth')+' (2)')});
-    }
+    chartUI.legDefaults={};
+    const legendItems=[];
+    LG.forEach(g=>{
+      const {k,S,sty,suf}=g;
+      const dataDef = n>1 ? (hdr(cyo[k])+'('+hdr(cxo[k])+')') : t('legendData');
+      const smDef = t('legendSmooth')+(k===0?'':' ('+(k+1)+')');
+      chartUI.legDefaults['legData'+suf]=dataDef; chartUI.legDefaults['legFit'+suf]=(S.fit?S.fit.equation:''); chartUI.legDefaults['legSmooth'+suf]=smDef;
+      if(sty.pts && !legHid['legData'+suf]) legendItems.push({key:'legData'+suf, k, kind:'point', color:sty.ptColor, label:lv('legData'+suf)||dataDef});
+      if(g.showFit && !legHid['legFit'+suf]) legendItems.push({key:'legFit'+suf, k, kind:'line', color:sty.fitColor, label:lv('legFit'+suf)||S.fit.equation.replace(/\s{3}\(/,'\n(')});
+      if(g.showSmooth && !legHid['legSmooth'+suf]) legendItems.push({key:'legSmooth'+suf, k, kind:'line', color:sty.smoothColor, label:lv('legSmooth'+suf)||smDef});
+    });
     const selText=(lp, mode, nx, ny)=>{
       const cap=36, byX=(p,q)=>p.x-q.x; let pts=lp.slice().sort(byX);
       if(pts.length>cap){ const exs=pts.filter(p=>p.ex), reg=pts.filter(p=>!p.ex).slice(0,Math.max(0,cap-exs.length)); pts=reg.concat(exs).sort(byX); }
@@ -4096,18 +4106,14 @@ function drawChart(){
       const head=(mode==='x'?nx:mode==='y'?ny:'('+nx+'; '+ny+')')+':';
       return head+'\n'+lines.join('\n');
     };
-    if(showSelVals && !legHid.legSel){
-      const nx=cxo?latexToGreek(cxo.header):'X', ny=cyo?latexToGreek(cyo.header):'Y';
-      const auto=selText(legPts, lvMode, nx, ny);
-      chartUI.legDefaults.legSel=auto;
-      legendItems.push({key:'legSel', kind:'point', color:sty.ptColor, label:lv('legSel')||auto});
-    }
-    if(showSelVals2 && !legHid.legSel2){
-      const nx=cxo2?latexToGreek(cxo2.header):'X', ny=cyo2?latexToGreek(cyo2.header):'Y';
-      const auto=selText(legPts2, lvMode2, nx, ny);
-      chartUI.legDefaults.legSel2=auto;
-      legendItems.push({key:'legSel2', kind:'point', color:sty.ptColor2, label:lv('legSel2')||auto});
-    }
+    LG.forEach(g=>{
+      if(g.showSelVals && !legHid['legSel'+g.suf]){
+        const nx=cxo[g.k]?latexToGreek(cxo[g.k].header):'X', ny=cyo[g.k]?latexToGreek(cyo[g.k].header):'Y';
+        const auto=selText(g.legPts, g.lvMode, nx, ny);
+        chartUI.legDefaults['legSel'+g.suf]=auto;
+        legendItems.push({key:'legSel'+g.suf, k:g.k, kind:'point', color:g.sty.ptColor, label:lv('legSel'+g.suf)||auto});
+      }
+    });
     const maxLegendW=W-padL-padR-24;
     const sc=Math.max(0.5,Math.min(4,legendState.scale||1));
     const markerW=24*sc, rowGap=6*sc, padX=12*sc, padY=10*sc;
@@ -4128,12 +4134,13 @@ function drawChart(){
       let pr=legendState.preset;
       if(!corners[pr]){
         // avtomatik joy: nuqtalar va egri chiziqni eng kam yopadigan burchak
-        const pts=xs.map((x,i)=>[sx(x), sy(ys[i])]);
-        if(S2) S2.xs.forEach((x,i)=>pts.push([sx(x), sy(S2.ys[i])]));
-        if(showFit && fit){ for(let i=0;i<=60;i++){ const xv=X0+(X1-X0)*i/60, yv=fit.predict(xv); if(isFinite(yv)) pts.push([sx(xv), sy(yv)]); } }
-        if(showSmooth){ const sp=smoothCurve(xs,ys); if(sp) sp.forEach((q,i)=>{ if(i%3===0) pts.push([sx(q[0]), sy(q[1])]); }); }
-        if(showFit2 && S2 && S2.fit){ for(let i=0;i<=60;i++){ const xv=X0+(X1-X0)*i/60, yv=S2.fit.predict(xv); if(isFinite(yv)) pts.push([sx(xv), sy(yv)]); } }
-        if(showSmooth2){ const sp2=smoothCurve(S2.xs,S2.ys); if(sp2) sp2.forEach((q,i)=>{ if(i%3===0) pts.push([sx(q[0]), sy(q[1])]); }); }
+        const pts=[];
+        for(let k=0;k<n;k++){
+          const S=D[k], c=SR[k];
+          S.xs.forEach((x,i)=>pts.push([sx(x), sy(S.ys[i])]));
+          if(c.bestFit && S.fit){ for(let i=0;i<=60;i++){ const xv=X0+(X1-X0)*i/60, yv=S.fit.predict(xv); if(isFinite(yv)) pts.push([sx(xv), sy(yv)]); } }
+          if(c.smooth){ const sp=smoothCurve(S.xs,S.ys,smLevel(c)); if(sp) sp.forEach((q,i)=>{ if(i%3===0) pts.push([sx(q[0]), sy(q[1])]); }); }
+        }
         let bestN=Infinity; pr='tl';
         ['tl','tr','bl','br'].forEach(c=>{
           const bx=corners[c][0], by=corners[c][1]; let cnt=0;
@@ -4156,9 +4163,9 @@ function drawChart(){
       if(item.editable!==false) chartUI.legRows.push({key:item.key, x:boxX, y:rowY-rowH/2, w:boxW, h:rowH});
       if(item.kind==='point'){
         ctx.fillStyle=item.color;
-        ctx.beginPath(); ctx.arc(boxX+padX+markerW/2, rowY, Math.min(Math.max(item.key.endsWith('2')?sty.size2:sty.size,3),7)*sc, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.arc(boxX+padX+markerW/2, rowY, Math.min(Math.max(STY[item.k].size,3),7)*sc, 0, Math.PI*2); ctx.fill();
       } else {
-        ctx.strokeStyle=item.color; ctx.lineWidth=Math.min(item.key.endsWith('2')?sty.lw2:sty.lw,5)*Math.min(sc,2);
+        ctx.strokeStyle=item.color; ctx.lineWidth=Math.min(STY[item.k].lw,5)*Math.min(sc,2);
         ctx.beginPath(); ctx.moveTo(boxX+padX, rowY); ctx.lineTo(boxX+padX+markerW, rowY); ctx.stroke();
       }
       const L=Ls[i], tx=boxX+padX+markerW+8;
@@ -4215,8 +4222,8 @@ function cpBuild(wrap){
   });
   wrap._cp={render,sync}; render();
 }
-function syncPalettes(){ ['ptColor','fitColor','smoothColor','ptColor2','fitColor2','smoothColor2'].forEach(id=>{ const el=CQ(id), w=el&&el.closest('.cp-wrap'); if(w&&w._cp) w._cp.sync(); }); }
-CHBIND.push(()=>{ ['ptColor','fitColor','smoothColor','ptColor2','fitColor2','smoothColor2'].forEach(id=>{ const el=CQ(id), w=el&&el.closest('.cp-wrap'); if(w) cpBuild(w); }); });
+function syncPalettes(){ ['ptColor','fitColor','smoothColor'].forEach(id=>{ const el=CQ(id), w=el&&el.closest('.cp-wrap'); if(w&&w._cp) w._cp.sync(); }); }
+CHBIND.push(()=>{ ['ptColor','fitColor','smoothColor'].forEach(id=>{ const el=CQ(id), w=el&&el.closest('.cp-wrap'); if(w) cpBuild(w); }); });
 
 CHBIND.push(()=>CQ('btnSaveImg').addEventListener('click', async ()=>{
   const cv=CQ('fitCanvas');
@@ -4708,21 +4715,23 @@ function pickExtrema(xs, ys, kind){
 }
 
 /* ═══ Çiziqdagi qiymat (hover, qöşimça nuqtalar) ═══ */
-function parseExtra(){
-  const el=CQ('extraX'); if(!el) return [];
-  const s=String(el.value||'').replace(/[−–—]/g,'-').replace(/(\d),(\d)/g,'$1.$2');
+function parseExtra(k){
+  serFlush(); if(k===undefined) k=ACT.si; const c=ACT.ser[k]; if(!c) return [];
+  const s=String(c.extraX||'').replace(/[−–—]/g,'-').replace(/(\d),(\d)/g,'$1.$2');
   return s.split(/[;,\s]+/).map(v=>parseFloat(v)).filter(v=>isFinite(v));
 }
-// qaysi çiziq körinsa şu bo'yicha: silliq çiziq > best fit > nuqtalarni oddiy tutaştiriş (PCHIP)
-function getCurve(){
-  if(!lastFit) return null;
-  const sm=!!(CQ('swSmooth') && CQ('swSmooth').checked), ft=!!lastFit.fit && !!CQ('swBestFit').checked;
-  const key=sm ? 's'+smoothLevel() : (ft ? 'f' : 'r');
-  if(lastFit._cv && lastFit._cv.key===key) return lastFit._cv;
+// qaysi çiziq körinsa şu bo'yicha: silliq çiziq > best fit > nuqtalarni oddiy tutaştiriş (PCHIP) — k-boğlaniş uçun (standart: tanlangan)
+function getCurve(k){
+  if(!lastFit || !lastFit.sers || !ACT) return null;
+  serFlush(); if(k===undefined) k=ACT.si;
+  const S=lastFit.sers[k], c=ACT.ser[k]; if(!S||!c) return null;
+  const sm=!!c.smooth, ft=!!S.fit && !!c.bestFit, lv=smLevel(c);
+  const key=sm ? 's'+lv : (ft ? 'f' : 'r');
+  if(S._cv && S._cv.key===key) return S._cv;
   let cv;
-  if(!sm && ft){ cv={key, src:'fit', fn:x=>{ const y=lastFit.fit.predict(x); return isFinite(y)?y:NaN; }}; }
+  if(!sm && ft){ cv={key, src:'fit', fn:x=>{ const y=S.fit.predict(x); return isFinite(y)?y:NaN; }}; }
   else {
-    const P=smoothCurve(lastFit.xs,lastFit.ys, sm?undefined:0);
+    const P=smoothCurve(S.xs,S.ys, sm?lv:0);
     if(!P) return null;
     const x0=P[0][0], x1=P[P.length-1][0];
     cv={key, src:sm?'smooth':'interp', fn:x=>{
@@ -4731,7 +4740,7 @@ function getCurve(){
       const a=P[lo], b=P[hi], tt=(b[0]===a[0])?0:(x-a[0])/(b[0]-a[0]); return a[1]+tt*(b[1]-a[1]);
     }};
   }
-  lastFit._cv=cv; return cv;
+  S._cv=cv; return cv;
 }
 // siçqonça / barmoq turgan joyning qiymati (alohida qatlamda — asosiy grafik qayta çizilmaydi)
 function legDelPositions(){
@@ -4771,24 +4780,24 @@ function drawOverlay(){
   const gw=g.W-g.padL-g.padR, gh=g.H-g.padB-g.padT;
   const gx=X=>g.padL+(X-g.X0)/(g.X1-g.X0)*gw, gy=Y=>g.H-g.padB-(Y-g.Y0)/(g.Y1-g.Y0)*gh;
   const xc=g.X0+(lx-g.padL)/gw*(g.X1-g.X0), yc=g.Y0+(g.H-g.padB-ly)/gh*(g.Y1-g.Y0);
-  const sty=chartStyle(), selSet=sty.sel?getPtSel():null;
-  let snap=-1, bd=12*12;       // körinib turgan nuqtaga 12px dan yaqin bölsa — shu nuqtaning özi
-  if(sty.pts && lastFit.ptPos) lastFit.ptPos.forEach(([px,py,i])=>{
-    if(selSet ? !selSet.has(i) : (i%sty.every!==0)) return;
-    const d=((px-lx)*k)**2+((py-ly)*k)**2; if(d<bd){ bd=d; snap=i; } });
-  let X, Y, exSnap=null, snap2=-1; const S2h=activeS2();
-  if(sty.pts && lastFit.extraPts) lastFit.extraPts.forEach(q=>{ const d=((gx(q.x)-lx)*k)**2+((gy(q.y)-ly)*k)**2; if(d<bd){ bd=d; exSnap=q; } });
-  if(sty.pts && S2h && lastFit.ptPos2) { const ss2=sty.sel2?getPtSel('2'):null; lastFit.ptPos2.forEach(([px,py,i])=>{ if(ss2 ? !ss2.has(i) : (i%sty.every2!==0)) return; const d=((px-lx)*k)**2+((py-ly)*k)**2; if(d<bd){ bd=d; snap2=i; exSnap=null; snap=-1; } }); }
-  if(snap2>=0){ X=S2h.xs[snap2]; Y=S2h.ys[snap2]; }
-  else if(exSnap){ X=exSnap.x; Y=exSnap.y; }
-  else if(snap>=0){ X=lastFit.xs[snap]; Y=lastFit.ys[snap]; }
+  const SRo=allSers(); let best=null, bd=12*12;       // körinib turgan nuqtaga 12px dan yaqin bölsa — shu nuqtaning özi (hamma boğlanişlar içida eng yaqini)
+  lastFit.sers.forEach((S,si)=>{
+    const c=SRo[si]; if(!c) return; const sty=serStyle(c); if(!sty.pts) return;
+    const selSet=sty.sel?getPtSel(si):null;
+    (S.ptPos||[]).forEach(([px,py,i])=>{
+      if(selSet ? !selSet.has(i) : (i%sty.every!==0)) return;
+      const d=((px-lx)*k)**2+((py-ly)*k)**2; if(d<bd){ bd=d; best={X:S.xs[i],Y:S.ys[i],si}; } });
+    (S.extraPts||[]).forEach(q=>{ const d=((gx(q.x)-lx)*k)**2+((gy(q.y)-ly)*k)**2; if(d<bd){ bd=d; best={X:q.x,Y:q.y,si}; } });
+  });
+  let X, Y, hovSi=ACT.si;
+  if(best){ X=best.X; Y=best.Y; hovSi=best.si; }
   else { const cvv=getCurve(); X=xc; Y=cvv?cvv.fn(xc):NaN; if(!isFinite(Y)) Y=yc; }
   const px=gx(X)*k, py=gy(Y)*k, axY=(g.H-g.padB)*k, axX=g.padL*k;
   if(py<g.padT*k-1 || py>axY+1) return;
   ctx.save(); ctx.setLineDash([5,4]); ctx.strokeStyle='rgba(217,119,6,.85)'; ctx.lineWidth=1.2;
   ctx.beginPath(); ctx.moveTo(px,py); ctx.lineTo(px,axY); ctx.moveTo(px,py); ctx.lineTo(axX,py); ctx.stroke(); ctx.restore();
   ctx.fillStyle='#f59e0b'; ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(px,py,5,0,Math.PI*2); ctx.fill(); ctx.stroke();
-  const cxo=findCol(snap2>=0?S2h.xid:lastFit.xid), cyo=findCol(snap2>=0?S2h.yid:lastFit.yid);
+  const hovS=lastFit.sers[hovSi]||lastFit.sers[0], cxo=findCol(hovS.xid), cyo=findCol(hovS.yid);
   const nx=cxo?latexToGreek(cxo.header):'X', ny=cyo?latexToGreek(cyo.header):'Y';
   const L=layoutMultiline(ctx, nx+' = '+fmt(X,4)+'\n'+ny+' = '+fmt(Y,4), 13, 'all');
   const pd=7, bw=L.w+pd*2, bh=L.a+L.d+pd*2;
@@ -4799,16 +4808,16 @@ function drawOverlay(){
   roundRectPath(ctx,bx,by,bw,bh,7); ctx.fill(); ctx.stroke();
   ctx.fillStyle='#0f172a'; ctx.textAlign='left'; ctx.textBaseline='alphabetic'; L.draw(bx+pd, by+pd+L.a);
 }
-function actK(){ return (ACT && ACT.root.dataset.sty==='2' && activeS2()) ? '2' : ''; }
-function serData(k){ return (k==='2' && lastFit && lastFit.s2) ? lastFit.s2 : lastFit; }
-function getPtSel(k){ if(k===undefined) k=actK(); const el=CQ('ptSel'+k); const s=new Set(); String(el?el.value:'').split(',').forEach(v=>{ if(v!=='' && isFinite(+v)) s.add(+v); }); return s; }
+function actK(){ return ACT ? ACT.si : 0; }
+function serData(k){ return (lastFit && lastFit.sers && ACT) ? lastFit.sers[k===undefined?ACT.si:k] : null; }
+function getPtSel(k){ serFlush(); if(k===undefined) k=ACT.si; const c=ACT.ser[k]; const s=new Set(); String(c?c.sel:'').split(',').forEach(v=>{ if(v!=='' && isFinite(+v)) s.add(+v); }); return s; }
 function updPtCount(){ const el=CQ('ptSelCount'); if(el) el.textContent=t('ptSelCount')+': '+getPtSel().size; }
-function setPtSel(s,k){ if(k===undefined) k=actK(); CQ('ptSel'+k).value=[...s].sort((a,b)=>a-b).join(','); updPtCount(); try{ syncPtBtns(); }catch(e){} }
+function setPtSel(s){ CQ('ptSel').value=[...s].sort((a,b)=>a-b).join(','); serFlush(); updPtCount(); try{ syncPtBtns(); }catch(e){} }
 // Maksimum / Minimum / Hammasi tugmalari: holati tanlovning özidan aniqlanadi (yonadi = shu guruh tanlangan)
-function extOf(kind){ if(!lastFit) return []; const K=actK(), sd=serData(K), k='_ext_'+kind+K; if(!sd[k]) sd[k]=pickExtrema(sd.xs,sd.ys,kind); return sd[k]; }
+function extOf(kind){ const sd=serData(); if(!sd) return []; const k='_ext_'+kind; if(!sd[k]) sd[k]=pickExtrema(sd.xs,sd.ys,kind); return sd[k]; }
 function ptBtnState(kind){
-  if(!lastFit) return false; const K=actK(), ev=CQ('ptEvery'+K); if(!ev || ev.value!=='sel') return false;
-  const sel=getPtSel(K), sd=serData(K), n=sd.xs.length;
+  const sd=serData(); if(!sd) return false; const ev=CQ('ptEvery'); if(!ev || ev.value!=='sel') return false;
+  const sel=getPtSel(), n=sd.xs.length;
   if(kind==='all') return n>0 && sel.size>=n && sd.xs.every((_,i)=>sel.has(i));
   const e=extOf(kind); return e.length>0 && e.every(i=>sel.has(i));
 }
@@ -4821,10 +4830,10 @@ function syncPtBtns(){
 }
 function syncExtraUI(){
   if(!ACT) return;
-  const sw=CQ('swSmooth'), lr=CQ('smoothLvlRow'); if(sw&&lr) lr.style.display=(sw.checked || (CQ('swSeries2').checked && smoothOn('2')))?'':'none';
-  const pw=CQ('swPoints'), pt=CQ('ptTools'); if(pw&&pt) pt.style.display=pw.checked?'':'none';
+  const sw=CQ('swSmooth'), lr=CQ('smoothLvlRow'); if(sw&&lr) lr.style.display=sw.checked?'':'none';
+  const pw=CQ('swPoints'), pt=CQ('ptTools'), po=CQ('ptOpts'); if(pw&&pt) pt.style.display=pw.checked?'':'none'; if(pw&&po) po.style.display=pw.checked?'':'none';
   updPtCount();
-  try{ syncSeries2UI(); }catch(e){}
+  try{ updateFitControlsVisibility(); }catch(e){}
 }
 function applyChartSize(){
   const st=CQ('chartStage'), w=parseFloat(CQ('chW').value); if(!st) return;
@@ -4834,19 +4843,19 @@ function initPtTools(){
   const redo=()=>{ if(lastFit) drawChart(); };
   const need=()=>{ if(!lastFit){ setChartMsg(t('needPlotFirst'),'warn'); return false; } setChartMsg('',''); return true; };
   const stage=CQ('chartStage'), pick=CQ('btnPtPick');
-  const ensureSel=()=>{ CQ('ptEvery'+actK()).value='sel'; const sw=CQ('swPoints'); if(!sw.checked){ sw.checked=true; syncSwitches(); } syncExtraUI(); };
+  const ensureSel=()=>{ CQ('ptEvery').value='sel'; const sw=CQ('swPoints'); if(!sw.checked){ sw.checked=true; syncSwitches(); } serFlush(); syncExtraUI(); };
   const setPick=on=>{ stage.classList.toggle('picking',on); pick.classList.toggle('on',on); const sp=pick.querySelector('span'); sp.setAttribute('data-i',on?'ptPickDone':'ptPickBtn'); sp.textContent=t(on?'ptPickDone':'ptPickBtn'); };
   const addBtn=CQ('btnPtAdd');
   const setAdd=on=>{ stage.classList.toggle('adding',on); addBtn.classList.toggle('on',on); const sp=addBtn.querySelector('span'); const key=on?'ptAddDone':'ptAddBtn'; sp.setAttribute('data-i',key); sp.textContent=t(key); if(on) setPick(false); };
   addBtn.addEventListener('click',()=>{ const on=!stage.classList.contains('adding'); if(on && !need()) return; setAdd(on); redo(); });
-  CQ('btnExtraClear').addEventListener('click',()=>{ CQ('extraX').value=''; redo(); });
+  CQ('btnExtraClear').addEventListener('click',()=>{ CQ('extraX').value=''; serFlush(); redo(); });
   CQ('btnLegRestore').addEventListener('click',()=>{ chartUI.legHidden={}; redo(); });
   pick.addEventListener('click',()=>{ const on=!stage.classList.contains('picking'); if(on){ if(!need()) return; ensureSel(); setAdd(false); } else if(lastFit) lastFit.hoverIdx=-1; setPick(on); redo(); });
-  // bosilganda yonadi va guruhni tanlaydi; yana bosilsa öçadi va shu guruhni tanlovdan çiqaradi
+  // bosilganda yonadi va guruhni tanlaydi; yana bosilsa öçadi va şu guruhni tanlovdan çiqaradi
   const grp=kind=>()=>{
     if(!need()) return;
     const was=ptBtnState(kind); ensureSel();
-    const s=getPtSel(), ids=(kind==='all') ? serData(actK()).xs.map((_,i)=>i) : extOf(kind);
+    const s=getPtSel(), ids=(kind==='all') ? serData().xs.map((_,i)=>i) : extOf(kind);
     ids.forEach(i=>{ if(was) s.delete(i); else s.add(i); });
     setPtSel(s); redo();
   };
@@ -4854,10 +4863,10 @@ function initPtTools(){
   CQ('btnPtMin').addEventListener('click',grp('min'));
   CQ('btnPtAll').addEventListener('click',grp('all'));
   CQ('btnPtNone').addEventListener('click',()=>{ ensureSel(); setPtSel(new Set()); redo(); });
-  ['swSmooth','swSmooth2','swPoints'].forEach(id=>CQ(id).addEventListener('change',syncExtraUI));
-  ['ptEvery','ptEvery2'].forEach(id=>CQ(id).addEventListener('change',()=>{ if(CQ(id).value!=='sel'){ setPick(false); if(lastFit) lastFit.hoverIdx=-1; } syncPtBtns(); }));
-  CQ('styleSeries1').addEventListener('click',()=>{ if(stage.classList.contains('picking')) setPick(false); if(lastFit) lastFit.hoverIdx=-1; });
-  CQ('styleSeries2').addEventListener('click',()=>{ if(stage.classList.contains('picking')) setPick(false); if(lastFit) lastFit.hoverIdx=-1; });
+  ['swSmooth','swPoints'].forEach(id=>CQ(id).addEventListener('change',syncExtraUI));
+  CQ('ptEvery').addEventListener('change',()=>{ if(CQ('ptEvery').value!=='sel'){ setPick(false); if(lastFit) lastFit.hoverIdx=-1; } syncPtBtns(); });
+  // boğlaniş almaştirilganda nuqta tanlaş / qöşiş rejimlari öçadi
+  ACT.root.addEventListener('serchange',()=>{ if(stage.classList.contains('picking')) setPick(false); if(stage.classList.contains('adding')) setAdd(false); if(lastFit) lastFit.hoverIdx=-1; });
 }
 function initChartResize(){
   const stage=CQ('chartStage'), cv=CQ('fitCanvas'), hidW=CQ('chW'), hidH=CQ('chH'), shape=CQ('chShape');
@@ -4893,7 +4902,7 @@ function initChartResize(){
 function initChartExtras(){
   const redraw=()=>{ if(lastFit) drawChart(); };
   CQ('swLegend').addEventListener('change',()=>{ if(CQ('swLegend').checked) chartUI.legHidden={}; });   // legend qayta yoqilsa — hamma qator qaytadi
-  ['swSmooth','swSmooth2','swLegend'].forEach(id=>CQ(id).addEventListener('change', redraw));
+  ['swSmooth','swLegend'].forEach(id=>CQ(id).addEventListener('change', redraw));
   // nazariy qiymat darajasi (faqat son, minus)
   document.getElementById('theorExp').addEventListener('input',e=>{ e.target.value=e.target.value.replace(/[−–—]/g,'-').replace(/[^0-9+-]/g,''); });
   initChartInteractive();
@@ -5123,12 +5132,10 @@ function autoAxisRaw(c, fallback, n){
   return tail ? name+', '+tail : name;
 }
 function autoAxisRawFor(isX, n){
-  if(!lastFit) return '';
-  const id1=isX?lastFit.xid:lastFit.yid;
-  let raw=autoAxisRaw(findCol(id1), isX?lastFit.xLabel:lastFit.yLabel, n);
-  const S2=activeS2();
-  if(S2){ const id2=isX?S2.xid:S2.yid; if(id2!==id1) raw+='; '+autoAxisRaw(findCol(id2), isX?S2.xLabel:S2.yLabel, n); }
-  return raw;
+  if(!lastFit || !lastFit.sers) return '';
+  const seen=new Set(), parts=[];
+  lastFit.sers.forEach(S=>{ const id=isX?S.xid:S.yid; if(seen.has(id)) return; seen.add(id); parts.push(autoAxisRaw(findCol(id), isX?S.xLabel:S.yLabel, n)); });
+  return parts.join('; ');
 }
 function axisExpFor(ov, auto){
   if(ov===null || ov===undefined) return auto;
@@ -5164,7 +5171,7 @@ function openChartEditor(kind, row){
   const cv=CQ('fitCanvas'), stage=CQ('chartStage');
   const r=cv.getBoundingClientRect(), k=r.width/640;
   let region, initial, fontPx, bold=false, rotate=false, align='center', commit;
-  const cxo=findCol(lastFit.xid), cyo=findCol(lastFit.yid);
+  const S0=lastFit.sers[0], cxo=findCol(S0.xid), cyo=findCol(S0.yid);
   if(kind==='title'){
     region=chartUI.regions.title || {x:220,y:16,w:200,h:28};
     initial=chartUI.title; fontPx=17; bold=true;
@@ -5172,7 +5179,7 @@ function openChartEditor(kind, row){
   } else if(kind==='x' || kind==='y'){
     const isX=kind==='x';
     region=chartUI.regions[kind]; if(!region) return;
-    const c=isX?cxo:cyo, fb=isX?lastFit.xLabel:lastFit.yLabel, key=isX?'xOv':'yOv';
+    const c=isX?cxo:cyo, fb=isX?S0.xLabel:S0.yLabel, key=isX?'xOv':'yOv';
     const auto=autoAxisRawFor(isX, isX?chartUI.xExpAuto:chartUI.yExpAuto);
     initial = chartUI[key]!=null ? chartUI[key] : auto;
     fontPx=13; bold=true; rotate=!isX;
@@ -5184,7 +5191,7 @@ function openChartEditor(kind, row){
     commit=v=>{ const nv=v.trim(); chartUI[row.key]=(nv==='' || nv===def) ? '' : nv; };
   } else return;
 
-  const multi=(kind==='leg' && row && row.key==='legSel');
+  const multi=(kind==='leg' && row && /^legSel/.test(row.key));
   const el=document.createElement(multi?'textarea':'input');
   if(!multi) el.type='text';
   el.className='chart-editor'; el.value=initial||''; el.maxLength=multi?1500:200;
@@ -5258,7 +5265,7 @@ function initChartInteractive(){
   function hideHover(){ hov.style.display='none'; }
   const pickOn=()=>CQ('chartStage').classList.contains('picking');
   function nearestPt(p){
-    const pp=lastFit && (actK()==='2' ? lastFit.ptPos2 : lastFit.ptPos); if(!pp) return -1;
+    const pp=curS() && curS().ptPos; if(!pp) return -1;
     const k=cv.getBoundingClientRect().width/chartDims().W, tol=16/k; let best=-1, bd=tol*tol;
     pp.forEach(([px,py,i])=>{ const d=(px-p.x)*(px-p.x)+(py-p.y)*(py-p.y); if(d<bd){ bd=d; best=i; } });
     return best;
@@ -5277,7 +5284,7 @@ function initChartInteractive(){
     if(p.x<g.padL||p.x>g.W-g.padR||p.y<g.padT||p.y>g.H-g.padB) return;
     const k=cv.getBoundingClientRect().width/g.W, tol=14/k, list=parseExtra();
     let hit=-1, bd=tol*tol;
-    (lastFit.extraPos||[]).forEach(([px,py,j])=>{ const d=(px-p.x)*(px-p.x)+(py-p.y)*(py-p.y); if(d<bd){ bd=d; hit=j; } });
+    ((curS()&&curS().extraPos)||[]).forEach(([px,py,j])=>{ const d=(px-p.x)*(px-p.x)+(py-p.y)*(py-p.y); if(d<bd){ bd=d; hit=j; } });
     if(hit>=0) list.splice(hit,1);
     else {
       const x=g.X0+(p.x-g.padL)/(g.W-g.padL-g.padR)*(g.X1-g.X0), cvv=getCurve();
@@ -5291,7 +5298,7 @@ function initChartInteractive(){
   let exDrag=null, suppressClick=false;
   function extraHit(p){
     const k=cv.getBoundingClientRect().width/chartDims().W, tol=14/k; let hit=-1, bd=tol*tol;
-    (lastFit&&lastFit.extraPos||[]).forEach(([px,py,j])=>{ const d=(px-p.x)*(px-p.x)+(py-p.y)*(py-p.y); if(d<bd){ bd=d; hit=j; } });
+    ((curS()&&curS().extraPos)||[]).forEach(([px,py,j])=>{ const d=(px-p.x)*(px-p.x)+(py-p.y)*(py-p.y); if(d<bd){ bd=d; hit=j; } });
     return hit;
   }
   function removeExtraNear(p){
@@ -5299,7 +5306,7 @@ function initChartInteractive(){
     const list=parseExtra(); list.splice(j,1); CQ('extraX').value=list.join('; '); drawChart(); return true;
   }
   function startExDrag(cx,cy){
-    if(!lastFit || !lastFit.extraPos || !lastFit.extraPos.length) return false;
+    { const S=curS(); if(!S || !S.extraPos || !S.extraPos.length) return false; }
     const j=extraHit(toLogical(cx,cy)); if(j<0) return false;
     exDrag={idx:j, cx, cy, moved:false}; return true;
   }
