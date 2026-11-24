@@ -654,6 +654,14 @@ tr.stat-mean td{background:linear-gradient(180deg,#ffeeb4,#ffe28f)!important;col
 .rp-ins-l{color:var(--sub);font-size:14px}
 .rp-ins-b{border:1px dashed #b7c6e2;background:#fff;color:var(--accent);border-radius:999px;padding:2px 11px;font-size:12.5px;cursor:pointer;font-family:inherit}
 .rp-ins-b:hover{background:var(--accent-l);border-style:solid}
+.rp-cpick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:8px}
+.rp-cpl{font-size:13px;color:var(--sub);margin-right:4px}
+.rp-cchip{border:1px solid #b7c6e2;background:#fff;color:var(--navy2);border-radius:999px;padding:3px 12px;font-size:14px;cursor:pointer;font-family:inherit;width:auto}
+.rp-cchip:hover{border-color:var(--accent)}
+.rp-cchip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.rp-cchip.rp-cact{border-style:dashed;color:var(--accent);font-size:12.5px}
+.rp-cview{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 36px;padding:6px 0;min-height:2.2em}
+.rp-cline{font-size:1.15em}
 @media(hover:none){.rp-ins{opacity:.85}.rp-ctl{opacity:.9}}
 .rp-sel{font-family:'Segoe UI',Arial,sans-serif;font-size:13px;padding:4px 8px;border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--text);max-width:100%;margin-bottom:6px}
 .rp-fig{display:flex;flex-direction:column;align-items:stretch}
@@ -699,7 +707,7 @@ tr.stat-mean td{background:linear-gradient(180deg,#ffeeb4,#ffe28f)!important;col
         <button class="lang-btn active" data-lang="uz"><svg width="18" height="12" viewBox="0 0 60 40" xmlns="http://www.w3.org/2000/svg">
           <rect width="60" height="40" fill="#1EB53A"/><rect width="60" height="13.3" fill="#0099B5"/><rect y="13.3" width="60" height="13.4" fill="#fff"/>
           <circle cx="11" cy="6.6" r="4.5" fill="#fff"/><circle cx="13" cy="6.6" r="4.5" fill="#0099B5"/>
-        </svg> O'zbekcha (UZ)</button>
+        </svg> Özbekça (UZ)</button>
         <button class="lang-btn" data-lang="ru"><svg width="18" height="12" viewBox="0 0 60 40" xmlns="http://www.w3.org/2000/svg">
           <rect width="60" height="40" fill="#fff"/><rect y="13.3" width="60" height="13.4" fill="#0039A6"/><rect y="26.7" width="60" height="13.3" fill="#D52B1E"/>
         </svg> Русский (RU)</button>
@@ -1358,6 +1366,9 @@ I18N.en.extraHint += " In “Place point on the line” mode you can drag a poin
 I18N.uz.ptPickHint += " Maksimumlar / Minimumlar / Hammasi tugmalari bosilganda yonadi va nuqtalarni tanlaydi, yana bosilsa öçadi va şu nuqtalarni tanlovdan çiqaradi.";
 I18N.ru.ptPickHint += " Кнопки «Максимумы / Минимумы / Все» при нажатии загораются и выбирают точки, при повторном нажатии гаснут и снимают выбор.";
 I18N.en.ptPickHint += " The Maxima / Minima / All buttons light up and select points; press again to turn them off and deselect those points.";
+Object.assign(I18N.uz,{ rpDefHK:"Özgarmas kattaliklar:", rpAddConst:"Özgarmaslar", rpConstPick:"Kerakli özgarmaslarni tanlang:", rpConstAll:"Hammasi", rpConstNone:"Tozalaş", rpNoConsts:"Hali özgarmas kiritilmagan — «Asosiy» bölimidagi «Özgarmas kattaliklar» ga qöşing.", rpConstEmpty:"Yuqoridan kerakli özgarmasni tanlang" });
+Object.assign(I18N.ru,{ rpDefHK:"Постоянные величины:", rpAddConst:"Постоянные", rpConstPick:"Выберите нужные постоянные:", rpConstAll:"Все", rpConstNone:"Очистить", rpNoConsts:"Постоянных пока нет — добавьте их на странице «Основное» в разделе «Постоянные величины».", rpConstEmpty:"Выберите нужную постоянную выше" });
+Object.assign(I18N.en,{ rpDefHK:"Constants:", rpAddConst:"Constants", rpConstPick:"Pick the constants you need:", rpConstAll:"All", rpConstNone:"Clear", rpNoConsts:"No constants yet — add them on the “Main” page under “Constants”.", rpConstEmpty:"Pick a constant above" });
 Object.assign(I18N.uz,{ serLabel:"{n}-boğlaniş", serAdd:"➕ Boğlaniş qöşiş", serDel:"Bu boğlanişni öçiriş", serPanelTitle:"{n}-boğlaniş — sozlamalar", serBarLbl:"Boğlanişlar: birini tanlang — pastdagi hamma sozlamalar (ustunlar, best fit, silliq çiziq, nuqtalar, ranglar) şu tanlangan boğlaniş uçun işlaydi. Istalgan sondagi boğlaniş qöşiş mumkin.", genTitle:"Umumiy sozlamalar (butun grafik uçun)", shapeBoxTitle:"Grafik shakli (ölçami)" });
 Object.assign(I18N.ru,{ serLabel:"Зависимость {n}", serAdd:"➕ Добавить зависимость", serDel:"Удалить эту зависимость", serPanelTitle:"Зависимость {n} — настройки", serBarLbl:"Зависимости: выберите одну — все настройки ниже (столбцы, best fit, плавная линия, точки, цвета) относятся к выбранной зависимости. Можно добавить любое количество.", genTitle:"Общие настройки (для всего графика)", shapeBoxTitle:"Форма графика (размер)" });
 Object.assign(I18N.en,{ serLabel:"Relation {n}", serAdd:"➕ Add relation", serDel:"Remove this relation", serPanelTitle:"Relation {n} — settings", serBarLbl:"Relations: pick one — every setting below (columns, best fit, smooth line, points, colors) applies to the selected relation. You can add as many as you need.", genTitle:"General settings (whole chart)", shapeBoxTitle:"Chart shape (size)" });
@@ -6065,6 +6076,8 @@ function repDefaults(){
   REP.title=''; REP.lang=lang;
   REP.blocks=[
     {id:repNewId(),type:'h',text:t('rpDefH1')},
+    {id:repNewId(),type:'h',text:t('rpDefHK')},
+    {id:repNewId(),type:'k',names:[]},
     {id:repNewId(),type:'h',text:t('rpDefH2')},
     {id:repNewId(),type:'h',text:t('rpDefH3')},
     {id:repNewId(),type:'p',text:'',concl:true}
@@ -6079,6 +6092,7 @@ function repLoad(s,idMap){
     const o=Object.assign({},b); o.id=repNewId();
     if(o.type==='tbl') o.tid=(idMap && idMap['@t:'+b.tid])||'';
     if(o.type==='cht') o.cid=(idMap && idMap['@c:'+b.cid])||'';
+    if(o.type==='k') o.names=Array.isArray(b.names)?b.names.slice():[];
     return o;
   });
   REP.dirty=true; REP.lang=lang;
@@ -6243,9 +6257,50 @@ function rpRenderFormula(b){
   w.appendChild(rpEl('div','rp-fhint',escH(t('rpFormulaHint'))));
   return w;
 }
+/* ── Özgarmas kattaliklar bloki: dasturdagi özgarmaslardan keraklilarini tanlaş; qiymat LaTeX körinişida ── */
+function repConstValTex(v){
+  if(typeof v!=='number' || !isFinite(v)) return '\\text{—}';
+  if(v===0) return '0';
+  const a=Math.abs(v);
+  if(a>=1e5 || a<1e-4){ const pr=v.toExponential(5).split('e'); return (+pr[0]).toString()+' \\times 10^{'+parseInt(pr[1],10)+'}'; }
+  return (+v.toPrecision(7)).toString();
+}
+function repConstTex(k){ return repFormulaTex(k.name)+' = '+repConstValTex(k.value); }
+function repConstSelected(b){ const names=Array.isArray(b.names)?b.names:[]; return consts.filter(k=>k.name && k.ok && names.includes(k.name)); }
+function rpRenderConst(b){
+  const w=rpEl('div','rp-fig rp-const');
+  if(!Array.isArray(b.names)) b.names=[];
+  const all=consts.filter(k=>k.name);
+  const pick=rpEl('div','rp-cpick');
+  if(!all.length){ pick.appendChild(rpEl('div','rp-empty',escH(t('rpNoConsts')))); }
+  else {
+    pick.appendChild(rpEl('span','rp-cpl',escH(t('rpConstPick'))));
+    all.forEach(k=>{
+      const on=b.names.includes(k.name);
+      const chip=rpEl('button','rp-cchip'+(on?' on':''),(on?'✓ ':'')+richHTML(k.name)); chip.type='button'; chip.title=k.name+' = '+(k.ok?fmt(k.value):'—');
+      chip.onclick=()=>{ const i=b.names.indexOf(k.name); if(i>=0) b.names.splice(i,1); else b.names.push(k.name); REP.dirty=true; rpRender(); };
+      pick.appendChild(chip);
+    });
+    [['rpConstAll',()=>{ b.names=all.map(k=>k.name); }],['rpConstNone',()=>{ b.names=[]; }]].forEach(([key,fn])=>{
+      const bt=rpEl('button','rp-cchip rp-cact',escH(t(key))); bt.type='button'; bt.onclick=()=>{ fn(); REP.dirty=true; rpRender(); }; pick.appendChild(bt);
+    });
+  }
+  w.appendChild(pick);
+  const view=rpEl('div','rp-cview'); const sel=repConstSelected(b);
+  if(!sel.length) view.appendChild(rpEl('span','rp-fplace',escH(t('rpConstEmpty'))));
+  sel.forEach(k=>{
+    const line=rpEl('div','rp-cline'); const tex=repConstTex(k);
+    let done=false;
+    if(window.katex){ try{ katex.render(tex,line,{displayMode:false,throwOnError:false}); done=true; }catch(e){} }
+    if(!done) line.textContent=k.name+' = '+fmt(k.value);
+    view.appendChild(line);
+  });
+  w.appendChild(view);
+  return w;
+}
 function rpInsBar(idx){
   const d=rpEl('div','rp-ins'); d.appendChild(rpEl('span','rp-ins-l','＋'));
-  [['p','rpAddText','¶'],['h','rpAddHead','H'],['tbl','rpAddTable','📋'],['cht','rpAddChart','📈'],['f','rpAddFormula','∑']].forEach(([ty,k,ic])=>{
+  [['p','rpAddText','¶'],['h','rpAddHead','H'],['tbl','rpAddTable','📋'],['cht','rpAddChart','📈'],['f','rpAddFormula','∑'],['k','rpAddConst','π']].forEach(([ty,k,ic])=>{
     const bt=rpEl('button','rp-ins-b'); bt.type='button'; bt.innerHTML=ic+' <span>'+escH(t(k))+'</span>'; bt.onclick=()=>rpInsert(idx,ty); d.appendChild(bt);
   });
   return d;
@@ -6253,6 +6308,7 @@ function rpInsBar(idx){
 function rpInsert(idx,type){
   const b={id:repNewId(),type};
   if(type==='p'||type==='h'||type==='f') b.text='';
+  if(type==='k') b.names=[];
   if(type==='tbl'){ b.tid=(tables[curTab]&&tables[curTab].id)||''; b.cap=''; }
   if(type==='cht'){ b.cid=(ACT&&ACT.uid)||(charts[0]&&charts[0].uid)||''; b.cap=''; }
   REP.blocks.splice(idx,0,b); REP.dirty=true; rpRender();
@@ -6284,6 +6340,7 @@ function rpRender(){
     else if(b.type==='tbl') blk.appendChild(rpRenderTable(b,++nt));
     else if(b.type==='cht') blk.appendChild(rpRenderChart(b,++nc));
     else if(b.type==='f') blk.appendChild(rpRenderFormula(b));
+    else if(b.type==='k') blk.appendChild(rpRenderConst(b));
     blk.appendChild(rpCtl(i));
     paper.appendChild(blk);
   });
@@ -6414,6 +6471,8 @@ async function repBuildDocx(){
       String(b.text||'').split('\n').forEach(line=>{ if(line.trim()) body.push(para(runsX([{t:line}],28),{jc:'both',first:567})); });
     } else if(b.type==='f'){
       const tex=repFormulaTex(b.text); if(tex) body.push('<w:p><w:pPr><w:spacing w:before="60" w:after="60"/><w:jc w:val="center"/></w:pPr>'+texToOmml(tex,32)+'</w:p>');
+    } else if(b.type==='k'){
+      repConstSelected(b).forEach(k=>{ body.push('<w:p><w:pPr><w:spacing w:before="40" w:after="40"/><w:jc w:val="center"/></w:pPr>'+texToOmml(repConstTex(k),32)+'</w:p>'); });
     } else if(b.type==='tbl'){
       nt++; const d=b.tid?repTableData(b.tid):null; if(!d) continue;
       const ncol=d.head.length+1+(d.hasRN?1:0);
