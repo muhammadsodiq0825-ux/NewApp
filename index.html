@@ -269,7 +269,13 @@ table.lab tfoot td.rowhead{font-size:11.5px;text-align:left;padding-left:10px}
   border:1px solid var(--border);border-radius:9px;padding:8px 10px;font-size:12.5px
 }
 .fitem .fname{font-weight:700;color:var(--violet);flex-shrink:0}
-.fitem .fexpr{color:var(--sub);font-family:'Consolas',monospace;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fitem{flex-wrap:wrap}
+.fitem .fexpr{color:var(--sub);font-family:'Consolas',monospace;flex:1 1 220px;min-width:0;overflow-x:auto;white-space:normal;word-break:break-word;user-select:text;-webkit-user-select:text}
+.fitem .fraw{flex:1 1 100%;font-family:'Consolas',monospace;font-size:12px;color:var(--text,#222);background:rgba(0,0,0,.04);border-radius:6px;padding:4px 8px;user-select:text;-webkit-user-select:text;word-break:break-all;cursor:text}
+.fitem .fbtn{flex:0 0 auto}
+.fedit-bar{display:none;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0;padding:8px 10px;border:1px dashed var(--violet,#7c3aed);border-radius:9px;font-size:12.5px;background:rgba(124,58,237,.06)}
+.fedit-bar.on{display:flex}
+.fedit-bar b{color:var(--violet,#7c3aed)}
 .varhint{
   font-size:11.5px;color:var(--sub);background:var(--bg);border:1px dashed var(--border);
   border-radius:8px;padding:8px 10px;margin-top:8px;line-height:1.6
@@ -793,6 +799,7 @@ tr.stat-mean td{background:linear-gradient(180deg,#ffeeb4,#ffe28f)!important;col
           <span class="opt-label" data-i="errToggleLabel">Xatoliklarni hisoblaş</span>
           <label class="sw"><input type="checkbox" id="swErrors"><span class="sw-state"></span><span class="sw-track"><span class="sw-knob"></span></span></label>
         </div>
+        <div class="fedit-bar" id="fEditBar"><span class="fe-lbl"></span> <b class="fe-name"></b> <button type="button" class="btn btn-ghost btn-sm fe-cancel" id="btnCancelFormulaEdit"></button></div>
         <button class="btn btn-violet" id="btnAddFormula">➕ <span data-i="addFormulaBtn">Formula qöşiş</span></button>
         <div id="formulaMsg" class="msg"></div>
         <div class="varhint">
@@ -1497,6 +1504,12 @@ const HELP_CONTENT = {
     <p style="margin-top:8px;color:var(--sub)">Note: a column name may contain any characters (e.g. <code>U</code>, <code>ΔU</code>, <code>T (s)</code>, <code>1t</code>); just avoid <code>+ − * / ^ %</code> and commas. Write the name in a formula exactly as in the header (case matters). If you rename a column later, the formulas that use it are updated automatically. Only an empty or all-digit name gets an internal name (c1, c2...) — shown in the “Variables” row.</p>`
 };
 let lang='uz';
+const T2={
+  uz:{fEdit:'✎ Tahrirlash',fCopy:'⧉ Nusxalash',fCopied:'Formula nusxalandi:',fCopyFail:'Nusxalab bölmadi — matnni sichqoncha bilan belgilab nusxalang.',fEditing:'Tahrirlaş:',fSave:'Özgarişlarni saqlaş',fCancel:'Bekor qiliş',fSaved:'Formula yangilandi:',fGone:'Bu formula ustuni endi yöq.',fSelf:'Formula özini ishlata olmaydi.',pasted:'Qöyildi:',pastedRows:'qator',takenIn:'band:',noReport:'Faylda hisobot ma’lumoti topilmadi — hisobot bö’ş qoldi.',repRestored:'Hisobot tiklandi.',newCols:'Excelda qöşilgan yangi ustunlar:',newRows:'Excelda qöşilgan yangi qatorlar:',trHint:'Tr — qator raqami'},
+  ru:{fEdit:'✎ Изменить',fCopy:'⧉ Копировать',fCopied:'Формула скопирована:',fCopyFail:'Не удалось скопировать — выделите текст мышью и скопируйте.',fEditing:'Режим редактирования:',fSave:'Сохранить изменения',fCancel:'Отмена',fSaved:'Формула обновлена:',fGone:'Этого столбца формулы больше нет.',fSelf:'Формула не может использовать саму себя.',pasted:'Вставлено:',pastedRows:'строк',takenIn:'занято:',noReport:'В файле нет данных отчёта — отчёт пуст.',repRestored:'Отчёт восстановлен.',newCols:'Новые столбцы, добавленные в Excel:',newRows:'Новые строки, добавленные в Excel:',trHint:'Tr — номер строки'},
+  en:{fEdit:'✎ Edit',fCopy:'⧉ Copy',fCopied:'Formula copied:',fCopyFail:'Could not copy — select the text with the mouse and copy it.',fEditing:'Editing:',fSave:'Save changes',fCancel:'Cancel',fSaved:'Formula updated:',fGone:'This formula column no longer exists.',fSelf:'A formula cannot use itself.',pasted:'Pasted:',pastedRows:'rows',takenIn:'taken by:',noReport:'No report data found in the file — the report is empty.',repRestored:'Report restored.',newCols:'New columns added in Excel:',newRows:'New rows added in Excel:',trHint:'Tr — row number'}
+};
+function t2(k){ return (T2[lang]||T2.uz)[k] || T2.uz[k] || k; }
 function t(k){ return (I18N[lang]||I18N.uz)[k] || k; }
 function applyI18n(){
   document.querySelectorAll('[data-i]').forEach(el=>{
@@ -1696,7 +1709,9 @@ function resolveIndexed(name,k){
 }
 function tokenize(expr, names){
   const toks=[]; let i=0;
-  const s=latexToGreek(texToPlain(String(expr))).replace(/,/g,'.');
+  let s=latexToGreek(texToPlain(String(expr))).replace(/,/g,'.');
+  // «T/r» (tartib raqami) yozilsa va T hamda r nomli ustun bölmasa — Tr deb tüşuniladi
+  if(names && !names.includes('T') && !names.includes('r')) s=s.replace(/(^|[^\p{L}\p{N}_])T\s*\/\s*r(?![\p{L}\p{N}_])/gu,'$1Tr');
   toks.src=s;
   // Maxsus belgili (bo'sh joy, qavs, raqam bilan boshlanuvchi) o'zgaruvchi nomlari — eng uzunidan boshlab qidiriladi
   const exotic=(names||[]).filter(n=>n && !isPlainId(n)).sort((a,b)=>b.length-a.length);
@@ -2094,7 +2109,7 @@ function exprToTex(expr, names){
   try{ return mixToTex(expr, names); }catch(e){}
   return exprToTexLegacy(expr, names);
 }
-function knownNames(){ return Object.values(getVarNamesMap()).concat(Object.keys(constVals)); }
+function knownNames(){ return Object.values(getVarNamesMap()).concat(Object.keys(constVals),['Tr']); }
 function texInto(el, expr){
   let tex=null; try{ tex=exprToTex(expr, knownNames()); }catch(e){}
   if(window.katex && tex){ try{ katex.render(tex, el, {throwOnError:false}); return; }catch(_){} }
@@ -2462,7 +2477,7 @@ function renameVarInFormula(formula, map, names){
 function renameColumn(c, rawName){
   const nv=latexToGreek(texToPlain(String(rawName).trim()));
   if(!nv || nv===c.header){ render(); return; }
-  if((c.kind==='data'||c.kind==='formula') && allCols().some(x=>x!==c && (x.kind==='data'||x.kind==='formula') && x.header===nv)){ showMsg('tableMsg',t('nameTaken'),false); render(); return; }
+  { const _cl=(c.kind==='data'||c.kind==='formula') ? allCols().find(x=>x!==c && (x.kind==='data'||x.kind==='formula') && x.header===nv) : null; if(_cl){ showMsg('tableMsg',colClashMsg(_cl),false); render(); return; } }
   const oldMap=getVarNamesMap();
   const oldHeader=c.header;
   c.header=nv;
@@ -2505,6 +2520,7 @@ function recomputeFormulas(){
           vars[varMap[c.id]] = v;
         });
         ext.forEach(([nm,TT,c])=>{ if(!(nm in vars)) vars[nm]=extVal(TT,c,r); });
+        if(!('Tr' in vars)) vars.Tr=r+1;   // T/r — qator raqami
         try{ vals[r]=evalFormula(fc.formula, vars); }
         catch(e){ vals[r]=NaN; }
       }
@@ -2802,6 +2818,7 @@ function renderTable(){
           render();
         });
         inp.addEventListener('keydown', handleCellKeydown);
+        inp.addEventListener('paste', handleCellPaste);
         if(isTouchDevice) inp.addEventListener('focus', ()=>openCellKeypad(inp));
         td.appendChild(inp);
       } else {
@@ -2865,6 +2882,45 @@ function moveCell(fromInp, dRow, dCol){
     const len=target.value.length; target.setSelectionRange(len,len);
     if(isTouchDevice) openCellKeypad(target);
   }
+}
+/* Ro'yxatni qo'yish: «1,2,3» / «1; 2; 3» / ustun yoki jadval (Excel'dan) — qatorlarga joylanadi */
+function parsePasteText(text){
+  text=String(text).replace(/\r/g,'').replace(/^\n+|\n+$/g,'');
+  if(!text.trim()) return null;
+  const NUM=v=>String(v).trim().replace(/[−–—]/g,'-').replace(/\s/g,'').replace(/,/g,'.');
+  const listSplit=l=>{
+    l=l.trim();
+    if(/[;\t]/.test(l)) return l.split(/\s*[;\t]\s*/);
+    const commas=(l.match(/,/g)||[]).length;
+    if(commas>=2 || /,\s/.test(l)) return l.split(/\s*,\s*|\s+/);      // vergul — ajratgich
+    if(/\s/.test(l)) return l.split(/\s+/);                              // «1,5 2,5» — vergul kasr belgisi
+    return [l];
+  };
+  const lines=text.split('\n');
+  if(lines.length===1){ const tk=listSplit(lines[0]).map(NUM).filter(x=>x!==''); return tk.length>1 ? tk.map(x=>[x]) : null; }
+  return lines.map(l=> l.trim()==='' ? [''] : listSplit(l).map(NUM));
+}
+function applyPaste(inp, grid){
+  const dataCols=cols.filter(c=>c.kind==='data');
+  const r0=parseInt(inp.dataset.row,10), c0=parseInt(inp.dataset.colidx,10);
+  if(isNaN(r0)||isNaN(c0)||!dataCols.length) return;
+  const need=r0+grid.length;
+  while(rowCount<need){ rowCount++; rowNames.push(''); dataCols.forEach(c=>cellData[c.id].push('')); }
+  let cnt=0;
+  grid.forEach((row,i)=>row.forEach((v,j)=>{ const col=dataCols[c0+j]; if(!col) return; cellData[col.id][r0+i]=v; if(v!=='') cnt++; }));
+  _dirtyCells=false;
+  render();
+  const last=Math.min(rowCount-1,need-1);
+  const tgt=document.querySelector('.lab-cell-input[data-row="'+last+'"][data-colidx="'+c0+'"]');
+  if(tgt){ try{ tgt.focus(); }catch(e){} }
+  showMsg('tableMsg', t2('pasted')+' '+cnt+' ('+grid.length+' '+t2('pastedRows')+')', true);
+}
+function handleCellPaste(e){
+  const cd=e.clipboardData||window.clipboardData; if(!cd) return;
+  const grid=parsePasteText(cd.getData('text')||cd.getData('text/plain'));
+  if(!grid) return;                       // bitta qiymat — oddiy qöyiş
+  e.preventDefault();
+  applyPaste(e.currentTarget, grid);
 }
 function handleCellKeydown(e){
   const inp=e.currentTarget, key=e.key;
@@ -2946,20 +3002,91 @@ function renderVarHint(){
   const el=document.getElementById('varList');
   const items = cols.filter(c=>c.kind==='data'||c.kind==='formula').map(c=>`<b>${varMap[c.id]}</b>${varMap[c.id]!==c.header?(' ('+c.header+')'):''}`);
   const citems = consts.filter(k=>k.ok).map(k=>`<b>${k.name}</b>`);
-  el.innerHTML = items.concat(citems).join(', ') || '—';
+  el.innerHTML = items.concat(citems,['<b>Tr</b> ('+t2('trHint')+')']).join(', ') || '—';
 }
+
+let editingFid=null;
+function copyText(txt){
+  if(navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext){
+    return navigator.clipboard.writeText(txt).then(()=>true).catch(()=>copyTextLegacy(txt));
+  }
+  return Promise.resolve(copyTextLegacy(txt));
+}
+function copyTextLegacy(txt){
+  try{
+    const ta=document.createElement('textarea'); ta.value=txt; ta.setAttribute('readonly',''); ta.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0,txt.length);
+    const ok=document.execCommand && document.execCommand('copy'); ta.remove(); return !!ok;
+  }catch(e){ return false; }
+}
+function setFormulaEditUI(on, name){
+  const bar=document.getElementById('fEditBar'), btn=document.getElementById('btnAddFormula');
+  if(!bar||!btn) return;
+  const sp=btn.querySelector('span');
+  if(on){
+    bar.classList.add('on'); bar.querySelector('.fe-name').textContent=name;
+    if(sp){ sp.removeAttribute('data-i'); sp.textContent=t2('fSave'); }
+    bar.querySelector('.fe-lbl').textContent=t2('fEditing');
+    bar.querySelector('.fe-cancel').textContent=t2('fCancel');
+  } else {
+    bar.classList.remove('on');
+    if(sp){ sp.setAttribute('data-i','addFormulaBtn'); sp.textContent=t('addFormulaBtn'); }
+  }
+}
+function cancelFormulaEdit(clear){
+  editingFid=null; setFormulaEditUI(false);
+  if(clear){ const fe=document.getElementById('fExpr'); fe.value=''; fe.dispatchEvent(new Event('input',{bubbles:true})); }
+}
+function startFormulaEdit(c){
+  editingFid=c.id;
+  const fe=document.getElementById('fExpr'); fe.value=c.header+' = '+c.formula;
+  fe.dispatchEvent(new Event('input',{bubbles:true}));
+  setFormulaEditUI(true, c.header);
+  try{ fe.scrollIntoView({block:'center',behavior:'smooth'}); fe.focus(); fe.setSelectionRange(fe.value.length,fe.value.length); }catch(e){}
+}
+function saveFormulaEdit(){
+  const c=cols.find(x=>x.id===editingFid && x.kind==='formula');
+  if(!c){ showMsg('formulaMsg',t2('fGone'),false); cancelFormulaEdit(true); return; }
+  const _sp=splitEq(document.getElementById('fExpr').value); const name=latexToGreek(texToPlain(_sp[0])); const expr=latexToGreek(texToPlain(_sp[1]));
+  if(!name||!expr){ showMsg('formulaMsg',t('needName'),false); return; }
+  if(consts.some(k=>k.name===name)){ showMsg('formulaMsg',t('constTaken'),false); return; }
+  const clash=allCols().find(x=>x!==c && (x.kind==='data'||x.kind==='formula') && x.header===name);
+  if(clash){ showMsg('formulaMsg',colClashMsg(clash),false); return; }
+  try{
+    const testVars=Object.assign({},constVals);
+    globalVars().forEach(x=>{ if(x.c!==c) testVars[x.name]=1; });
+    if(!('Tr' in testVars)) testVars.Tr=1;
+    evalFormula(expr, testVars);
+  }catch(e){
+    const selfName=isUsableVarName(c.header)?c.header:null;
+    showMsg('formulaMsg', (selfName && expr.indexOf(selfName)>=0 ? t2('fSelf')+' ' : '')+t('formulaErr')+' '+e.message, false); return;
+  }
+  if(name!==c.header) renameColumn(c,name);
+  c.formula=expr; delete formulaCache[c.id];
+  cancelFormulaEdit(true);
+  render();
+  showMsg('formulaMsg', t2('fSaved')+' '+name, true);
+}
+function colTableIdx(col){ return tables.findIndex((T,i)=>(i===curTab?cols:T.cols).includes(col)); }
+function colClashMsg(x){ const ti=colTableIdx(x); return t('nameTaken')+' ['+x.header+(ti>=0?' — '+tabName(ti):'')+']'; }
 
 function renderFormulaList(){
   const box=document.getElementById('formulaList');
   if(!box) return;
   const fcols=cols.filter(c=>c.kind==='formula');
+  if(editingFid && !fcols.some(c=>c.id===editingFid)) cancelFormulaEdit(false);
   box.innerHTML='';
   fcols.forEach(c=>{
     const div=document.createElement('div'); div.className='fitem';
     div.innerHTML=`<span class="fname">${richHTML(c.header)}</span><span class="fexpr">= <span class="ftex"></span></span>`; texInto(div.querySelector('.ftex'), c.formula);
-    const del=document.createElement('button'); del.className='rdel'; del.textContent="✕ olib tashlash";
+    const mk=(txt,fn,cls)=>{ const b=document.createElement('button'); b.type='button'; b.className=cls||'rdel fbtn'; b.textContent=txt; b.addEventListener('click',fn); div.appendChild(b); return b; };
+    mk(t2('fEdit'),()=>startFormulaEdit(c),'btn btn-ghost btn-sm fbtn');
+    mk(t2('fCopy'),()=>{ const txt=c.header+' = '+c.formula; copyText(txt).then(ok=>showMsg('formulaMsg', ok?(t2('fCopied')+' '+txt):t2('fCopyFail'), !!ok)); },'btn btn-ghost btn-sm fbtn');
+    const del=document.createElement('button'); del.className='rdel fbtn'; del.textContent="✕ olib tashlash";
     del.addEventListener('click',()=>removeColumn(c.id));
     div.appendChild(del);
+    const raw=document.createElement('div'); raw.className='fraw'; raw.textContent=c.header+' = '+c.formula; raw.title=t2('fCopy');
+    div.appendChild(raw);
     box.appendChild(div);
   });
 }
@@ -3071,16 +3198,19 @@ function addConstFromFormula(name, expr){
   showMsg('formulaMsg', t('formulaToConst').replace('{n}',name), true);
   return true;
 }
+document.getElementById('btnCancelFormulaEdit').addEventListener('click',()=>cancelFormulaEdit(true));
 document.getElementById('btnAddFormula').addEventListener('click',()=>{
+  if(editingFid){ saveFormulaEdit(); return; }
   const _sp=splitEq(document.getElementById('fExpr').value); const name=latexToGreek(texToPlain(_sp[0])); const expr=latexToGreek(texToPlain(_sp[1]));
   if(!name||!expr){ showMsg('formulaMsg',t('needName'),false); return; }
   if(!allCols().length){ showMsg('formulaMsg',t('needBuildFirst'),false); return; }
   if(consts.some(k=>k.name===name)){ showMsg('formulaMsg',t('constTaken'),false); return; }
-  if(allCols().some(c=>(c.kind==='data'||c.kind==='formula') && c.header===name)){ showMsg('formulaMsg',t('nameTaken'),false); return; }
+  { const _cl=allCols().find(c=>(c.kind==='data'||c.kind==='formula') && c.header===name); if(_cl){ showMsg('formulaMsg',colClashMsg(_cl),false); return; } }
   let tis;
   try{
     const testVars=Object.assign({},constVals);
     globalVars().forEach(x=>{ testVars[x.name]=1; });
+    if(!('Tr' in testVars)) testVars.Tr=1;
     evalFormula(expr, testVars);
     tis=formulaTables(expr);
   }catch(e){
@@ -4263,6 +4393,7 @@ document.getElementById('btnExportExcel').addEventListener('click', async ()=>{
     await window.xlsxReady;
     if(typeof XLSX==='undefined'){ showMsg('excelMsg', t('xlsxNotLoaded'), false); return; }
 
+    const _hdrs={};
     const buildSheet=()=>{ const aoa=[];
     const colTitle=c=>{ const u=colUnit(c); return c.header+(u?' ('+u+')':'')+(c.exp?' (×10^'+c.exp+')':''); };
     aoa.push([t('trHeader'), t('rowNameHeader'), ...cols.map(colTitle)]); // 2-ustun (qator nomi) pastda ixtiyoriy olib tashlanadi
@@ -4324,6 +4455,7 @@ document.getElementById('btnExportExcel').addEventListener('click', async ()=>{
     }
 
     if(!hasRowNames) aoa.forEach(r=>{ if(r.length>1) r.splice(1,1); });
+    _hdrs[tables[curTab].id]=aoa[0].slice();   // import vaqtida ustunlarni sarlavha bo'yicha topiş uçun
     const ws=XLSX.utils.aoa_to_sheet(aoa);
     ws['!cols']=(hasRowNames?[{wch:8},{wch:24}]:[{wch:8}]).concat(cols.map(()=>({wch:16})));
     return ws; };
@@ -4332,10 +4464,16 @@ document.getElementById('btnExportExcel').addEventListener('click', async ()=>{
       XLSX.utils.book_append_sheet(wb, withTab(TT.id, buildSheet), sn); });
     saveTab();
     const _meta=JSON.stringify({v:1,tabSeq,colSeq,constSeq,lastStat,report:repSnapshot(),charts:chartSnapshots(),consts:consts.map(k=>({id:k.id,name:k.name,expr:k.expr,exp:k.exp,fromFormula:k.fromFormula})),
-      tables:tables.map(TT=>({id:TT.id,name:TT.name,rowCount:TT.rowCount,rowNames:TT.rowNames,hasRowNames:TT.hasRowNames,cols:TT.cols,cellData:TT.cellData}))});
-    const _rows=[]; for(let i=0;i<_meta.length;i+=30000) _rows.push([_meta.slice(i,i+30000)]);
+      tables:tables.map(TT=>({id:TT.id,name:TT.name,rowCount:TT.rowCount,rowNames:TT.rowNames,hasRowNames:TT.hasRowNames,cols:TT.cols,cellData:TT.cellData,sheetHdr:_hdrs[TT.id]}))});
+    // Hisobot: (1) odam o'qiy oladigan «Hisobot» varag'i, (2) yashirin zaxira nusxa — meta buzilsa ham hisobot tiklanadi
+    let _rn='Hisobot'; while(_sn.has(_rn)) _rn+='_'; _sn.add(_rn);
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(repSheetRows()), _rn);
+    const _rjson=JSON.stringify(repSnapshot());
+    const _rrows=[]; for(let i=0;i<_rjson.length;i+=20000) _rrows.push([_rjson.slice(i,i+20000)]);
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(_rrows), '_dastur_report');
+    const _rows=[]; for(let i=0;i<_meta.length;i+=20000) _rows.push([_meta.slice(i,i+20000)]);
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(_rows), '_dastur_meta');
-    wb.Workbook={Sheets:wb.SheetNames.map(n=>({Hidden:n==='_dastur_meta'?1:0}))};
+    wb.Workbook={Sheets:wb.SheetNames.map(n=>({Hidden:(n==='_dastur_meta'||n==='_dastur_report')?1:0}))};
     const wbout=XLSX.write(wb,{bookType:'xlsx',type:'array'});
     const blob=new Blob([wbout],{type:'application/octet-stream'});
     const fname='laboratoriya_jadvali_'+Date.now()+'.xlsx';
@@ -5586,7 +5724,8 @@ uz:{
   <h4>Rasm sifatida saqlaş</h4>
   <p><code>Grafikni rasm sifatida saqlaş</code> tugmasi grafikni yuqori sifatli PNG rasm qilib saqlaydi.</p>`},
  {id:'g-excel', title:"8. Excelga saqlaş", html:`
-  <p><code>Excel faylni saqlaş</code> jadvalni (.xlsx) saqlaydi: barça ustunlar, <b>örtaça</b> qator, <b>örtaça kvadratik xatolik</b> qatori, oxirgi «Hisoblaş» natijasi (nazariy xatolik bilan), formulalar ro'yxati va özgarmaslar. Fayl yuklanmasa — internet aloqasini tekşirib qayta urining (Excel kutubxonasi internetdan yuklanadi).</p>`},
+  <p><code>Excel faylni saqlaş</code> jadvalni (.xlsx) saqlaydi: barça ustunlar, <b>örtaça</b> qator, <b>örtaça kvadratik xatolik</b> qatori, oxirgi «Hisoblaş» natijasi (nazariy xatolik bilan), formulalar ro'yxati va özgarmaslar. Fayl yuklanmasa — internet aloqasini tekşirib qayta urining (Excel kutubxonasi internetdan yuklanadi).</p>
+  <p><b>Yangi imkoniyatlar:</b> (1) jadval katagiga <code>0.1,0.2,0.3</code> kabi ro'yxat yoki Excel'dan ustun/jadvalni qöysangiz — qiymatlar qatorlarga joylaşadi; (2) formula ro'yxatidagi <code>✎ Tahrirlaş</code> va <code>⧉ Nusxalaş</code> tugmalari; (3) formulada <code>Tr</code> — qator raqami (masalan <code>U_n = Tr*100</code>); (4) Excelda qöşilgan yangi ustun va qatorlar yuklanganda jadvalga qöşiladi; hisobot «Hisobot» varag'ida ham saqlanadi.</p>`},
  {id:'g-example', title:"9. Töliq misol: mayatnik bilan g ni aniqlaş", html:`
   <p>Maqsad: matematik mayatnik uzunligi <b>l</b> va 20 ta tebranişga ketgan vaqt <b>t</b> ölçovlaridan erkin tuşiş tezlanişi <b>g</b> va uning xatoligini topiş.</p>
   <ol>
@@ -5954,34 +6093,107 @@ initPages();
 
 bindPreview('fExpr','fPreview'); bindPreview('cInput','cPreview');
 /* ═══ EXCELDAN QAYTA YUKLAŞ ═══ */
+const REP_MARK='_hisobot';
+function repSheetRows(){
+  const cut=v=>String(v===undefined||v===null?'':v).slice(0,32000);
+  const rows=[[REP_MARK,'v1'],['title',cut(REP.title)]];
+  REP.blocks.forEach(b=>{
+    if(b.type==='h'||b.type==='p'||b.type==='f') rows.push([b.type+(b.concl?'!':''),cut(b.text),cut(b.cap)]);
+    else if(b.type==='tbl'){ const i=tables.findIndex(x=>x.id===b.tid); rows.push(['tbl',i>=0?tabName(i):'',cut(b.cap)]); }
+    else if(b.type==='cht'){ const ch=repFindChart(b.cid); const i=ch?charts.indexOf(ch):-1; rows.push(['cht',i>=0?chartName(i):'',cut(b.cap)]); }
+    else if(b.type==='k') rows.push(['k',(b.names||[]).join(', '),'']);
+  });
+  return rows;
+}
+function isRepSheet(wb,n){ const ws=wb.Sheets[n], a=ws&&ws['A1']; return !!a && String(a.v)===REP_MARK; }
+function repFromRows(rows,tbls){
+  const snap={v:1,title:'',blocks:[]};
+  rows.slice(1).forEach(r=>{
+    const k=String(r[0]===undefined?'':r[0]).trim(), v=String(r[1]===undefined?'':r[1]), cap=String(r[2]===undefined?'':r[2]);
+    if(k==='title'){ snap.title=v; return; }
+    if(k==='h') snap.blocks.push({id:'x',type:'h',text:v});
+    else if(k==='p'||k==='p!'){ const b={id:'x',type:'p',text:v}; if(k==='p!') b.concl=true; snap.blocks.push(b); }
+    else if(k==='f') snap.blocks.push({id:'x',type:'f',text:v});
+    else if(k==='tbl'){ const T=tbls.find(x=>x.label===v)||tbls.find(x=>x.sheet===v); snap.blocks.push({id:'x',type:'tbl',tid:T?T.id:'',cap}); }
+    else if(k==='cht') snap.blocks.push({id:'x',type:'cht',cid:'',cap});
+    else if(k==='k') snap.blocks.push({id:'x',type:'k',names:v.split(/\s*,\s*/).filter(Boolean)});
+  });
+  return (snap.blocks.length||snap.title) ? snap : null;
+}
+function parseColTitle(h){
+  let name=String(h).trim(), exp=0, unit='', m;
+  m=/^(.*?)\s*\(×10\^(-?\d+)\)$/.exec(name); if(m){ name=m[1]; exp=parseInt(m[2],10); }
+  m=/^(.*?)\s*\(([^()]*)\)$/.exec(name); if(m && m[1]){ name=m[1]; unit=m[2]; }
+  return {name,exp,unit};
+}
+function xlNum(v){   // Excel katagi (son yoki «5,2» kabi matn) -> son yoki NaN
+  if(typeof v==='number') return v;
+  if(typeof v==='string' && /^\s*[-+−]?(\d+[.,]?\d*|[.,]\d+)([eE][-+]?\d+)?\s*$/.test(v)) return parseFloat(v.replace('−','-').replace(',','.'));
+  return NaN;
+}
 async function importExcel(file){
   try{
     await window.xlsxReady;
     if(typeof XLSX==='undefined'){ showMsg('excelMsg', t('xlsxNotLoaded'), false); return; }
     const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});
-    const ms=wb.Sheets['_dastur_meta'];
-    let imp=null; const sheetRows=n=>XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:''});
-    if(ms){
-      const st=JSON.parse(XLSX.utils.sheet_to_json(ms,{header:1}).map(r=>r[0]||'').join(''));
-      const order=wb.SheetNames.filter(n=>n!=='_dastur_meta');
+    const META='_dastur_meta', RMETA='_dastur_report';
+    const isAux=n=>n===META||n===RMETA||isRepSheet(wb,n);
+    const sheetRows=n=>XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:''});
+    const readChunks=n=>{ const ws=wb.Sheets[n]; if(!ws) return null; try{ return JSON.parse(XLSX.utils.sheet_to_json(ws,{header:1}).map(r=>r[0]||'').join('')); }catch(e){ console.warn('meta o‘qilmadi:',n,e); return null; } };
+    const st=readChunks(META); let imp=null; const addedCols=[]; let addedRows=0;
+    if(st && Array.isArray(st.tables)){
+      const order=wb.SheetNames.filter(n=>!isAux(n));
+      const meanLabels=new Set(Object.keys(I18N).map(l=>I18N[l].meanRow));
+      const norm=x=>String(x===undefined||x===null?'':x).trim();
+      let nq=0;
       st.tables.forEach((TT,ti)=>{
-        const rows=order[ti]?sheetRows(order[ti]):null; if(!rows) return;
-        const off=1+(TT.hasRowNames?1:0);
+        const rows=order[ti]?sheetRows(order[ti]):null; if(!rows||!rows.length) return;
+        const off=1+(TT.hasRowNames?1:0), hdr=rows[0]||[];
+        // 1) Excelda qöşilgan yangi qatorlar (örtaça qatoriga qadar)
+        let nBody=0; for(let r=1;r<rows.length;r++){ const row=rows[r]||[]; if(row.every(x=>x==='')||meanLabels.has(norm(row[0]))) break; nBody++; }
+        if(nBody>TT.rowCount){
+          TT.cols.forEach(c=>{ if(c.kind==='data'){ const a=TT.cellData[c.id]||(TT.cellData[c.id]=[]); while(a.length<nBody) a.push(''); } });
+          TT.rowNames=(TT.rowNames||[]).slice(); while(TT.rowNames.length<nBody) TT.rowNames.push('');
+          addedRows+=nBody-TT.rowCount; TT.rowCount=nBody;
+        }
+        if(TT.hasRowNames){ TT.rowNames=(TT.rowNames||[]).slice(); for(let r=0;r<TT.rowCount;r++){ if(rows[r+1]) TT.rowNames[r]=String(rows[r+1][1]===undefined?'':rows[r+1][1]); } }
+        // 2) Ustunlarni sarlavha bo'yicha moslaş (Excelda ustun qöşilsa/siljisa ham töğri ishlaydi)
+        const stored=Array.isArray(TT.sheetHdr)?TT.sheetHdr.slice(off).map(norm):null;
+        const map=new Array(TT.cols.length).fill(-1), used=new Set();
+        if(stored && stored.length===TT.cols.length){
+          TT.cols.forEach((c,j)=>{ if(stored[j]==='') return; const k=hdr.findIndex((h,q)=>q>=off && !used.has(q) && norm(h)===stored[j]); if(k>=0){ map[j]=k; used.add(k); } });
+          TT.cols.forEach((c,j)=>{ if(map[j]>=0) return; const q=off+j; if(q<hdr.length && !used.has(q) && norm(hdr[q])!==''){ map[j]=q; used.add(q); } });
+        } else { TT.cols.forEach((c,j)=>{ map[j]=off+j; used.add(off+j); }); }
+        // 3) Mavjud ustunlar qiymatlari
         TT.cols.forEach((c,j)=>{
-          if(c.kind!=='data') return;
+          if(c.kind!=='data' || map[j]<0) return;
           const e=c.exp||0, arr=TT.cellData[c.id]||(TT.cellData[c.id]=[]);
           for(let r=0;r<TT.rowCount;r++){
-            const cell=(rows[r+1]||[])[off+j], raw=arr[r];
+            const cell=(rows[r+1]||[])[map[j]], raw=arr[r], num=xlNum(cell);
             const exv=(raw===undefined||raw==='')?NaN:parseFloat(raw+'e'+e);
-            if(typeof cell==='number'){ if(isNaN(exv)||Math.abs(cell-exv)>1e-9*Math.max(1,Math.abs(exv))) arr[r]=String(+(cell/Math.pow(10,e)).toPrecision(12)); }
+            if(!isNaN(num)){ if(isNaN(exv)||Math.abs(num-exv)>1e-9*Math.max(1,Math.abs(exv))) arr[r]=String(+(num/Math.pow(10,e)).toPrecision(12)); }
             else if(cell==='' && raw!=='' && raw!==undefined) arr[r]='';
           }
+        });
+        // 4) Excelda qöşilgan YANGI ustunlar -> oddiy ma'lumot ustuni sifatida qöşiladi
+        hdr.forEach((h,q)=>{
+          if(q<off || used.has(q)) return;
+          const title=norm(h);
+          const vals=[]; for(let r=0;r<TT.rowCount;r++) vals.push((rows[r+1]||[])[q]);
+          const hasVals=vals.some(v=>v!==undefined && v!=='');
+          if(title==='' && !hasVals) return;
+          const pt=parseColTitle(title!==''?title:(t('colShort')+' '+(q+1)));
+          const id='xn'+(++nq); const col={id,header:pt.name,kind:'data'}; if(pt.exp) col.exp=pt.exp; if(pt.unit) col.unit=pt.unit;
+          TT.cols.push(col);
+          TT.cellData[id]=vals.map(v=>{ const n=xlNum(v); return isNaN(n)?'':String(+(n/Math.pow(10,pt.exp)).toPrecision(12)); });
+          addedCols.push(pt.name);
         });
       });
       imp={tables:st.tables,consts:st.consts,lastStat:st.lastStat,charts:st.charts,report:st.report};
     } else {
       const newT=[]; const pendC=[]; let tq=0, cq=0;
       wb.SheetNames.forEach(sn=>{
+        if(isAux(sn)) return;
         const rows=sheetRows(sn); if(!rows.length) return;
         const hdr=rows[0]; let c0=0, nameCol=-1;
         if(String(hdr[0]).trim()===t('trHeader')) c0=1;
@@ -6023,6 +6235,17 @@ async function importExcel(file){
       });
       if(!newT.length) throw new Error('empty'); imp={tables:newT,consts:pendC.map(k=>({name:k.name,expr:k.expr,exp:k.exp||undefined})),lastStat:null};
     }
+    // Hisobot: avval asosiy meta, keyin yashirin zaxira nusxa, oxirida ko'rinadigan «Hisobot» varag'i
+    if(!imp.report){
+      const rsn=wb.SheetNames.find(n=>isRepSheet(wb,n));
+      const tl=imp.tables.map((TT,i)=>({id:TT.id,label:TT.name||(t('tableDefault')+' '+(i+1)),sheet:TT.name}));
+      // meta saqlanmagan bölsa jadval/grafik raqamlari eskirgan — shuning uçun avval ko'rinadigan «Hisobot» varag'idan (nomlar bo'yicha) tiklanadi
+      if(rsn) imp.report=repFromRows(sheetRows(rsn), tl);
+      if(!imp.report){
+        const rj=readChunks(RMETA);
+        if(rj && Array.isArray(rj.blocks)){ imp.report=rj; if(!st) rj.blocks.forEach(b=>{ if(b.type==='tbl') b.tid=''; if(b.type==='cht') b.cid=''; }); }
+      }
+    }
     const idMap=mergeImport(imp); render(); restoreCharts(imp.charts,idMap);
     if(imp.report) repLoad(imp.report,idMap);
     const _ls=imp.lastStat;
@@ -6033,7 +6256,7 @@ async function importExcel(file){
       document.getElementById('theorVal').value=(_ls.theor===null||_ls.theor===undefined)?'':String(_ls.theor); document.getElementById('theorExp').value='';
       document.getElementById('btnCalcStat').click();
     }
-    showMsg('excelMsg', t('importOk'), true);
+    { let m=t('importOk'); if(addedCols.length) m+=' · '+t2('newCols')+' '+addedCols.join(', '); if(addedRows) m+=' · '+t2('newRows')+' '+addedRows; if(!imp.report) m+=' · '+t2('noReport'); showMsg('excelMsg', m, true); }
   }catch(e){ console.error(e); showMsg('excelMsg', t('importFail')+': '+e.message, false); }
 }
 function mergeImport(imp){
