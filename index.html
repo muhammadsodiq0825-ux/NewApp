@@ -2269,6 +2269,7 @@ function initPages(){
   addEventListener('hashchange',()=>{ const x=(location.hash||'').replace('#',''); if(['main','chart','report','guide'].includes(x) && x!==curPage) showPage(x,true); });
 }
 function chartSnapshots(){
+  try{ refreshAllCharts(); }catch(e){}
   const a=ACT;
   const out=charts.map(ch=>{ activate(ch); serFlush(); return {uid:ch.uid,name:ch.name||'',table:CQ('chTable').value,
     series:ch.ser.map(c=>Object.assign({},c)), si:ch.si,
@@ -2340,7 +2341,7 @@ function renderTabs(){
   renderChartTabs();
 }
 function chartName(i){ return charts[i].name || (t('chartDefault')+' '+(i+1)); }
-function showChart(ch){ charts.forEach(c=>{ c.root.style.display = c===ch ? '' : 'none'; }); activate(ch); try{ syncExtraUI(); }catch(e){} renderChartTabs(); if(lastFit){ try{ drawChart(); }catch(e){} } }
+function showChart(ch){ charts.forEach(c=>{ c.root.style.display = c===ch ? '' : 'none'; }); activate(ch); chartRefresh(ch); try{ syncExtraUI(); }catch(e){} renderChartTabs(); if(lastFit){ try{ drawChart(); }catch(e){} } }
 function renderChartTabs(){
   const bar=document.getElementById('chartTabBar'); if(!bar) return; bar.innerHTML='';
   charts.forEach((c,i)=>{
@@ -2364,7 +2365,23 @@ function activate(ch){
   ACT=ch; ({lastFit,chartUI,legendState,legendRect,chartEditor}=ch.s);
 }
 function CQ(id){ return ACT.root.querySelector('[data-cid="'+id+'"]'); }
-function drawAllCharts(){ const a=ACT; charts.forEach(ch=>{ activate(ch); if(lastFit) drawChart(); }); if(a) activate(a); }
+/* ═══ JADVAL ÖZGARGANDA GRAFIKNI AVTOMATIK YANGILAŞ ═══
+   Jadvalga har qanday özgariş kiritilsa (katak, qator/ustun, formula, Excel), barça grafiklar «eskirgan» deb belgilanadi.
+   Eskirgan grafik: grafik sahifasi açilganda, hisobotga çiqarilganda va Word/Excelga saqlanganda joriy jadval
+   qiymatlari bilan qayta hisoblanadi (nuqtalar, best fit, tenglama, R²). Sozlamalar (rang, sarlavha, legend...) saqlanib qoladi. */
+function markChartsStale(){ try{ charts.forEach(c=>{ c.stale=true; }); }catch(e){} }
+function chartRefresh(ch){
+  if(!ch || !ch.stale) return;
+  ch.stale=false;
+  const prev=ACT;
+  try{
+    activate(ch);
+    if(lastFit) plotChart();          // joriy jadvaldan nuqtalarni qayta oladi va fit/tenglamani yangilaydi
+  }catch(e){ console.error('chartRefresh:',e); }
+  finally{ if(prev) activate(prev); }
+}
+function refreshAllCharts(){ charts.forEach(chartRefresh); }
+function drawAllCharts(){ refreshAllCharts(); const a=ACT; charts.forEach(ch=>{ activate(ch); if(lastFit) drawChart(); }); if(a) activate(a); }
 function addChart(){
   const html=document.getElementById('chartTpl').innerHTML.replace(new RegExp(' id="('+CH_IDS.join('|')+')"','g'),' data-cid="$1"');
   const w=document.createElement('div'); w.innerHTML=html; const root=w.firstElementChild;
@@ -2622,7 +2639,9 @@ function render(){
         if(inp){ inp.focus(); try{ const L=inp.value.length; inp.setSelectionRange(L,L); }catch(_){} }
       }
     } while(_renderAgain && ++guard<5);
+    markChartsStale();          // jadval özgardi — grafiklar (va hisobotdagi grafiklar) qayta hisoblanadi
   } finally { _rendering=false; }
+  try{ if(curPage==='chart' && ACT){ chartRefresh(ACT); } else if(curPage==='report' && typeof rpRender==='function'){ rpRender(); } }catch(e){}
 }
 
 /* ════════════════════════════════════════════════
@@ -6372,6 +6391,7 @@ function repTableData(tid){
 function repFindChart(cid){ return charts.find(c=>c.uid===cid)||null; }
 function repChartImage(cid){
   const ch=repFindChart(cid); if(!ch) return null;
+  chartRefresh(ch);          // jadval özgargan bölsa — grafik avval yangilanadi
   const prev=ACT; let res=null;
   try{
     activate(ch);
