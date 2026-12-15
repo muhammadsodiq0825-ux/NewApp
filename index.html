@@ -546,7 +546,8 @@ tr.stat-mean td{background:linear-gradient(180deg,#ffeeb4,#ffe28f)!important;col
 .style-grid .f .rv{font-weight:700;color:var(--accent);margin-left:6px}
 .style-grid input[type=color]{height:40px;padding:3px;width:100%;cursor:pointer;border-radius:10px}
 .style-grid input[type=range]{width:100%;accent-color:var(--accent)}
-@media(max-width:700px){.tb-nav button{padding:8px 11px;font-size:12px}.tb-nav{order:3;width:100%;justify-content:space-between}.tb-nav button{flex:1}}
+@media(max-width:700px){.tb-nav{order:3;width:100%;box-sizing:border-box;justify-content:space-between;gap:2px;overflow-x:auto;scrollbar-width:none}.tb-nav::-webkit-scrollbar{display:none}.tb-nav button{flex:1 1 auto;min-width:0;padding:8px 8px;font-size:12px}}
+@media(max-width:420px){.tb-nav{padding:3px}.tb-nav button{padding:8px 5px;font-size:11px}}
 
 /* ═══ GRAFIK: chetidan sudrab ölçamni özgartiriş, nuqta tanlaş, katta video ═══ */
 .chart-wrap{display:block;overflow-x:auto}
