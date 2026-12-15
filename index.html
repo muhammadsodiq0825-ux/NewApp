@@ -696,6 +696,37 @@ tr.stat-mean td{background:linear-gradient(180deg,#ffeeb4,#ffe28f)!important;col
 .rp-top .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
 .rp-top .toolbar .btn{width:auto}
 @media(max-width:700px){.rp-paper{padding:20px 12px 40px;font-size:15px}.rp-title{font-size:21px!important}.rp-h{font-size:18px!important}}
+
+/* ── JADVAL: «＋» bilan qator/ustun qöşiş, qator/ustunni töliq belgilaş ── */
+.table-wrap{position:relative}
+.ins-btn{position:absolute;z-index:40;width:24px;height:24px;margin:0;padding:0;border-radius:50%;border:2px solid #fff;background:var(--accent,#2563eb);color:#fff;font:700 17px/1 'Segoe UI',system-ui,sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(15,23,42,.35);transform:translate(-50%,-50%);transition:transform .08s}
+.ins-btn:hover{transform:translate(-50%,-50%) scale(1.15)}
+.ins-btn:active{transform:translate(-50%,-50%) scale(.92)}
+.ins-btn[hidden],.ins-line[hidden]{display:none}
+.ins-line{position:absolute;z-index:39;pointer-events:none;background:var(--accent,#2563eb);opacity:.85;border-radius:2px}
+table.lab .rowlbl{cursor:pointer;user-select:none;-webkit-user-select:none;padding:3px 7px;border-radius:7px}
+table.lab .rowlbl:hover{background:#cfe0ff;color:#1d4ed8}
+table.lab thead th .htag{cursor:pointer;user-select:none;-webkit-user-select:none}
+table.lab thead th .htag:hover{box-shadow:0 0 0 3px rgba(37,99,235,.35)}
+table.lab thead th.rowhead-col.corner{cursor:pointer}
+table.lab thead th.rowhead-col.corner:hover{background:#cfe0ff!important}
+table.lab tbody tr.sel-on td,table.lab tbody td.sel-on,table.lab tfoot td.sel-on,table.lab.sel-all tbody td,table.lab.sel-all tfoot td{background:#cfe0ff!important;box-shadow:inset 0 0 0 1px rgba(37,99,235,.45)}
+table.lab thead th.sel-on,table.lab.sel-all thead th{background:#9fc3ff!important}
+.sel-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding:9px 12px;border:1px solid #9fc3ff;background:#eaf2ff;border-radius:12px}
+.sel-bar[hidden]{display:none}
+.sel-lbl{font-weight:700;color:#1d4ed8;font-size:13.5px;margin-right:4px}
+.sel-btns{display:flex;flex-wrap:wrap;gap:6px}
+.sel-btns .btn{width:auto;flex:0 0 auto}
+/* ── GRAFIK: ixtiyoriy funksiyalar ── */
+.fn-box{margin:14px 0 6px;padding:12px;border:1px solid var(--border);border-radius:12px}
+.fn-list{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.fn-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fn-row .fn-in{flex:1 1 220px;min-width:0;padding:9px 11px;border:1px solid var(--border);border-radius:9px;font:14px Consolas,'JetBrains Mono',monospace}
+.fn-row .fn-col{width:38px;height:34px;padding:0;border:1px solid var(--border);border-radius:8px;background:none;cursor:pointer}
+.fn-row .fn-lbl{font-weight:700;color:var(--sub)}
+.fn-row input[type=checkbox]{width:18px;height:18px;flex:0 0 auto}
+.fn-err{flex-basis:100%;color:#b91c1c;font-size:12.5px;margin:-2px 0 0 28px}
+.fn-err:empty{display:none}
 </style>
 </head>
 <body>
@@ -998,12 +1029,14 @@ async function panel(){
         <div class="desc" data-i="tableDesc">Ustun nomini özgartiriş uçun sarlavhaga bosing. Katak — ölçov qiymati. Binafşa ustun — formula natijasi, sariq — absolyut xatolik, yaşil — nisbiy xatolik (%).</div>
         <div class="tabbar" id="tabBar"></div>
         <div class="table-wrap">
+          <button type="button" class="ins-btn" id="insBtn" hidden>＋</button><div class="ins-line" id="insLine" hidden></div>
           <table class="lab" id="labTable">
             <thead></thead>
             <tbody></tbody>
             <tfoot></tfoot>
           </table>
         </div>
+        <div class="sel-bar" id="selBar" hidden><span class="sel-lbl" id="selLbl"></span><span class="sel-btns" id="selBtns"></span></div>
         <div id="tableMsg" class="msg"></div>
       </section>
 
@@ -1086,7 +1119,7 @@ async function panel(){
       <div id="chartsHost"></div>
       <template id="chartTpl"><section class="card chart-card">
         <h2>📈 <span data-i="chartTitle">Boğlaniş grafigi va eng mos çiziq (best fit)</span></h2>
-        <div class="row2" style="align-items:flex-end"><label class="f"><span data-i="chTableLabel">Grafik uçun jadval</span><select id="chTable"></select></label><button type="button" class="btn btn-ghost btn-sm" id="btnDelChart" style="flex:0 0 auto">✕ <span data-i="delChartBtn">Grafikni öçiriş</span></button></div>
+        <div class="row2" style="justify-content:flex-end"><button type="button" class="btn btn-ghost btn-sm" id="btnDelChart" style="flex:0 0 auto">✕ <span data-i="delChartBtn">Grafikni öçiriş</span></button></div>
         <div class="desc" data-i="chartDesc">Ikki ustun orasidagi boğlaniş nuqtalarini çizing va mos keladigan approksimatsiya turini tanlang — dastur töğri çiziqni majburan çizmaydi.</div>
 
         <!-- BOĞLANIŞLAR: birini tanlaysiz — pastdagi hamma sozlama şu boğlaniş uçun (bir joydan boşqariladi) -->
@@ -1096,6 +1129,7 @@ async function panel(){
           <div class="ser-panel" id="serPanel">
             <div class="s2-title" id="serPanelTitle"></div>
             <div class="row3">
+              <label class="f"><span data-i="chTableLabel">Jadval (şu boğlaniş uçun)</span><select id="chTable"></select></label>
               <label class="f"><span data-i="xColLabel">X öqi (ustun)</span><select id="xCol"></select></label>
               <label class="f"><span data-i="yColLabel">Y öqi (ustun)</span><select id="yCol"></select></label>
             </div>
@@ -1154,9 +1188,17 @@ async function panel(){
             <div class="varhint" data-i="extraHint" style="margin:0 0 10px"></div>
             <div class="style-grid ser-style">
               <div class="style-row"><div class="f cp-wrap"><span data-i="ptColorLbl">Nuqta rangi</span><input type="color" id="ptColor" value="#dc2626" class="cp-native"></div><div class="f cp-wrap"><span data-i="fitColorLbl">Best fit çiziq rangi</span><input type="color" id="fitColor" value="#1d4ed8" class="cp-native"></div><div class="f cp-wrap"><span data-i="smoothColorLbl">Silliq çiziq rangi</span><input type="color" id="smoothColor" value="#0d9488" class="cp-native"></div></div>
-              <div class="style-row"><label class="f"><span><span data-i="ptSizeLbl">Nuqta hajmi</span><b class="rv"></b></span><input type="range" id="ptSize" min="1" max="12" step="0.1" value="4.2"></label><label class="f"><span><span data-i="lnWidthLbl">Çiziq qalinligi</span><b class="rv"></b></span><input type="range" id="lnWidth" min="0.5" max="8" step="0.1" value="2.4"></label></div>
+              <div class="style-row"><label class="f"><span><span data-i="ptSizeLbl">Nuqta hajmi</span><b class="rv"></b></span><input type="range" id="ptSize" min="1" max="12" step="0.1" value="2.2"></label><label class="f"><span><span data-i="lnWidthLbl">Çiziq qalinligi</span><b class="rv"></b></span><input type="range" id="lnWidth" min="0.5" max="8" step="0.1" value="2.0"></label></div>
             </div>
           </div>
+        </div>
+
+        <!-- IXTIYORIY FUNKSIYALAR y = f(x) -->
+        <div class="fn-box">
+          <div class="ser-gen-title" style="margin-top:0" data-i="fnTitle">ƒ Funksiya çiziş (ixtiyoriy)</div>
+          <div class="varhint" style="margin:4px 0 8px" data-i="fnHint"></div>
+          <div class="fn-list" id="fnList"></div>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnAddFn">➕ <span data-i="fnAdd">Funksiya qöşiş</span></button>
         </div>
 
         <!-- UMUMIY SOZLAMALAR (butun grafik uçun) -->
@@ -1689,6 +1731,14 @@ const I18N_REP = {
   }
 };
 Object.keys(I18N_REP).forEach(k=>Object.assign(I18N[k], I18N_REP[k]));
+/* ═══ YANGI MATNLAR: jadval asboblari, funksiyalar, grafikni öçiriş ═══ */
+Object.assign(I18N.uz,{"chTableLabel": "Jadval (şu boğlaniş uçun)", "delChartConfirm": "Bu grafik öçirilsinmi?", "delChartConfirmLast": "Bu yagona grafik. U tozalanib, böş grafik holatiga qaytadi. Davom etasizmi?", "fnTitle": "ƒ Funksiya çiziş (ixtiyoriy)", "fnHint": "Istalgan funksiyani yozing — u grafik çizilgan x oraliğida çiziladi. Istalgança funksiya qöşiş mumkin. Özgaruvçi — x (masalan: sin(x), 2*x+1, exp(-x), x^2). «Özgarmas kattaliklar» bandidagi özgarmaslarni ham işlatiş mumkin. Funksiya grafik çizilgandan keyin körinadi; legendda «y = ...» kabi çiqadi.", "fnAdd": "Funksiya qöşiş", "fnPh": "masalan: sin(x)  yoki  2*x+1", "fnShowTip": "Grafikda körsatiş / yaşiriş", "fnDelTip": "Funksiyani öçiriş", "fnColTip": "Funksiya çiziği rangi", "insRowTip": "Shu yerga bitta böş qator qöşiş", "insColTip": "Shu yerga bitta böş ustun qöşiş", "selRowTip": "Qatorni töliq belgilaş (Shift — bir neçta qator)", "selColTip": "Ustunni töliq belgilaş (Shift — bir neçta ustun)", "selAllTip": "Butun jadvalni belgilaş", "selRowOne": "{n}-qator belgilandi", "selRows": "{a}–{b}-qatorlar belgilandi", "selColOne": "«{n}» ustuni belgilandi", "selCols": "{n} ta ustun belgilandi", "selAllLbl": "Butun jadval belgilandi", "selCopy": "📋 Nusxa oliş", "selCopyH": "📑 Sarlavha bilan nusxa oliş", "selInsAbove": "⬆ Yuqoriga qator qöşiş", "selInsBelow": "⬇ Pastga qator qöşiş", "selInsLeft": "⬅ Chapga ustun qöşiş", "selInsRight": "➡ Ongga ustun qöşiş", "selClearBtn": "🧹 Kataklarni tozalaş", "selDelBtn": "🗑 Öçiriş", "selExtend": "＋1", "selExtendTip": "Belgilanganni yana bittaga kengaytiriş", "selCancel": "✕ Bekor qiliş", "selCopied": "Nusxa olindi — endi Excel yoki boşqa joyga qöyiş (Ctrl+V) mumkin.", "selCopyFail": "Nusxa olib bölmadi. Brauzer ruxsatini tekşiring.", "selCleared": "Belgilangan kataklar tozalandi."});
+I18N.uz.tableDesc=(I18N.uz.tableDesc||'')+" Qator yoki ustun orasiga siçqonça (telefonda barmoq) olib borsangiz kiçik «＋» körinadi — bosilsa şu joyga böş qator/ustun qöşiladi. Qator raqamini yoki ustun belgisini (DATA) bossangiz qator/ustun töliq belgilanadi — nusxa oliş, tozalaş, öçiriş mumkin.";
+Object.assign(I18N.ru,{"chTableLabel": "Таблица (для этой зависимости)", "delChartConfirm": "Удалить этот график?", "delChartConfirmLast": "Это единственный график. Он будет очищен и вернётся в пустое состояние. Продолжить?", "fnTitle": "ƒ Построение функций (необязательно)", "fnHint": "Введите любую функцию — она будет построена на промежутке x, по которому нарисован график. Функций можно добавить сколько угодно. Переменная — x (например: sin(x), 2*x+1, exp(-x), x^2). Можно использовать и постоянные из блока «Постоянные величины». Функции появляются после построения графика; в легенде — «y = ...».", "fnAdd": "Добавить функцию", "fnPh": "например: sin(x)  или  2*x+1", "fnShowTip": "Показать / скрыть на графике", "fnDelTip": "Удалить функцию", "fnColTip": "Цвет линии функции", "insRowTip": "Вставить сюда одну пустую строку", "insColTip": "Вставить сюда один пустой столбец", "selRowTip": "Выделить строку целиком (Shift — несколько строк)", "selColTip": "Выделить столбец целиком (Shift — несколько столбцов)", "selAllTip": "Выделить всю таблицу", "selRowOne": "Выделена строка {n}", "selRows": "Выделены строки {a}–{b}", "selColOne": "Выделен столбец «{n}»", "selCols": "Выделено столбцов: {n}", "selAllLbl": "Выделена вся таблица", "selCopy": "📋 Копировать", "selCopyH": "📑 Копировать с заголовком", "selInsAbove": "⬆ Вставить строку выше", "selInsBelow": "⬇ Вставить строку ниже", "selInsLeft": "⬅ Вставить столбец слева", "selInsRight": "➡ Вставить столбец справа", "selClearBtn": "🧹 Очистить ячейки", "selDelBtn": "🗑 Удалить", "selExtend": "＋1", "selExtendTip": "Расширить выделение ещё на один", "selCancel": "✕ Снять выделение", "selCopied": "Скопировано — можно вставить (Ctrl+V) в Excel или другое место.", "selCopyFail": "Не удалось скопировать. Проверьте разрешения браузера.", "selCleared": "Выделенные ячейки очищены."});
+I18N.ru.tableDesc=(I18N.ru.tableDesc||'')+" Если подвести мышь (на телефоне — палец) между двумя строками или столбцами, появится маленький «＋» — нажмите, и сюда вставится пустая строка/столбец. Нажав на номер строки или значок столбца (DATA), вы выделите строку/столбец целиком — их можно копировать, очищать и удалять.";
+Object.assign(I18N.en,{"chTableLabel": "Table (for this relation)", "delChartConfirm": "Delete this chart?", "delChartConfirmLast": "This is the only chart. It will be cleared and return to an empty chart. Continue?", "fnTitle": "ƒ Plot functions (optional)", "fnHint": "Type any function — it is drawn over the x range of the chart. You can add as many functions as you like. The variable is x (e.g. sin(x), 2*x+1, exp(-x), x^2). Constants from the “Constants” block can be used too. Functions appear after the chart is plotted; in the legend as “y = ...”.", "fnAdd": "Add function", "fnPh": "e.g.: sin(x)  or  2*x+1", "fnShowTip": "Show / hide on the chart", "fnDelTip": "Delete function", "fnColTip": "Function line colour", "insRowTip": "Insert one empty row here", "insColTip": "Insert one empty column here", "selRowTip": "Select the whole row (Shift — several rows)", "selColTip": "Select the whole column (Shift — several columns)", "selAllTip": "Select the whole table", "selRowOne": "Row {n} selected", "selRows": "Rows {a}–{b} selected", "selColOne": "Column “{n}” selected", "selCols": "{n} columns selected", "selAllLbl": "Whole table selected", "selCopy": "📋 Copy", "selCopyH": "📑 Copy with header", "selInsAbove": "⬆ Insert row above", "selInsBelow": "⬇ Insert row below", "selInsLeft": "⬅ Insert column left", "selInsRight": "➡ Insert column right", "selClearBtn": "🧹 Clear cells", "selDelBtn": "🗑 Delete", "selExtend": "＋1", "selExtendTip": "Extend the selection by one more", "selCancel": "✕ Cancel selection", "selCopied": "Copied — you can now paste (Ctrl+V) into Excel or elsewhere.", "selCopyFail": "Could not copy. Check the browser permissions.", "selCleared": "Selected cells cleared."});
+I18N.en.tableDesc=(I18N.en.tableDesc||'')+" Move the mouse (on a phone, a finger) between two rows or columns and a small “＋” appears — press it to insert an empty row/column there. Click a row number or a column badge (DATA) to select the whole row/column — you can copy, clear or delete it.";
+
 
 /* ════════════════════════════════════════════════
    FORMULA HELP PANEL — TILGA QARAB (uz/ru/en)
@@ -1756,6 +1806,8 @@ function applyI18n(){
   if(typeof renderGuide==='function' && typeof GUIDE!=='undefined') renderGuide();
   if(typeof syncSwitches==='function') syncSwitches();
   if(typeof renderSerBarAll==='function') renderSerBarAll();
+  if(typeof renderFnListAll==='function') renderFnListAll();
+  if(typeof applySelUI==='function') applySelUI();
   if(typeof refreshLegendPlaceholders==='function') refreshLegendPlaceholders(lastFit && lastFit.fit);
 }
 function setLang(l){
@@ -1818,6 +1870,7 @@ window.addEventListener('resize', syncTopbarHeight);
 let cols = [];
 let consts = [];      // o'zgarmas kattaliklar: {id,name,expr,value,ok}
 let constVals = {};   // name -> qiymat
+let SEL = null;       // jadvalda belgilangan qator/ustun: {kind:'row'|'col'|'all', a, b}
 let constSeq = 0;
 let rowCount = 0;
 let cellData = {};
@@ -2369,7 +2422,7 @@ function loadTab(i){
   cols.forEach(c=>{ if(c.kind==='data'){ if(!cellData[c.id]) cellData[c.id]=[]; while(cellData[c.id].length<rowCount) cellData[c.id].push(''); } });
 }
 function tabName(i){ return tables[i].name || (t('tableDefault')+' '+(i+1)); }
-function switchTab(i){ if(i===curTab) return; saveTab(); loadTab(i); render(); }
+function switchTab(i){ if(i===curTab) return; SEL=null; saveTab(); loadTab(i); render(); }
 function addTable(n0,nc0,nm0){
   saveTab(); const n=Math.max(1,parseInt(n0!=null?n0:document.getElementById('initRows').value)||5), nc=Math.max(1,parseInt(nc0!=null?nc0:document.getElementById('initCols').value)||3);
   const nt={id:'t'+(++tabSeq),name:nm0||'',rowCount:n,cellData:{},rowNames:new Array(n).fill(''),hasRowNames:false,cols:[]};
@@ -2422,15 +2475,16 @@ function chartDims(){
 }
 /* ═══ BOĞLANIŞ (series) sozlamalari: har bir grafikda ixtiyoriy n ta boğlaniş; formada faqat tanlangan boğlaniş körsatiladi ═══ */
 const SER_PAL=[['#dc2626','#1d4ed8','#0d9488'],['#7c3aed','#ea580c','#db2777'],['#16a34a','#0891b2','#ca8a04'],['#0ea5e9','#be123c','#4d7c0f'],['#f59e0b','#6d28d9','#0f766e'],['#64748b','#b91c1c','#1e40af']];
-function serDefaults(k){ const p=SER_PAL[k%SER_PAL.length]; return {x:'',y:'',fitType:'auto',custom:'',bestFit:false,smooth:false,smoothLvl:'3',points:true,every:'1',sel:'',legVals:'none',size:'4.2',ptColor:p[0],lw:'2.4',fitColor:p[1],smoothColor:p[2],extraX:''}; }
+function serDefaults(k){ const p=SER_PAL[k%SER_PAL.length]; return {tb:'',x:'',y:'',fitType:'auto',custom:'',bestFit:false,smooth:false,smoothLvl:'3',points:true,every:'1',sel:'',legVals:'none',size:'2.2',ptColor:p[0],lw:'2.0',fitColor:p[1],smoothColor:p[2],extraX:''}; }
 // [boğlaniş maydoni, formadagi element id, 'v' = value | 'c' = checked]
-const SER_MAP=[['x','xCol','v'],['y','yCol','v'],['fitType','fitType','v'],['custom','customFitFormula','v'],['bestFit','swBestFit','c'],['smooth','swSmooth','c'],['smoothLvl','smoothLvl','v'],['points','swPoints','c'],['every','ptEvery','v'],['sel','ptSel','v'],['legVals','ptLegVals','v'],['size','ptSize','v'],['ptColor','ptColor','v'],['lw','lnWidth','v'],['fitColor','fitColor','v'],['smoothColor','smoothColor','v'],['extraX','extraX','v']];
+const SER_MAP=[['tb','chTable','v'],['x','xCol','v'],['y','yCol','v'],['fitType','fitType','v'],['custom','customFitFormula','v'],['bestFit','swBestFit','c'],['smooth','swSmooth','c'],['smoothLvl','smoothLvl','v'],['points','swPoints','c'],['every','ptEvery','v'],['sel','ptSel','v'],['legVals','ptLegVals','v'],['size','ptSize','v'],['ptColor','ptColor','v'],['lw','lnWidth','v'],['fitColor','fitColor','v'],['smoothColor','smoothColor','v'],['extraX','extraX','v']];
 function serFlush(){          // formadagi qiymatlar -> tanlangan boğlaniş
   if(!ACT || !ACT.ser) return; const c=ACT.ser[ACT.si]; if(!c) return;
-  SER_MAP.forEach(([k,id,m])=>{ const el=CQ(id); if(!el) return; if(m==='c') c[k]=!!el.checked; else c[k]=el.value; });
+  SER_MAP.forEach(([k,id,m])=>{ const el=CQ(id); if(!el) return; if(k==='tb' && !el.value) return; if(m==='c') c[k]=!!el.checked; else c[k]=el.value; });
 }
 function serLoad(){           // tanlangan boğlaniş -> formadagi elementlar
   if(!ACT || !ACT.ser) return; const c=ACT.ser[ACT.si]; if(!c) return;
+  { const ts=CQ('chTable'); if(ts){ if(!c.tb || !tables.some(x=>x.id===c.tb)) c.tb=tables[curTab]?tables[curTab].id:''; ts.value=c.tb; fillXY(c.tb); } }   // avval jadval, keyin shu jadvalning ustunlari
   SER_MAP.forEach(([k,id,m])=>{ const el=CQ(id); if(!el) return; if(m==='c') el.checked=!!c[k]; else el.value=c[k]; });
   try{ updRv(); }catch(e){}
   try{ updateFitControlsVisibility(); }catch(e){}
@@ -2444,7 +2498,7 @@ function curS(){ return (lastFit && lastFit.sers && ACT) ? lastFit.sers[ACT.si] 
 function smLevel(c){ const v=parseFloat(c.smoothLvl); return isFinite(v)?Math.max(0,Math.min(10,v)):3; }
 function serStyle(c){
   const num=(v,d,a,b)=>{ v=parseFloat(v); return isFinite(v)?Math.min(b,Math.max(a,v)):d; };
-  return {pts:!!c.points, every:Math.max(1,parseInt(c.every)||1), sel:c.every==='sel', size:num(c.size,4.2,0.5,14), ptColor:c.ptColor, lw:num(c.lw,2.4,0.5,10), fitColor:c.fitColor, smoothColor:c.smoothColor};
+  return {pts:!!c.points, every:Math.max(1,parseInt(c.every)||1), sel:c.every==='sel', size:num(c.size,2.2,0.5,14), ptColor:c.ptColor, lw:num(c.lw,2.0,0.5,10), fitColor:c.fitColor, smoothColor:c.smoothColor};
 }
 function legKey(base,i){ return base+(i===0?'':String(i+1)); }      // 1-boğlaniş: legData; 2-boğlaniş: legData2 ...
 // umumiy (butun grafik uçun) körinish sozlamalari
@@ -2502,7 +2556,7 @@ function initPages(){
 function chartSnapshots(){
   try{ refreshAllCharts(); }catch(e){}
   const a=ACT;
-  const out=charts.map(ch=>{ activate(ch); serFlush(); return {uid:ch.uid,name:ch.name||'',table:CQ('chTable').value,
+  const out=charts.map(ch=>{ activate(ch); serFlush(); return {uid:ch.uid,name:ch.name||'',table:(ch.ser[0]&&ch.ser[0].tb)||CQ('chTable').value,fns:(ch.fns||[]).map(f=>({id:f.id,expr:f.expr,color:f.color,on:f.on!==false})),
     series:ch.ser.map(c=>Object.assign({},c)), si:ch.si,
     sw:{swLegend:CQ('swLegend').checked},
     st:Object.fromEntries(CH_STYLE_IDS.map(k=>[k,CQ(k).value])),plotted:!!lastFit,ui:chartUI,leg:legendState}; });
@@ -2511,11 +2565,11 @@ function chartSnapshots(){
 // eski saqlangan loyihalar (1 yoki 2 ta boğlaniş, alohida maydonlar) -> yangi boğlaniş ro'yxati
 function legacyChartSeries(cs){
   const sw=cs.sw||{}, st=cs.st||{}, mk=(k,o)=>Object.assign(serDefaults(k),o);
-  const s1=mk(0,{x:cs.x,y:cs.y,fitType:cs.fit||'auto',custom:cs.custom||'',bestFit:!!sw.swBestFit,smooth:!!sw.swSmooth,smoothLvl:st.smoothLvl!==undefined?st.smoothLvl:'3',points:sw.swPoints!==false,every:st.ptEvery||'1',sel:st.ptSel||'',legVals:st.ptLegVals||'none',size:st.ptSize||'4.2',ptColor:st.ptColor||'#dc2626',lw:st.lnWidth||'2.4',fitColor:st.fitColor||'#1d4ed8',smoothColor:st.smoothColor||'#0d9488',extraX:st.extraX||''});
+  const s1=mk(0,{x:cs.x,y:cs.y,fitType:cs.fit||'auto',custom:cs.custom||'',bestFit:!!sw.swBestFit,smooth:!!sw.swSmooth,smoothLvl:st.smoothLvl!==undefined?st.smoothLvl:'3',points:sw.swPoints!==false,every:st.ptEvery||'1',sel:st.ptSel||'',legVals:st.ptLegVals||'none',size:st.ptSize||'2.2',ptColor:st.ptColor||'#dc2626',lw:st.lnWidth||'2.0',fitColor:st.fitColor||'#1d4ed8',smoothColor:st.smoothColor||'#0d9488',extraX:st.extraX||''});
   const out=[s1];
   if(sw.swSeries2){
     const b2=sw.swBestFit2===undefined?!!sw.swBestFit:!!sw.swBestFit2, sm2=sw.swSmooth2===undefined?!!sw.swSmooth:!!sw.swSmooth2;
-    out.push(mk(1,{x:cs.x2,y:cs.y2,fitType:cs.fit2||'auto',custom:cs.custom2||'',bestFit:b2,smooth:sm2,smoothLvl:s1.smoothLvl,points:s1.points,every:st.ptEvery2||'1',sel:st.ptSel2||'',legVals:st.ptLegVals2||'none',size:st.ptSize2||'4.2',ptColor:st.ptColor2||'#7c3aed',lw:st.lnWidth2||'2.4',fitColor:st.fitColor2||'#ea580c',smoothColor:st.smoothColor2||'#db2777'}));
+    out.push(mk(1,{x:cs.x2,y:cs.y2,fitType:cs.fit2||'auto',custom:cs.custom2||'',bestFit:b2,smooth:sm2,smoothLvl:s1.smoothLvl,points:s1.points,every:st.ptEvery2||'1',sel:st.ptSel2||'',legVals:st.ptLegVals2||'none',size:st.ptSize2||'2.2',ptColor:st.ptColor2||'#7c3aed',lw:st.lnWidth2||'2.0',fitColor:st.fitColor2||'#ea580c',smoothColor:st.smoothColor2||'#db2777'}));
   }
   return out;
 }
@@ -2529,8 +2583,9 @@ function restoreCharts(list,idMap){
     if(cs.uid){ if(!charts.some(c=>c!==ch && c.uid===cs.uid)) ch.uid=cs.uid; idMap['@c:'+cs.uid]=ch.uid; }
     CQ('chTable').value=tid; renderColSelects();
     const src=(cs.series && cs.series.length) ? cs.series : legacyChartSeries(cs);
-    ch.ser=src.map((s,k)=>{ const c=Object.assign(serDefaults(k),s); c.x=idMap[s.x]||''; c.y=idMap[s.y]||''; return c; });
+    ch.ser=src.map((s,k)=>{ const c=Object.assign(serDefaults(k),s); c.x=idMap[s.x]||''; c.y=idMap[s.y]||''; c.tb=idMap['@t:'+(s.tb||cs.table)]||tid; return c; });
     fixSerCols();
+    ch.fns=(cs.fns||[]).map(f=>({id:f.id,expr:String(f.expr||''),color:f.color||FN_PAL[0],on:f.on!==false})); ch.fnSeq=ch.fns.reduce((m,f)=>Math.max(m,+f.id||0),0); renderFnList();
     ch.si=Math.max(0,Math.min(ch.ser.length-1,(cs.si|0)));
     if(cs.sw && cs.sw.swLegend!==undefined) CQ('swLegend').checked=!!cs.sw.swLegend;
     Object.keys(cs.st||{}).forEach(k=>{ if(CH_STYLE_IDS.includes(k)){ const el=CQ(k); if(el) el.value=cs.st[k]; } });
@@ -2585,10 +2640,54 @@ function renderChartTabs(){
   const a=document.createElement('button'); a.type='button'; a.className='tabbtn add'; a.textContent='➕ '+t('addChartBtn'); a.onclick=()=>addChart(); bar.appendChild(a);
 }
 
+/* ═══ IXTIYORIY FUNKSIYALAR: y = f(x) — grafik çizilgan x oraliğida çiziladi (istalgança sonda) ═══ */
+const FN_PAL=['#111827','#b45309','#0369a1','#9d174d','#4d7c0f','#6b21a8','#0f766e','#7f1d1d'];
+function fnCS(){ return Object.keys(constVals).join('|'); }
+function fnCompile(f){
+  f._src=f.expr; f._cs=fnCS(); f._tok=null; f._err='';
+  const src=normalizeCustomFormula(f.expr); if(!src) return;
+  try{
+    const toks=tokenize(src, ['x'].concat(Object.keys(constVals)));
+    parseExpr(toks, Object.assign({}, constVals, {x:1}));          // sintaksis va noma'lum özgaruvçilarni tekşiriş
+    f._tok=toks;
+  }catch(e){ f._err=e.message||String(e); }
+}
+function fnReady(f){ if(f._src!==f.expr || f._cs!==fnCS()) fnCompile(f); }
+function fnEval(f,x){ return parseExpr(f._tok, Object.assign({}, constVals, {x})); }
+function addFn(){
+  if(!ACT) return; if(!ACT.fns) ACT.fns=[];
+  ACT.fns.push({id:++ACT.fnSeq, expr:'', color:FN_PAL[ACT.fns.length%FN_PAL.length], on:true});
+  renderFnList();
+  const ins=CQ('fnList').querySelectorAll('.fn-in'); if(ins.length) ins[ins.length-1].focus();
+}
+function renderFnList(){
+  if(!ACT) return; const box=CQ('fnList'); if(!box) return; box.innerHTML='';
+  const me=ACT; let raf=0;
+  const redraw=()=>{ if(raf) return; raf=requestAnimationFrame(()=>{ raf=0; if(ACT===me && lastFit) drawChart(); }); };
+  (me.fns||[]).forEach(f=>{
+    const row=document.createElement('div'); row.className='fn-row';
+    const sw=document.createElement('input'); sw.type='checkbox'; sw.checked=f.on!==false; sw.title=t('fnShowTip');
+    const lb=document.createElement('span'); lb.className='fn-lbl'; lb.textContent='y =';
+    const inp=document.createElement('input'); inp.type='text'; inp.className='fn-in'; inp.value=f.expr; inp.placeholder=t('fnPh');
+    inp.setAttribute('autocomplete','off'); inp.spellcheck=false;
+    const col=document.createElement('input'); col.type='color'; col.className='fn-col'; col.value=f.color; col.title=t('fnColTip');
+    const del=document.createElement('button'); del.type='button'; del.className='hdel'; del.textContent='✕'; del.title=t('fnDelTip');
+    const err=document.createElement('div'); err.className='fn-err';
+    const showErr=()=>{ fnReady(f); err.textContent=(f.expr.trim() && f._err) ? f._err : ''; };
+    sw.addEventListener('change',()=>{ f.on=sw.checked; redraw(); });
+    inp.addEventListener('input',()=>{ f.expr=inp.value; showErr(); redraw(); });
+    col.addEventListener('input',()=>{ f.color=col.value; redraw(); });
+    del.addEventListener('click',()=>{ me.fns=me.fns.filter(q=>q!==f); if(chartUI.legHidden) delete chartUI.legHidden['legFn'+f.id]; delete chartUI['legFn'+f.id]; renderFnList(); if(ACT===me && lastFit) drawChart(); });
+    row.appendChild(sw); row.appendChild(lb); row.appendChild(inp); row.appendChild(col); row.appendChild(del); row.appendChild(err);
+    box.appendChild(row); showErr();
+  });
+}
+function renderFnListAll(){ try{ const a=ACT; charts.forEach(ch=>{ activate(ch); renderFnList(); }); if(a) activate(a); }catch(e){} }
+
 /* ═══ BIR NEÇTA GRAFIK (har birining öz holati; faol grafikka almaştirilib işlanadi) ═══ */
 let charts=[], ACT=null, chartSeq=0; const CHBIND=[];
 CHBIND.push(()=>bindChartStyle());
-const CH_IDS=['swPoints','chShape','ptEvery','ptSize','ptColor','lnWidth','fitColor','smoothColor','btnStyleReset','swBestFit','fitCanvas','fitType','btnSaveImg','swSmooth','chartTitleHint','chartHover','fitTypeWrap','customFitWrap','fitEq','fitStats','btnPlot','xCol','yCol','customFitFormula','swLegend','chartMsg','chartStage','chTable','btnDelChart','smoothLvl','smoothLvlRow','ptTools','ptOpts','ptSel','ptSelCount','btnPtPick','btnPtMax','btnPtMin','btnPtAll','btnPtNone','chW','chH','chRzE','chRzS','chRzSE','gridX','gridY','ptLegVals','fitOverlay','extraX','btnPtAdd','btnExtraClear','btnLegRestore','serBar','serPanel','serPanelTitle'];
+const CH_IDS=['swPoints','chShape','ptEvery','ptSize','ptColor','lnWidth','fitColor','smoothColor','btnStyleReset','swBestFit','fitCanvas','fitType','btnSaveImg','swSmooth','chartTitleHint','chartHover','fitTypeWrap','customFitWrap','fitEq','fitStats','btnPlot','xCol','yCol','customFitFormula','swLegend','chartMsg','chartStage','chTable','btnDelChart','smoothLvl','smoothLvlRow','ptTools','ptOpts','ptSel','ptSelCount','btnPtPick','btnPtMax','btnPtMin','btnPtAll','btnPtNone','chW','chH','chRzE','chRzS','chRzSE','gridX','gridY','ptLegVals','fitOverlay','extraX','btnPtAdd','btnExtraClear','btnLegRestore','serBar','serPanel','serPanelTitle','fnList','btnAddFn'];
 function newChartState(){ return {lastFit:null, chartUI:{title:'',xOv:null,yOv:null,legData:'',legFit:'',legSmooth:'',regions:{},legRows:[],legDefaults:{}}, legendState:{pos:null,preset:'auto'}, legendRect:null, chartEditor:null}; }
 function activate(ch){
   if(ACT===ch) return;
@@ -2613,20 +2712,30 @@ function chartRefresh(ch){
 }
 function refreshAllCharts(){ charts.forEach(chartRefresh); }
 function drawAllCharts(){ refreshAllCharts(); const a=ACT; charts.forEach(ch=>{ activate(ch); if(lastFit) drawChart(); }); if(a) activate(a); }
+function resetChartBlank(old){
+  addChart();                                   // yangi, böş grafik (hozirgi jadval bilan)
+  const nw=charts[charts.length-1];
+  charts=charts.filter(c=>c!==old); old.root.remove();
+  showChart(nw); renderColSelects();
+}
 function addChart(){
   const html=document.getElementById('chartTpl').innerHTML.replace(new RegExp(' id="('+CH_IDS.join('|')+')"','g'),' data-cid="$1"');
   const w=document.createElement('div'); w.innerHTML=html; const root=w.firstElementChild;
   document.getElementById('chartsHost').appendChild(root);
   let _u; do{ _u='g'+(++chartSeq); }while(charts.some(c=>c.uid===_u));
-  const ch={root, s:newChartState(), name:'', uid:_u, ser:[serDefaults(0)], si:0}; charts.push(ch);
+  const ch={root, s:newChartState(), name:'', uid:_u, ser:[serDefaults(0)], si:0, fns:[], fnSeq:0}; charts.push(ch);
   ['pointerdown','focusin','change','input','click','keydown','mousemove','touchstart'].forEach(ev=>root.addEventListener(ev,()=>activate(ch),true));
   activate(ch);
-  CHBIND.forEach(f=>f()); initChartExtras(); CQ('chTable').addEventListener('change',()=>renderColSelects()); attachGreek(CQ('customFitFormula'));
+  CHBIND.forEach(f=>f()); initChartExtras(); CQ('chTable').addEventListener('change',onSerTableChange); attachGreek(CQ('customFitFormula'));
   root.querySelectorAll('.sw input').forEach(i=>i.addEventListener('change',syncSwitches));
   CQ('btnDelChart').addEventListener('click',()=>{
-    if(charts.length<2) return;
+    const last=charts.length<2;
+    if(lastFit && !confirm(t(last?'delChartConfirmLast':'delChartConfirm'))) return;
+    if(last){ resetChartBlank(ch); return; }            // yagona grafik: öçmaydi, böş holatga qaytadi
     charts=charts.filter(c=>c!==ch); root.remove(); ACT=null; showChart(charts[0]); renderColSelects();
   });
+  CQ('btnAddFn').addEventListener('click',()=>addFn());
+  renderFnList();
   applyI18n(); syncSwitches(); updateFitControlsVisibility(); renderColSelects(); renderSerBar();
   const ts=CQ('chTable'); if(ts && tables[curTab]) ts.value=tables[curTab].id;
   showChart(ch);
@@ -2970,7 +3079,7 @@ function renderTable(){
 
   // HEADER ROW
   const trh=document.createElement('tr');
-  const th0=document.createElement('th'); th0.className='rowhead-col'; th0.textContent=t('trHeader');
+  const th0=document.createElement('th'); th0.className='rowhead-col corner'; th0.textContent=t('trHeader'); th0.title=t('selAllTip');
   trh.appendChild(th0);
   if(hasRowNames){
     const thN=document.createElement('th'); thN.className='rowname-col';
@@ -2983,11 +3092,11 @@ function renderTable(){
     nWrap.appendChild(nLbl); nWrap.appendChild(nTools);
     thN.appendChild(nWrap); trh.appendChild(thN);
   }
-  cols.forEach(c=>{
-    const th=document.createElement('th');
+  cols.forEach((c,ci)=>{
+    const th=document.createElement('th'); th.dataset.ci=ci;
     const wrap=document.createElement('div'); wrap.className='hcell';
     const tag=document.createElement('div'); tag.className='htag '+tagClassFor(c.kind);
-    tag.textContent = tagLabelFor(c.kind);
+    tag.textContent = tagLabelFor(c.kind); tag.dataset.ci=ci; tag.title=t('selColTip');
     const nameInp=document.createElement('input');
     nameInp.className='hname'; nameInp.value=c.header;
     attachGreek(nameInp);
@@ -3035,10 +3144,10 @@ function renderTable(){
 
   // DATA ROWS
   for(let r=0;r<rowCount;r++){
-    const tr=document.createElement('tr');
+    const tr=document.createElement('tr'); tr.dataset.r=r;
     const td0=document.createElement('td'); td0.className='rowhead';
     const rowWrap=document.createElement('div'); rowWrap.style.display='flex'; rowWrap.style.alignItems='center'; rowWrap.style.justifyContent='center'; rowWrap.style.gap='6px';
-    const rowLabel=document.createElement('span'); rowLabel.textContent=(r+1);
+    const rowLabel=document.createElement('span'); rowLabel.textContent=(r+1); rowLabel.className='rowlbl'; rowLabel.dataset.r=r; rowLabel.title=t('selRowTip');
     const rdel=document.createElement('button'); rdel.className='rdel'; rdel.textContent='✕'; rdel.title="Qatorni öçiriş";
     rdel.addEventListener('click',()=>removeRow(r));
     rowWrap.appendChild(rowLabel); rowWrap.appendChild(rdel);
@@ -3052,8 +3161,8 @@ function renderTable(){
       tdN.appendChild(nin); tr.appendChild(tdN);
     }
     let dataColIdx=0;
-    cols.forEach(c=>{
-      const td=document.createElement('td');
+    cols.forEach((c,ci)=>{
+      const td=document.createElement('td'); td.dataset.ci=ci;
       if(c.kind==='data'){
         const colIdx=dataColIdx++;
         const inp=document.createElement('input');
@@ -3086,8 +3195,8 @@ function renderTable(){
   const td0=document.createElement('td'); td0.className='rowhead'; td0.textContent=t('meanRow');
   tr.appendChild(td0);
   if(hasRowNames){ const tdNm=document.createElement('td'); tdNm.className='rowname'; tr.appendChild(tdNm); }
-  cols.forEach(c=>{
-    const td=document.createElement('td');
+  cols.forEach((c,ci)=>{
+    const td=document.createElement('td'); td.dataset.ci=ci;
     const mean=columnMean(c);
     td.textContent = isNaN(mean) ? '—' : fmt(mean) + (c.kind==='relerr' ? '%' : '');
     tr.appendChild(td);
@@ -3098,6 +3207,7 @@ function renderTable(){
   thead.replaceChildren(trh);
   tbody.replaceChildren(tbodyFrag);
   tfoot.replaceChildren(tfootFrag);
+  applySelUI();
 }
 
 /* ════════════════════════════════════════════════
@@ -3183,6 +3293,203 @@ function handleCellKeydown(e){
     if(inp.selectionStart===inp.value.length && inp.selectionEnd===inp.value.length){ e.preventDefault(); moveCell(inp,0,1); }
   }
 }
+
+/* ════════════════════════════════════════════════
+   JADVAL ASBOBLARI
+   • qator/ustun orasiga siçqonça (barmoq) olib borilsa «＋» çiqadi — bosilsa şu joyga böş qator/ustun qöşiladi;
+   • qator raqami / ustun belgisi (DATA) bosilsa qator/ustun töliq belgilanadi (Excel kabi): nusxa oliş, tozalaş, öçiriş, qöyiş
+   ════════════════════════════════════════════════ */
+function insertRowsAt(idx, n){
+  n=Math.max(1,n|0); idx=Math.max(0,Math.min(rowCount,idx));
+  if(!cols.some(c=>c.kind==='data')){ showMsg('tableMsg',t('needBuildFirst'),false); return; }
+  cols.forEach(c=>{ if(c.kind==='data'){ for(let i=0;i<n;i++) cellData[c.id].splice(idx,0,''); } });
+  for(let i=0;i<n;i++) rowNames.splice(idx,0,'');
+  rowCount+=n; SEL=null; render();
+}
+function insertColumnAt(idx){
+  if(rowCount===0){ showMsg('tableMsg',t('needBuildFirst'),false); return; }
+  idx=Math.max(0,Math.min(cols.length,idx));
+  while(idx<cols.length && cols[idx].parent) idx++;          // Δ va ε% ustunlari özining formula ustunidan ajralmasin
+  const id=makeColId(), dc=cols.filter(c=>c.kind==='data').length;
+  cols.splice(idx,0,{id, header:autoName(curTab,dc+1), kind:'data'});
+  cellData[id]=new Array(rowCount).fill('');
+  SEL=null; render();
+}
+function selNorm(){ if(!SEL) return null; return {kind:SEL.kind, a:Math.min(SEL.a,SEL.b), b:Math.max(SEL.a,SEL.b)}; }
+function selValid(){
+  if(!SEL) return false;
+  if(SEL.kind==='row'){ if(SEL.a>=rowCount){ SEL=null; return false; } SEL.b=Math.min(SEL.b,rowCount-1); }
+  else if(SEL.kind==='col'){ if(SEL.a>=cols.length){ SEL=null; return false; } SEL.b=Math.min(SEL.b,cols.length-1); }
+  return true;
+}
+function selCellList(){          // belgilangan, qiymati qölda kiritiladigan (DATA) kataklar
+  const s=selNorm(), out=[]; if(!s) return out;
+  const rs=[], cs=[];
+  if(s.kind==='row'){ for(let r=s.a;r<=s.b;r++) rs.push(r); cols.forEach(c=>cs.push(c)); }
+  else if(s.kind==='col'){ for(let r=0;r<rowCount;r++) rs.push(r); cols.slice(s.a,s.b+1).forEach(c=>cs.push(c)); }
+  else { for(let r=0;r<rowCount;r++) rs.push(r); cols.forEach(c=>cs.push(c)); }
+  cs.forEach(c=>{ if(c.kind==='data') rs.forEach(r=>out.push([c,r])); });
+  return out;
+}
+function selText(withHeader){
+  const s=selNorm(); let rs=[], cs=[];
+  if(s.kind==='row'){ for(let r=s.a;r<=s.b;r++) rs.push(r); cs=cols.slice(); }
+  else if(s.kind==='col'){ for(let r=0;r<rowCount;r++) rs.push(r); cs=cols.slice(s.a,s.b+1); }
+  else { for(let r=0;r<rowCount;r++) rs.push(r); cs=cols.slice(); }
+  const cellTxt=(c,r)=>{ if(c.kind==='data') return String(((cellData[c.id]||[])[r])===undefined?'':(cellData[c.id][r])); const v=valueAt(c,r); return isNaN(v)?'':String(+v.toPrecision(12)); };
+  const withNames=hasRowNames && s.kind!=='col';
+  const lines=[];
+  if(withHeader) lines.push((withNames?[t('rowNameHeader')]:[]).concat(cs.map(c=>c.header)).join('\t'));
+  rs.forEach(r=>lines.push((withNames?[rowNames[r]||'']:[]).concat(cs.map(c=>cellTxt(c,r))).join('\t')));
+  return lines.join('\n');
+}
+function selDoCopy(withHeader){
+  if(!selValid()) return;
+  copyText(selText(withHeader)).then(ok=>showMsg('tableMsg', ok?t('selCopied'):t('selCopyFail'), !!ok));
+}
+function selClearCells(){
+  if(!selValid()) return; const L=selCellList();
+  L.forEach(([c,r])=>{ cellData[c.id][r]=''; });
+  _dirtyCells=false; render(); showMsg('tableMsg',t('selCleared'),true);
+}
+function selDelete(){
+  if(!selValid()) return; const s=selNorm();
+  if(s.kind==='row'){
+    const n=s.b-s.a+1;
+    if(n>=rowCount){ cols.forEach(c=>{ if(c.kind==='data') cellData[c.id]=['']; }); rowNames=['']; rowCount=1; }
+    else { cols.forEach(c=>{ if(c.kind==='data') cellData[c.id].splice(s.a,n); }); rowNames.splice(s.a,n); rowCount-=n; }
+    SEL=null; render();
+  } else if(s.kind==='col'){
+    const ids=cols.slice(s.a,s.b+1).map(c=>c.id); SEL=null;
+    ids.forEach(id=>{ if(cols.some(c=>c.id===id)) removeColumn(id); });
+  }
+}
+function selInsert(kind, after){
+  if(!selValid()) return; const s=selNorm(), n=s.b-s.a+1;
+  if(kind==='row') insertRowsAt(after ? s.b+1 : s.a, n);
+  else { for(let i=0;i<n;i++) insertColumnAt(after ? s.b+1+i : s.a); }
+}
+function selLabelText(){
+  const s=selNorm(); if(s.kind==='all') return t('selAllLbl');
+  if(s.kind==='row') return s.a===s.b ? t('selRowOne').replace('{n}',s.a+1) : t('selRows').replace('{a}',s.a+1).replace('{b}',s.b+1);
+  const n=s.b-s.a+1; return n===1 ? t('selColOne').replace('{n}',cols[s.a]?cols[s.a].header:'') : t('selCols').replace('{n}',n);
+}
+function applySelUI(){
+  const tbl=document.getElementById('labTable'); if(!tbl) return;
+  tbl.querySelectorAll('.sel-on').forEach(el=>el.classList.remove('sel-on'));
+  tbl.classList.remove('sel-all');
+  const bar=document.getElementById('selBar'); if(!bar) return;
+  if(!selValid()){ bar.hidden=true; return; }
+  const s=selNorm();
+  if(s.kind==='all') tbl.classList.add('sel-all');
+  else if(s.kind==='row') tbl.querySelectorAll('tbody tr').forEach(tr=>{ const r=+tr.dataset.r; if(r>=s.a && r<=s.b) tr.classList.add('sel-on'); });
+  else tbl.querySelectorAll('[data-ci]').forEach(el=>{ if(el.classList.contains('htag')) return; const ci=+el.dataset.ci; if(ci>=s.a && ci<=s.b) el.classList.add('sel-on'); });
+  bar.hidden=false;
+  document.getElementById('selLbl').textContent=selLabelText();
+  const box=document.getElementById('selBtns'); box.innerHTML='';
+  const add=(label,fn,tip)=>{ const b=document.createElement('button'); b.type='button'; b.className='btn btn-ghost btn-sm'; b.textContent=label; if(tip) b.title=tip; b.addEventListener('click',fn); box.appendChild(b); };
+  add(t('selCopy'),()=>selDoCopy(false));
+  add(t('selCopyH'),()=>selDoCopy(true));
+  if(s.kind==='row'){ add(t('selInsAbove'),()=>selInsert('row',false)); add(t('selInsBelow'),()=>selInsert('row',true)); }
+  if(s.kind==='col'){ add(t('selInsLeft'),()=>selInsert('col',false)); add(t('selInsRight'),()=>selInsert('col',true)); }
+  add(t('selClearBtn'),selClearCells);
+  if(s.kind!=='all') add(t('selDelBtn'),selDelete);
+  if(s.kind!=='all') add(t('selExtend'),()=>{ if(!SEL) return; const lim=(SEL.kind==='row'?rowCount:cols.length)-1; if(SEL.b>=SEL.a) SEL.b=Math.min(lim,SEL.b+1); else SEL.b=Math.max(0,SEL.b-1); applySelUI(); },t('selExtendTip'));
+  add(t('selCancel'),()=>{ SEL=null; applySelUI(); });
+}
+(function initTableTools(){
+  const tbl=document.getElementById('labTable'); if(!tbl) return;
+  const wrap=tbl.closest('.table-wrap'), btn=document.getElementById('insBtn'), line=document.getElementById('insLine');
+  const afterSel=()=>{ try{ const ae=document.activeElement; if(ae && ae!==document.body && ae.blur) ae.blur(); closeCellKeypad(); }catch(_){} applySelUI(); };
+  // ── qator raqami / ustun belgisi / burçak katagi bosilganda belgilaş ──
+  tbl.addEventListener('click',e=>{
+    const rl=e.target.closest('.rowlbl'), tg=e.target.closest('.htag'), cn=e.target.closest('th.corner');
+    if(rl){
+      const r=+rl.dataset.r;
+      if(e.shiftKey && SEL && SEL.kind==='row') SEL.b=r;
+      else if(SEL && SEL.kind==='row' && SEL.a===SEL.b && SEL.a===r) SEL=null;
+      else SEL={kind:'row',a:r,b:r};
+      afterSel(); return;
+    }
+    if(tg && tg.dataset.ci!==undefined){
+      const ci=+tg.dataset.ci;
+      if(e.shiftKey && SEL && SEL.kind==='col') SEL.b=ci;
+      else if(SEL && SEL.kind==='col' && SEL.a===SEL.b && SEL.a===ci) SEL=null;
+      else SEL={kind:'col',a:ci,b:ci};
+      afterSel(); return;
+    }
+    if(cn){ SEL=(SEL && SEL.kind==='all') ? null : {kind:'all',a:0,b:0}; afterSel(); return; }
+  });
+  tbl.addEventListener('focusin',e=>{ if(SEL && e.target.classList && e.target.classList.contains('lab-cell-input')){ SEL=null; applySelUI(); } });
+  const inField=()=>{ const ae=document.activeElement, tg=ae&&ae.tagName; return tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT'||(ae&&ae.isContentEditable); };
+  document.addEventListener('keydown',e=>{
+    if(!SEL || inField()) return;
+    const mod=e.ctrlKey||e.metaKey, k=(e.key||'').toLowerCase();
+    if(mod && k==='c'){ e.preventDefault(); selDoCopy(false); }
+    else if(mod && k==='x'){ e.preventDefault(); selDoCopy(false); selClearCells(); }
+    else if(e.key==='Delete'||e.key==='Backspace'){ e.preventDefault(); selClearCells(); }
+    else if(e.key==='Escape'){ SEL=null; applySelUI(); }
+  });
+  document.addEventListener('paste',e=>{
+    if(!SEL || inField() || !selValid()) return;
+    const cd=e.clipboardData||window.clipboardData; if(!cd) return;
+    const txt=cd.getData('text')||''; const s=selNorm(); const dataCols=cols.filter(c=>c.kind==='data'); if(!dataCols.length) return;
+    e.preventDefault();
+    let r0=0, c0=0;
+    if(s.kind==='row') r0=s.a;
+    else if(s.kind==='col'){ const first=cols.slice(s.a,s.b+1).find(c=>c.kind==='data'); if(!first) return; c0=dataCols.indexOf(first); }
+    const grid=parsePasteText(txt);
+    if(grid){ SEL=null; applyPaste({dataset:{row:r0,colidx:c0}}, grid); return; }
+    const v=txt.trim().replace(/[−–—]/g,'-').replace(',','.'); if(v==='') return;     // bitta qiymat — belgilangan hamma kataklarga
+    selCellList().forEach(([c,r])=>{ cellData[c.id][r]=v; });
+    _dirtyCells=false; render();
+  });
+  // ── qator/ustun orasidagi «＋» ──
+  if(!wrap || !btn || !line) return;
+  let insState=null, insTimer=0;
+  const hideIns=()=>{ insState=null; btn.hidden=true; line.hidden=true; };
+  function detect(cx,cy,touch){
+    const T=touch?14:6, tr=tbl.getBoundingClientRect(), wr=wrap.getBoundingClientRect();
+    if(cx<tr.left-4||cx>tr.right+4||cy<tr.top-4||cy>tr.bottom+4){ hideIns(); return; }
+    const rowsEl=[...tbl.tBodies[0].rows], ths=[...tbl.tHead.rows[0].cells].filter(th=>th.dataset.ci!==undefined);
+    let bestR=null, bestC=null;
+    for(let r=0;r<=rowsEl.length && rowsEl.length;r++){
+      const y=r<rowsEl.length ? rowsEl[r].getBoundingClientRect().top : rowsEl[r-1].getBoundingClientRect().bottom, d=Math.abs(cy-y);
+      if(d<=T && (!bestR||d<bestR.d)) bestR={d,idx:r,y};
+    }
+    for(let c=0;c<=ths.length && ths.length;c++){
+      const x=c<ths.length ? ths[c].getBoundingClientRect().left : ths[c-1].getBoundingClientRect().right, d=Math.abs(cx-x);
+      if(d<=T && (!bestC||d<bestC.d)) bestC={d,idx:c,x};
+    }
+    const useC = bestC && (!bestR || bestC.d<=bestR.d);
+    if(!useC && !bestR){ hideIns(); return; }
+    const ox=wr.left+wrap.clientLeft-wrap.scrollLeft, oy=wr.top+wrap.clientTop-wrap.scrollTop;
+    if(useC){
+      const th0=ths[0].getBoundingClientRect();
+      insState={kind:'col',idx:bestC.idx};
+      btn.style.left=(bestC.x-ox)+'px'; btn.style.top=(th0.top-oy+17)+'px'; btn.title=t('insColTip');
+      line.style.left=(bestC.x-ox-1)+'px'; line.style.top=(tr.top-oy)+'px'; line.style.width='2px'; line.style.height=tr.height+'px';
+    } else {
+      const c0=rowsEl[0].cells[0].getBoundingClientRect();
+      insState={kind:'row',idx:bestR.idx};
+      btn.style.left=(c0.left+c0.width/2-ox)+'px'; btn.style.top=(bestR.y-oy)+'px'; btn.title=t('insRowTip');
+      line.style.left=(tr.left-ox)+'px'; line.style.top=(bestR.y-oy-1)+'px'; line.style.width=tr.width+'px'; line.style.height='2px';
+    }
+    btn.hidden=false; line.hidden=false;
+  }
+  wrap.addEventListener('mousemove',e=>{ if(btn.contains(e.target)) return; detect(e.clientX,e.clientY,false); });
+  wrap.addEventListener('mouseleave',hideIns);
+  wrap.addEventListener('scroll',hideIns);
+  wrap.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='mouse' || btn.contains(e.target)) return;
+    detect(e.clientX,e.clientY,true); clearTimeout(insTimer); insTimer=setTimeout(hideIns,4500);       // telefon: barmoq çegara yaqiniga tegsa «＋» çiqadi
+  });
+  btn.addEventListener('click',e=>{
+    e.preventDefault(); e.stopPropagation(); if(!insState) return;
+    const st=insState; hideIns();
+    if(st.kind==='row') insertRowsAt(st.idx,1); else insertColumnAt(st.idx);
+  });
+})();
 
 /* ════════════════════════════════════════════════
    MOBIL RAQAMLI KLAVIATURA (jadval kataklari uchun)
@@ -3344,13 +3651,9 @@ function renderFormulaList(){
 function renderColSelects(){
   const _a=ACT; charts.forEach(ch=>{ activate(ch);
     serFlush();      // tanlangan boğlanişning joriy qiymatlari saqlanadi
-    const xs=CQ('xCol'), ys=CQ('yCol'), ts=CQ('chTable'); const prevT=ts.value;
+    const ts=CQ('chTable');
     ts.innerHTML=''; tables.forEach((tb,i)=>{ const o=document.createElement('option'); o.value=tb.id; o.textContent=tabName(i); ts.appendChild(o); });
-    ts.value = tables.some(x=>x.id===prevT) ? prevT : tables[curTab].id;
-    const tb=tables.find(x=>x.id===ts.value)||tables[curTab], tc=(tb===tables[curTab])?cols:tb.cols;
-    xs.innerHTML=''; ys.innerHTML='';
-    tc.forEach(c=>{ [xs,ys].forEach(s=>{ const o=document.createElement('option'); o.value=c.id; o.textContent=c.header; s.appendChild(o); }); });
-    fixSerCols(); serLoad();      // hamma boğlanişlarning X/Y si jadvalga moslanadi
+    fixSerCols(); serLoad();      // hamma boğlanişlarning jadvali va X/Y si joriy jadvallarga moslanadi
   }); if(_a) activate(_a);
 
   // statCol — faqat sonli qiymat beradigan ustunlar (data, formula, qator o'rtachasi)
@@ -4124,14 +4427,29 @@ function updateFitControlsVisibility(){
 
 /* ═══ BOĞLANIŞLAR: bitta grafikda ixtiyoriy n ta boğlaniş. Hamma sozlama bitta panelda, tanlangan boğlaniş uçun ═══ */
 function serName(i){ return t('serLabel').replace('{n}', i+1); }
-function chartCols(){
-  const ts=CQ('chTable'); const tb=tables.find(x=>x.id===(ts&&ts.value))||tables[curTab];
-  return (tb===tables[curTab])?cols:tb.cols;
+function colsOfTable(tbId){ const tb=tables.find(x=>x.id===tbId)||tables[curTab]; return (tb===tables[curTab])?cols:tb.cols; }
+function fillXY(tbId){       // X/Y ro'yxatlari tanlangan jadvalning ustunlari bilan töldiriladi
+  const xs=CQ('xCol'), ys=CQ('yCol'); if(!xs||!ys) return; const tc=colsOfTable(tbId);
+  xs.innerHTML=''; ys.innerHTML='';
+  tc.forEach(c=>{ [xs,ys].forEach(sl=>{ const o=document.createElement('option'); o.value=c.id; o.textContent=c.header; sl.appendChild(o); }); });
+}
+function chartCols(tbId){
+  if(tbId===undefined){ const c=ACT&&ACT.ser&&ACT.ser[ACT.si]; tbId=c&&c.tb; }
+  return colsOfTable(tbId);
+}
+function onSerTableChange(){       // boğlanişning jadvali özgartirildi: X/Y shu jadvalning ustunlariga almaşadi
+  if(!ACT||!ACT.ser) return; serFlush(); const c=ACT.ser[ACT.si]; if(!c) return;
+  c.tb=CQ('chTable').value; const tc=colsOfTable(c.tb);
+  c.x=tc[0]?tc[0].id:''; c.y=serDefY(ACT.si,tc);
+  serLoad(); renderSerBar();
+  if(lastFit) plotChart();
 }
 function serDefY(k,tc){ if(!tc.length) return ''; if(tc.length<2) return tc[0].id; return tc[1+(k%(tc.length-1))].id; }
-function fixSerCols(){      // jadvaldagi ustunlarga mos kelmaydigan X/Y tanlovlari standartga qaytadi
-  if(!ACT || !ACT.ser) return; const tc=chartCols(); if(!tc.length) return;
+function fixSerCols(){      // jadvaldagi ustunlarga mos kelmaydigan jadval/X/Y tanlovlari standartga qaytadi (har bir boğlaniş uçun alohida)
+  if(!ACT || !ACT.ser) return;
   ACT.ser.forEach((c,k)=>{
+    if(!c.tb || !tables.some(x=>x.id===c.tb)) c.tb=tables[curTab]?tables[curTab].id:'';
+    const tc=colsOfTable(c.tb); if(!tc.length) return;
     if(!tc.some(q=>q.id===c.x)) c.x=tc[0].id;
     if(!tc.some(q=>q.id===c.y)) c.y=serDefY(k,tc);
   });
@@ -4162,7 +4480,7 @@ function selectSeries(i){
 function addSeries(){
   if(!ACT) return; serFlush();
   const k=ACT.ser.length, src=ACT.ser[ACT.si], c=serDefaults(k), tc=chartCols();
-  c.bestFit=src.bestFit; c.smooth=src.smooth; c.smoothLvl=src.smoothLvl;      // yangi boğlaniş tanlangan boğlanişning holatidan boshlanadi
+  c.bestFit=src.bestFit; c.smooth=src.smooth; c.smoothLvl=src.smoothLvl; c.tb=src.tb;      // yangi boğlaniş tanlangan boğlanişning holatidan boshlanadi
   c.x=tc[0]?tc[0].id:''; c.y=serDefY(k,tc);
   ACT.ser.push(c); ACT.si=k; serLoad(); renderSerBar();
   ACT.root.dispatchEvent(new CustomEvent('serchange'));
@@ -4234,7 +4552,7 @@ function plotChart(){
   for(let k=0;k<n;k++){
     const c=SR[k], pre = n>1 ? serName(k)+': ' : '';
     if(!c.x||!c.y||c.x===c.y){ setChartMsg(pre+t('diffCols'), 'err'); return; }
-    const _tv=withTab(CQ('chTable').value,()=>[colValues(c.x),colValues(c.y)]);
+    const _tv=withTab(c.tb,()=>[colValues(c.x),colValues(c.y)]);
     const pts=[];
     for(let i=0;i<Math.min(_tv[0].length,_tv[1].length);i++){ if(!isNaN(_tv[0][i]) && !isNaN(_tv[1][i])) pts.push([_tv[0][i],_tv[1][i]]); }
     if(pts.length<2){ setChartMsg(pre+t('needPoints'), 'err'); return; }
@@ -4414,6 +4732,24 @@ function drawChart(){
     }
   }
 
+  // ── IXTIYORIY FUNKSIYALAR y=f(x): grafikning x oraliğida çiziladi (çiziq qalinligi 2.0) ──
+  const FNL=(ACT.fns||[]).filter(f=>f.on!==false && String(f.expr||'').trim());
+  FNL.forEach(f=>{
+    fnReady(f); if(!f._tok) return;
+    const N=480, plotH=H-pad-padT; let started=false, ppy=0;
+    ctx.strokeStyle=f.color; ctx.lineWidth=2.0; ctx.lineJoin='round'; ctx.lineCap='round'; ctx.beginPath();
+    for(let i=0;i<=N;i++){
+      const xv=X0+(X1-X0)*i/N; let yv; try{ yv=fnEval(f,xv); }catch(e){ yv=NaN; }
+      if(!isFinite(yv)){ started=false; continue; }
+      const px=sx(xv), py=sy(yv);
+      if(!started){ ctx.moveTo(px,py); started=true; }
+      else if(Math.abs(py-ppy)>plotH*2.5) ctx.moveTo(px,py);      // asimptota (tan x, 1/x ...) — sakraş çiziq bilan tutaştirilmaydi
+      else ctx.lineTo(px,py);
+      ppy=py;
+    }
+    ctx.stroke(); ctx.lineJoin='miter'; ctx.lineCap='butt';
+  });
+
   ctx.restore();
 
   lastFit.geom={padL,padR,padT,padB:pad,W,H,X0,X1,Y0,Y1};
@@ -4469,10 +4805,11 @@ function drawChart(){
     const showSelVals=(lvMode==='x'||lvMode==='y'||lvMode==='xy') && legPts.length>0;
     LG.push({k,S,c,sty,suf,showFit,showSmooth,lvMode,legPts,showSelVals});
   }
-  const legAny=LG.some(g=>
+  const FNLG=FNL.filter(f=>f._tok);
+  const legAny=FNLG.some(f=>!legHid['legFn'+f.id]) || LG.some(g=>
     (g.showFit&&!legHid['legFit'+g.suf])||(g.showSmooth&&!legHid['legSmooth'+g.suf])||(g.showSelVals&&!legHid['legSel'+g.suf])||
     (n>1 ? (g.sty.pts&&!legHid['legData'+g.suf]) : (g.sty.pts&&!legHid.legData&&(legHid.legFit||legHid.legSmooth||legHid.legSel))));
-  lastFit.legRestoreNeeded=!!(legOn && (n>1 || LG.some(g=>g.showFit||g.showSmooth||g.showSelVals)) && !legAny);
+  lastFit.legRestoreNeeded=!!(legOn && (n>1 || FNLG.length || LG.some(g=>g.showFit||g.showSmooth||g.showSelVals)) && !legAny);
   if(legOn && legAny){
     const lv=key=>latexToGreek((chartUI[key]||'').trim());
     const hdr=c=>c?latexToGreek(c.header):'';
@@ -4486,6 +4823,11 @@ function drawChart(){
       if(sty.pts && !legHid['legData'+suf]) legendItems.push({key:'legData'+suf, k, kind:'point', color:sty.ptColor, label:lv('legData'+suf)||dataDef});
       if(g.showFit && !legHid['legFit'+suf]) legendItems.push({key:'legFit'+suf, k, kind:'line', color:sty.fitColor, label:lv('legFit'+suf)||S.fit.equation.replace(/\s{3}\(/,'\n(')});
       if(g.showSmooth && !legHid['legSmooth'+suf]) legendItems.push({key:'legSmooth'+suf, k, kind:'line', color:sty.smoothColor, label:lv('legSmooth'+suf)||smDef});
+    });
+    FNLG.forEach(f=>{
+      const key='legFn'+f.id, def='y = '+normalizeCustomFormula(f.expr).replace(/\*/g,'·');
+      chartUI.legDefaults[key]=def;
+      if(!legHid[key]) legendItems.push({key, k:0, kind:'line', color:f.color, lw:2.0, label:lv(key)||def});
     });
     const selText=(lp, mode, nx, ny)=>{
       const cap=36, byX=(p,q)=>p.x-q.x; let pts=lp.slice().sort(byX);
@@ -4556,7 +4898,7 @@ function drawChart(){
         ctx.fillStyle=item.color;
         ctx.beginPath(); ctx.arc(boxX+padX+markerW/2, rowY, Math.min(Math.max(STY[item.k].size,3),7)*sc, 0, Math.PI*2); ctx.fill();
       } else {
-        ctx.strokeStyle=item.color; ctx.lineWidth=Math.min(STY[item.k].lw,5)*Math.min(sc,2);
+        ctx.strokeStyle=item.color; ctx.lineWidth=Math.min(item.lw!==undefined?item.lw:STY[item.k].lw,5)*Math.min(sc,2);
         ctx.beginPath(); ctx.moveTo(boxX+padX, rowY); ctx.lineTo(boxX+padX+markerW, rowY); ctx.stroke();
       }
       const L=Ls[i], tx=boxX+padX+markerW+8;
@@ -5188,16 +5530,22 @@ function drawOverlay(){
       const d=((px-lx)*k)**2+((py-ly)*k)**2; if(d<bd){ bd=d; best={X:S.xs[i],Y:S.ys[i],si}; } });
     (S.extraPts||[]).forEach(q=>{ const d=((gx(q.x)-lx)*k)**2+((gy(q.y)-ly)*k)**2; if(d<bd){ bd=d; best={X:q.x,Y:q.y,si}; } });
   });
-  let X, Y, hovSi=ACT.si;
+  let X, Y, hovSi=ACT.si, hovFn=null;
   if(best){ X=best.X; Y=best.Y; hovSi=best.si; }
-  else { const cvv=getCurve(); X=xc; Y=cvv?cvv.fn(xc):NaN; if(!isFinite(Y)) Y=yc; }
+  else {
+    X=xc; let bY=NaN, bDy=Infinity;      // sichqoncha / barmoq turgan X da ENG YAQIN çiziqning (boğlaniş yoki funksiya) qiymati
+    lastFit.sers.forEach((S,si)=>{ const cvv=getCurve(si); if(!cvv) return; const yy=cvv.fn(xc); if(!isFinite(yy)) return; const dy=Math.abs(gy(yy)-ly); if(dy<bDy){ bDy=dy; bY=yy; hovSi=si; hovFn=null; } });
+    (ACT.fns||[]).forEach(f=>{ if(f.on===false) return; fnReady(f); if(!f._tok) return; let yy; try{ yy=fnEval(f,xc); }catch(e){ return; } if(!isFinite(yy)) return; const dy=Math.abs(gy(yy)-ly); if(dy<bDy){ bDy=dy; bY=yy; hovFn=f; } });
+    Y=bY; if(!isFinite(Y)) Y=yc;
+  }
   const px=gx(X)*k, py=gy(Y)*k, axY=(g.H-g.padB)*k, axX=g.padL*k;
   if(py<g.padT*k-1 || py>axY+1) return;
   ctx.save(); ctx.setLineDash([5,4]); ctx.strokeStyle='rgba(217,119,6,.85)'; ctx.lineWidth=1.2;
   ctx.beginPath(); ctx.moveTo(px,py); ctx.lineTo(px,axY); ctx.moveTo(px,py); ctx.lineTo(axX,py); ctx.stroke(); ctx.restore();
   ctx.fillStyle='#f59e0b'; ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(px,py,5,0,Math.PI*2); ctx.fill(); ctx.stroke();
   const hovS=lastFit.sers[hovSi]||lastFit.sers[0], cxo=findCol(hovS.xid), cyo=findCol(hovS.yid);
-  const nx=cxo?latexToGreek(cxo.header):'X', ny=cyo?latexToGreek(cyo.header):'Y';
+  let nx=cxo?latexToGreek(cxo.header):'X', ny=cyo?latexToGreek(cyo.header):'Y';
+  if(hovFn){ nx='x'; ny='y'; }
   const L=layoutMultiline(ctx, nx+' = '+fmt(X,4)+'\n'+ny+' = '+fmt(Y,4), 13, 'all');
   const pd=7, bw=L.w+pd*2, bh=L.a+L.d+pd*2;
   let bx=px+12, by=py-bh-12;
@@ -5648,6 +5996,7 @@ function openChartEditor(kind, row){
 }
 
 function initChartInteractive(){
+  const myCh=ACT;      // bu tinglovçi qaysi grafikka tegişli (boşqa grafikning qiymatini öçirib yubormasligi uçun)
   const cv=CQ('fitCanvas'), hov=CQ('chartHover'), hint=CQ('chartTitleHint');
   const toLogical=(cx,cy)=>{ const r=cv.getBoundingClientRect(), d=chartDims(); return {x:(cx-r.left)*(d.W/r.width), y:(cy-r.top)*(d.H/r.height)}; };
   const inBox=(p,b)=>!!b && p.x>=b.x && p.x<=b.x+b.w && p.y>=b.y && p.y<=b.y+b.h;
@@ -5801,7 +6150,7 @@ function initChartInteractive(){
     if(exDrag){ moveExDrag(e.clientX,e.clientY); return; }
     if(press){ pressMove(e.clientX,e.clientY); return; }
     if(e.target===cv){ hoverAt(e.clientX,e.clientY); hoverPick(e.clientX,e.clientY); readoutAt(e.clientX,e.clientY); }
-    else if(lastFit && lastFit.cur) readoutClear();
+    else if(ACT===myCh && lastFit && lastFit.cur) readoutClear();
   });
   window.addEventListener('mouseup', ()=>{ endExDrag(); pressEnd(); });
   cv.addEventListener('mouseleave',()=>{ readoutClear(); if(!press){ hideHover(); cv.style.cursor=''; if(lastFit && lastFit.hoverIdx>=0){ lastFit.hoverIdx=-1; drawChart(); } } });
@@ -5849,455 +6198,7 @@ function initChartInteractive(){
 /* ════════════════════════════════════════════════
    MUKAMMAL QÖLLANMA (UZ / RU / EN)
    ════════════════════════════════════════════════ */
-const GUIDE = {
-uz:{
- title:"Mukammal qöllanma", intro:"Bu qöllanmani öqib çiqsangiz, dasturdan töliq foydalana olasiz. Yuqoridagi bölimlardan birini tanlang yoki pastga siljitib öqing.",
- sections:[
- {id:'g-quick', title:"1. Tez boşlaş (5 qadam)", html:`
-  <ol>
-   <li><b>Jadval yaratiş.</b> «Jadvalni sozlaş» bandida qatorlar (ölçovlar) va ustunlar (kattaliklar) sonini kiriting va <code>Jadval yaratiş</code> ni bosing.</li>
-   <li><b>Ma'lumot kiritiş.</b> Katakka ölçov natijasini yozing (kasr uçun nuqta yoki vergul). Ustun nomini özgartiriş uçun sarlavhani bosing.</li>
-   <li><b>Formula qöşiş.</b> «Formula qöşiş» bandida yangi ustun nomi va formulani yozing (masalan <code>(n1-n2)/t</code>) va <code>Formula qöşiş</code> ni bosing.</li>
-   <li><b>Xatolikni hisoblaş.</b> Formula qöşayotganda «Xatoliklarni hisoblaş» ni yoqing yoki «Örtaça kvadratik va nazariy xatolik» bandidan foydalaning.</li>
-   <li><b>Grafik va saqlaş.</b> «Boğlaniş grafigi» bandida X va Y ustunlarini tanlab <code>Grafik çiziş</code> ni bosing, keyin rasm yoki Excel fayl sifatida saqlang.</li>
-  </ol>`},
- {id:'g-table', title:"2. Jadval bilan işlaş", html:`
-  <h4>Qator va ustun qöşiş / öçiriş</h4>
-  <ul>
-   <li><code>➕ Qator</code> va <code>➕ Ustun</code> — jadvalga yangi qator yoki ustun qöşadi.</li>
-   <li>Ustun sarlavhasidagi <code>✕</code> — ustunni öçiradi (formula ustunini öçirsangiz, uning Δ va ε% ustunlari ham öçadi). Qator raqami yonidagi <code>✕</code> — qatorni öçiradi.</li>
-   <li><code>Jadval yaratiş</code> tugmasi <b>yangi jadval</b> qöşadi — oldingi jadvallar öçmaydi (faqat hali hec narsa kiritilmagan boş jadval almaşadi). Aralaş jadvallar tablarda turadi.</li>
-  </ul>
-  <h4>Ustun sarlavhasi</h4>
-  <ul>
-   <li><b>Nomi:</b> sarlavhani bosib özgartiring. Bu nom formulalarda özgaruvçi sifatida işlatiladi. Nomni keyin özgartirsangiz, uni işlatgan formulalar <b>avtomatik yangilanadi</b>.</li>
-   <li><b>×10 maydoni:</b> ustundagi barça sonlarni 10 ning darajasiga köpaytiradi. Masalan, nanometrda ölçangan bölsa <code>-9</code> yozing. Böş qoldirsangiz özgarmaydi.</li>
-   <li><b>Birlik maydoni:</b> ustun birligi (masalan <code>m/s</code>, <code>V</code>). U grafik öqi nomida çiqadi.</li>
-  </ul>
-  <h4>Qöşimça ustunlar</h4>
-  <ul>
-   <li><code>⌀ Qator örtaçasi ustuni</code> — har bir qatordagi ölçovlarning örtaçasini hisoblaydi.</li>
-   <li><code>🏷 Qator nomi ustuni</code> — qatorlarga nom berişga imkon beradi (faqat yozuv uçun, hisobga ta'sir qilmaydi).</li>
-  </ul>
-  <h4>Ustun ranglari</h4>
-  <p>Oddiy ustun — ölçov (DATA). <span class="gtag v">Binafşa</span> — formula natijasi. <span class="gtag a">Sariq</span> — absolyut xatolik Δ. <span class="gtag g">Yaşil</span> — nisbiy xatolik ε%. <span class="gtag t">Zangori</span> — qator örtaçasi. Jadval ostida har bir ustun uçun <b>örtaça</b> qiymat körsatiladi.</p>
-  <h4>Klaviatura</h4>
-  <p>Kompyuterda katakdan katakka <code>↑ ↓ ← →</code> tugmalari bilan öting. Telefonda katakni bossangiz pastda raqamli klaviatura (strelkalar va <code>Tayyor</code> tugmasi bilan) çiqadi.</p>`},
- {id:'g-const', title:"3. Özgarmas kattaliklar", html:`
-  <p>Fizik doimiylarni bir marta kiriting, keyin formulalarda <b>nomi bilan</b> işlating.</p>
-  <ol>
-   <li>«Özgarmas nomi» ga nom yozing (lotin yoki yunon harfi, masalan <code>g</code>, <code>h</code>, <code>\\pi</code>).</li>
-   <li>«Qiymati» ga son yoki ifoda yozing: <code>9.81</code>, <code>6.626e-34</code>, <code>3*10^8</code>. Oldin kiritilgan özgarmaslardan ham foydalaniş mumkin: <code>h*c</code>.</li>
-   <li>Ixtiyoriy: «Daraja ×10ⁿ» maydoniga daraja yozing (masalan <code>-34</code> va qiymatga <code>6.626</code>).</li>
-   <li><code>Özgarmas qöşiş</code> ni bosing.</li>
-  </ol>
-  <div class="gwarn"><b>Diqqat:</b> π va e dasturda <b>oldindan berilmagan</b>. Kerak bölsa özingiz kiriting: nomi <code>π</code> (yoki <code>\\pi</code> deb yozing — u avtomatik π ga aylanadi), qiymati <code>3.14159265</code>.</div>
-  <p>Özgarmas nomi ustun nomi yoki funksiya nomi (sin, cos, ...) bilan bir xil bölmasligi kerak.</p>`},
- {id:'g-formula', title:"4. Formulalar", html:`
-  <h4>Formula yozişning asosiy qoidalari</h4>
-  <ul>
-   <li>Amallar: <code>+</code> <code>-</code> <code>*</code> (köpaytiriş) <code>/</code> (böliş) <code>^</code> (daraja) <code>%</code> (qoldiq) va qavslar <code>( )</code>.</li>
-   <li>Funksiyalar: <code>sin cos tan asin acos atan sqrt abs exp ln log10 floor ceil round</code>. Trigonometrik funksiyalarda burçak <b>radianda</b> beriladi.</li>
-   <li>Özgaruvçilar — jadvaldagi <b>ustun nomlari</b> (masalan <code>n1</code>, <code>t</code>) va özingiz kiritgan özgarmaslar. Nomni sarlavhadagidek aynan (katta-kiçik harf bilan) yozing.</li>
-   <li>Vergul ham nuqta kabi onlik ajratgiç hisoblanadi. Kiçik/katta sonlar uçun <code>6.626e-34</code> yozişi mumkin.</li>
-   <li>Yunon harflari: <code>\\mu</code>, <code>\\lambda</code>, <code>\\alpha</code> yozsangiz avtomatik μ, λ, α bölib qoladi; yoki «αβγ» palitrasidan tanlang.</li>
-   <li>Kiritişda yordam: formula maydoni ostidagi tugmalar ustun nomlari, özgarmaslar va amallarni bir bosişda qöyadi. Telefonda <code>🔣123</code> tugmasi belgilar klaviaturasini oçadi.</li>
-  </ul>
-  <h4>Misollar</h4>
-  <div class="gex"><b>Tezlik:</b> <code>s/t</code> &nbsp; | &nbsp; <b>Erkin tuşiş tezlanişi:</b> <code>4*π^2*l/T^2</code> &nbsp; | &nbsp; <b>Energiya:</b> <code>m*v^2/2</code> &nbsp; | &nbsp; <b>Ildiz:</b> <code>sqrt(2*g*h)</code></div>
-  <h4>Xatoliklarni hisoblaş tugmasi</h4>
-  <p>Yoqilgan bölsa, formula ustuni bilan birga <b>Δ</b> (absolyut) va <b>ε%</b> (nisbiy) xatolik ustunlari ham qöşiladi. Hisoblaş usuli: Δᵢ = |xᵢ − x̄|, εᵢ = Δᵢ / x̄ · 100%.</p>
-
-  <h4>Indeksli özgaruvçilar: n1[5]</h4>
-  <p>Ustun nomidan keyin kvadrat qavsda <b>qator raqamini</b> yozsangiz, formula öşa ustunning <b>öşa qatoridagi bitta qiymatini</b> oladi (hisoblaş 1 dan boşlanadi).</p>
-  <ul>
-   <li><code>n1[5]*n2</code> — n1 ustunining <b>5-elementi</b> har bir qatordagi n2 ga köpaytiriladi.</li>
-   <li><code>(n2[5]-n2[1])/(n1[5]-n1[1])</code> — birinçi va beşinçi nuqtadan çiqarilgan qiyalik.</li>
-   <li>Indeks 1 dan jadvaldagi qatorlar sonigacha bölişi kerak, aks holda xato xabari çiqadi. Indeks körsatgan katak böş bölsa natija hisoblanmaydi.</li>
-  </ul>
-
-  <h4>Faqat indeksli özgaruvçi va özgarmaslar bölsa — ustun emas, özgarmas qöşiladi</h4>
-  <p>Agar formulada <b>hesç bir oddiy ustun nomi qatnaşmasa</b>, faqat indeksli özgaruvçilar (<code>n1[5]</code>) va özgarmaslar bölsa, natija <b>bitta son</b> bölada. Şuning uçun bunday formula uçun ustun yaratilmaydi: son <b>«Özgarmas kattaliklar» bandiga</b> özingiz bergan nom bilan qöşiladi va keyingi formulalarda ishlatiş mumkin.</p>
-  <div class="gex">Misol: nomi <code>k</code>, formula <code>(n2[5]-n2[1])/(n1[5]-n1[1])</code> → ustun qöşilmaydi, <code>k</code> özgarmasi paydo bölada.</div>
-  <ul>
-   <li>Formulada <b>kamida bitta oddiy ustun nomi</b> (indekssiz, masalan <code>n2</code>) bölsa, qiymat har bir qatorda har xil bölgani uçun <b>alohida ustun</b> qöşiladi.</li>
-   <li>Özgarmas jadval ma'lumotlariga <b>bog'liq qoladi</b>: katakni özgartirsangiz, özgarmas qiymati ham avtomatik yangilanadi.</li>
-   <li>Özgarmas nomi lotin yoki yunon harfi bilan boşlanişi va ustun/funksiya nomlari bilan takrorlanmasligi kerak.</li>
-  </ul>`},
- {id:'g-stat', title:"5. Xatolikni hisoblaş", html:`
-  <h4>Örtaça va xatoliklar (jadvalda)</h4>
-  <p>Örtaça: x̄ = Σxᵢ/n. Formula ustunlari uçun har bir qatorda absolyut Δxᵢ = |xᵢ − x̄| va nisbiy εᵢ = Δxᵢ/x̄·100% hisoblanadi.</p>
-  <h4>«Örtaça kvadratik va nazariy xatolik» bandi</h4>
-  <ol>
-   <li>Ro'yxatdan ustunni tanlang.</li>
-   <li>Agar adabiyotdagi (nazariy) qiymat bölsa, uni «Nazariy qiymat» ga yozing (kerak bölsa ×10ⁿ darajasi bilan).</li>
-   <li><code>Hisoblaş</code> ni bosing.</li>
-  </ol>
-  <p>Natija: ölçovlar soni <b>n</b>, örtaça <b>x̄</b>, örtaça kvadratik xatolik <b>S = √(Σ(xᵢ − x̄)² / n)</b>. Nazariy qiymat kiritilsa: <b>Δ = |x₀ − x̄|</b> va <b>ε% = |x₀ − x̄| / |x₀| · 100%</b>.</p>`},
- {id:'g-chart', title:"6. Grafik va best fit", html:`
-  <h4>Grafik çiziş</h4>
-  <ol>
-   <li>«X öqi» va «Y öqi» uçun <b>turli</b> ustunlarni tanlang (kamida 2 ta töliq nuqta kerak).</li>
-   <li><code>Grafik çiziş</code> ni bosing.</li>
-  </ol>
-  <h4>Best Fit (eng mos çiziq)</h4>
-  <p>Best Fit tugmasi yoqilganda approksimatsiya turini tanlaysiz: çiziqli, kvadratik, kubik, darajali, eksponensial, logarifmik, kvadrat ildiz yoki <b>Avtomatik</b> (parametrlar sonini hisobga olgan holda eng mosini özi tanlaydi). Grafik ostida tenglama va <b>R²</b> körsatiladi. Best Fit öçiq bölsa faqat nuqtalar çiziladi.</p>
-  <h4>Qölda kiritilgan formula</h4>
-  <ul>
-   <li>«✏️ Qölda kiritiş» ni tanlang va formulani yozing, masalan <code>a + b*x + c*x^2</code> yoki <code>a*exp(-b*x)</code>.</li>
-   <li>Mustaqil özgaruvçi doim <b>x</b>. Boşqa har qanday harf (a, b, k, y_0, α ...) — dastur <b>özi topadigan parametr</b>.</li>
-   <li>Özgarmaslar (π, e ...) faqat «Özgarmas kattaliklar» bandida kiritilgan bölsa işlaydi. e<sup>x</sup> uçun <code>exp(x)</code> yozing.</li>
-   <li>Natijada topilgan parametrlar qiymati legendda körsatiladi.</li>
-   <li>Agar parametrlar bir-biriga boğliq bölsa (masalan ikkita doimiy qöşiluvçi), ogohlantirish çiqadi: egri çiziq töğri, lekin parametrlarni alohida talqin qilmang.</li>
-  </ul>
-  <h4>Qöşimça sozlamalar</h4>
-  <ul>
-   <li><b>Nuqtalarni silliq çiziq bilan tutaştiriş</b> — nuqtalar orasidan silliq çiziq çizadi (Best Fit'dan mustaqil).</li>
-   <li><b>Shu grafikka ikkinçi boğlaniş qöşiş</b> — bitta grafikda ikkita boğlanişni (X₂–Y₂) çizadi; ikkalasining rangi va ölçami «Grafik körinişi» bölimida «1-boğlaniş / 2-boğlaniş» tanlaş orqali sozlanadi.</li>
-   <li><b>Legendni körsatiş</b> — legendni yoqadi/öçiradi.</li>
-  </ul>`},
- {id:'g-edit', title:"7. Grafikdagi yozuvlarni tahrirlaş", html:`
-  <p>Grafikdagi <b>sarlavha</b>, <b>X/Y öq nomlari</b> va <b>legend matni</b> ustiga bossangiz, tahrirlaş oynası öçadi. Yozayotganda tepada <b>tayyor körinişi</b> (kasr, daraja, indeks bilan) darhol körsatib turiladi. Enter — saqlaş, Esc — bekor qiliş, böş qoldirsangiz standart yozuv qaytadi.</p>
-  <h4>Yozuv belgilari</h4>
-  <table class="gtab">
-   <tr><th>Yozasiz</th><th>Çiqadi</th></tr>
-   <tr><td><code>m^2</code></td><td>m<sup>2</sup> (daraja)</td></tr>
-   <tr><td><code>T_1</code></td><td>T<sub>1</sub> (indeks)</td></tr>
-   <tr><td><code>1/4</code>, <code>a/b</code></td><td>kasr körinişi (surat va maxraj)</td></tr>
-   <tr><td><code>\\mu</code>, <code>\\lambda</code></td><td>μ, λ (yunon harflari)</td></tr>
-   <tr><td><code>x^(n+1)</code></td><td>qavs içidagi daraja</td></tr>
-  </table>
-  <h4>Öq nomi va birlik</h4>
-  <p>Birlik qavs içiga emas, nomdan keyin <b>vergul</b> bilan yoziladi: <code>T, s</code>. Sonlar tagida 10 ning darajasi takrorlanmasligi uçun darajani nomga yozing: <code>T, 10^-6 s</code> — şunda öq sonlari 10<sup>-6</sup> ga bölinib körsatiladi. Daraja kiritilmasa, juda kiçik yoki katta sonlarda dastur darajani özi tanlaydi.</p>
-  <h4>Legendni sudraş</h4>
-  <p>Legend qutisini ushlab (siçqonça yoki barmoq bilan) grafikning istalgan joyiga olib qöying. Legend satrini <b>siljitmasdan bossangiz</b> uning matni tahrirlanadi.</p>
-  <h4>Rasm sifatida saqlaş</h4>
-  <p><code>Grafikni rasm sifatida saqlaş</code> tugmasi grafikni yuqori sifatli PNG rasm qilib saqlaydi.</p>`},
- {id:'g-excel', title:"8. Excelga saqlaş", html:`
-  <p><code>Excel faylni saqlaş</code> jadvalni (.xlsx) saqlaydi: barça ustunlar, <b>örtaça</b> qator, <b>örtaça kvadratik xatolik</b> qatori, oxirgi «Hisoblaş» natijasi (nazariy xatolik bilan), formulalar ro'yxati va özgarmaslar. Fayl yuklanmasa — internet aloqasini tekşirib qayta urining (Excel kutubxonasi internetdan yuklanadi).</p>
-  <p><b>Yangi imkoniyatlar:</b> (1) jadval katagiga <code>0.1,0.2,0.3</code> kabi ro'yxat yoki Excel'dan ustun/jadvalni qöysangiz — qiymatlar qatorlarga joylaşadi; (2) formula ro'yxatidagi <code>✎ Tahrirlaş</code> va <code>⧉ Nusxalaş</code> tugmalari; (3) formulada <code>Tr</code> — qator raqami (masalan <code>U_n = Tr*100</code>); (4) Excelda qöşilgan yangi ustun va qatorlar yuklanganda jadvalga qöşiladi; hisobot «Hisobot» varag'ida ham saqlanadi.</p>`},
- {id:'g-example', title:"9. Töliq misol: mayatnik bilan g ni aniqlaş", html:`
-  <p>Maqsad: matematik mayatnik uzunligi <b>l</b> va 20 ta tebranişga ketgan vaqt <b>t</b> ölçovlaridan erkin tuşiş tezlanişi <b>g</b> va uning xatoligini topiş.</p>
-  <ol>
-   <li><b>Jadval:</b> 5 qator, 2 ustun yarating. Sarlavhalarni <code>l</code> (birlik: m) va <code>t</code> (birlik: s) deb özgartiring. Ölçovlarni kiriting.</li>
-   <li><b>Özgarmas:</b> nomi <code>\\pi</code>, qiymati <code>3.14159265</code> → <code>Özgarmas qöşiş</code>.</li>
-   <li><b>Davr:</b> «Xatoliklarni hisoblaş» öçiq. Nomi <code>T</code>, formula <code>t/20</code> → qöşiş.</li>
-   <li><b>g:</b> «Xatoliklarni hisoblaş» yoqiq. Nomi <code>g</code>, formula <code>4*π^2*l/T^2</code> → qöşiş. Jadvalda g, Δg va ε% ustunlari paydo bölada.</li>
-   <li><b>Xatolik:</b> «Örtaça kvadratik...» bandida <code>g</code> ni tanlab, nazariy qiymatga <code>9.81</code> yozing → <code>Hisoblaş</code>.</li>
-   <li><b>Grafik:</b> <code>T2</code> nomli ustun qöşing (formula <code>T^2</code>), X = <code>l</code>, Y = <code>T2</code>, Best Fit = Çiziqli. Qiyalik <b>b = 4π²/g</b> ga teng.</li>
-   <li><b>Indeks bilan qiyalik:</b> nomi <code>k</code>, formula <code>(T2[5]-T2[1])/(l[5]-l[1])</code> → ustun emas, <code>k</code> özgarmasi qöşiladi. Endi <code>g</code> ni qayta hisoblaş uçun formula: nomi <code>g2</code>, formula <code>4*π^2/k</code> (bunda ham ustun emas, özgarmas qöşiladi).</li>
-   <li><b>Saqlaş:</b> grafikni rasm, jadvalni Excel qilib saqlang.</li>
-  </ol>`},
- {id:'g-faq', title:"10. Tez-tez uçraydigan savollar", html:`
-  <ul>
-   <li><b>«Noma'lum özgaruvçi» xatosi.</b> Nom sarlavhadagidek yozilmagan (katta-kiçik harf!) yoki özgarmas hali kiritilmagan. π va e ni özingiz kiriting.</li>
-   <li><b>Formula natijasi «—».</b> Formuladagi ustunning katagi böş, nolga böliş yoki funksiya sohadan tashqarida (masalan sqrt(manfiy), ln(0)).</li>
-   <li><b>Sinus/kosinus noto'g'ri çiqyapti.</b> Burçak radianda bölişi kerak. Gradusni radianga aylantiriş: <code>burçak*π/180</code>.</li>
-   <li><b>Nega formula ustun emas, özgarmas bölib qöşildi?</b> Formulada faqat indeksli özgaruvçilar (<code>n1[5]</code>) va özgarmaslar bölgan — natija bitta son. Ustun kerak bölsa, formulaga oddiy ustun nomini qöşing.</li>
-   <li><b>Indeks xatosi.</b> <code>n1[7]</code> yozilgan, lekin jadvalda 5 qator bor. Indeks 1 dan qatorlar sonigaça bölişi kerak.</li>
-   <li><b>Qölda kiritilgan best fit mos kelmayapti.</b> Formulada x dan boşqa hamma harf parametr hisoblanadi; ular uçun yetarli nuqta kerak (nuqtalar soni parametrlar sonidan köp bölişi şart).</li>
-   <li><b>Grafik ustidagi yozuv çiroyli çiqmayapti.</b> Daraja uçun <code>^</code>, indeks uçun <code>_</code>, kasr uçun <code>/</code> işlating; tahrirlaş oynasidagi jonli körinişga qarang.</li>
-   <li><b>Ma'lumotlar yöqolmasin.</b> Brauzer sahifasini yangilasangiz jadval tozalanadi — avval Excelga saqlab qöying.</li>
-  </ul>`}
- ]},
-ru:{
- title:"Полное руководство", intro:"Прочитав это руководство, вы сможете полностью пользоваться программой. Выберите раздел ниже или просто прокручивайте вниз.",
- sections:[
- {id:'g-quick', title:"1. Быстрый старт (5 шагов)", html:`
-  <ol>
-   <li><b>Создайте таблицу.</b> В блоке «Настройка таблицы» укажите число строк (измерений) и столбцов (величин) и нажмите <code>Создать таблицу</code>.</li>
-   <li><b>Введите данные.</b> Впишите результаты измерений в ячейки (десятичная точка или запятая). Чтобы переименовать столбец, нажмите на заголовок.</li>
-   <li><b>Добавьте формулу.</b> В блоке «Добавить формулу» введите имя нового столбца и формулу (например <code>(n1-n2)/t</code>) и нажмите <code>Добавить формулу</code>.</li>
-   <li><b>Рассчитайте погрешность.</b> Включите «Вычислять погрешности» при добавлении формулы или используйте блок «Средняя квадратичная и теоретическая погрешность».</li>
-   <li><b>График и сохранение.</b> В блоке графика выберите столбцы X и Y, нажмите <code>Построить график</code>, затем сохраните рисунок или файл Excel.</li>
-  </ol>`},
- {id:'g-table', title:"2. Работа с таблицей", html:`
-  <h4>Добавление и удаление строк и столбцов</h4>
-  <ul>
-   <li><code>➕ Строка</code> и <code>➕ Столбец</code> добавляют строку или столбец.</li>
-   <li><code>✕</code> в заголовке удаляет столбец (при удалении столбца формулы удаляются и его Δ и ε%). <code>✕</code> рядом с номером удаляет строку.</li>
-   <li>Кнопка <code>Создать таблицу</code> добавляет <b>новую таблицу</b> — прежние таблицы сохраняются (заменяется только пустая стартовая). Таблицы находятся во вкладках.</li>
-  </ul>
-  <h4>Заголовок столбца</h4>
-  <ul>
-   <li><b>Имя:</b> нажмите на заголовок, чтобы изменить. Имя используется в формулах как переменная. При переименовании формулы, где оно использовано, <b>обновляются автоматически</b>.</li>
-   <li><b>Поле ×10:</b> умножает все числа столбца на 10 в указанной степени. Например, для измерений в нанометрах введите <code>-9</code>. Пусто — без изменений.</li>
-   <li><b>Поле единицы:</b> единица измерения (например <code>m/s</code>, <code>V</code>). Она показывается в названии оси графика.</li>
-  </ul>
-  <h4>Дополнительные столбцы</h4>
-  <ul>
-   <li><code>⌀ Столбец среднего по строке</code> — среднее значение измерений в каждой строке.</li>
-   <li><code>🏷 Столбец названий строк</code> — позволяет подписать строки (только для удобства, на расчёты не влияет).</li>
-  </ul>
-  <h4>Цвета столбцов</h4>
-  <p>Обычный столбец — измерения (DATA). <span class="gtag v">Фиолетовый</span> — результат формулы. <span class="gtag a">Жёлтый</span> — абсолютная погрешность Δ. <span class="gtag g">Зелёный</span> — относительная погрешность ε%. <span class="gtag t">Бирюзовый</span> — среднее по строке. Под таблицей показано <b>среднее</b> по каждому столбцу.</p>
-  <h4>Клавиатура</h4>
-  <p>На компьютере переходите между ячейками клавишами <code>↑ ↓ ← →</code>. На телефоне при нажатии на ячейку снизу появляется цифровая клавиатура (со стрелками и кнопкой <code>Готово</code>).</p>`},
- {id:'g-const', title:"3. Константы", html:`
-  <p>Введите физические постоянные один раз, затем используйте их в формулах <b>по имени</b>.</p>
-  <ol>
-   <li>В «Имя константы» введите имя (латинская или греческая буква, например <code>g</code>, <code>h</code>, <code>\\pi</code>).</li>
-   <li>В «Значение» — число или выражение: <code>9.81</code>, <code>6.626e-34</code>, <code>3*10^8</code>. Можно использовать ранее заданные константы: <code>h*c</code>.</li>
-   <li>По желанию: в поле «Степень ×10ⁿ» укажите степень (например <code>-34</code>, а в значении <code>6.626</code>).</li>
-   <li>Нажмите <code>Добавить константу</code>.</li>
-  </ol>
-  <div class="gwarn"><b>Внимание:</b> π и e в программе <b>не заданы заранее</b>. Введите их сами: имя <code>π</code> (или напишите <code>\\pi</code> — оно станет π), значение <code>3.14159265</code>.</div>
-  <p>Имя константы не должно совпадать с именем столбца или функции (sin, cos, ...).</p>`},
- {id:'g-formula', title:"4. Формулы", html:`
-  <h4>Основные правила</h4>
-  <ul>
-   <li>Операции: <code>+</code> <code>-</code> <code>*</code> (умножение) <code>/</code> (деление) <code>^</code> (степень) <code>%</code> (остаток) и скобки <code>( )</code>.</li>
-   <li>Функции: <code>sin cos tan asin acos atan sqrt abs exp ln log10 floor ceil round</code>. Углы в тригонометрических функциях задаются в <b>радианах</b>.</li>
-   <li>Переменные — <b>имена столбцов</b> (например <code>n1</code>, <code>t</code>) и заданные вами константы. Пишите имя точно как в заголовке (регистр важен).</li>
-   <li>Запятая тоже считается десятичным разделителем. Для очень малых/больших чисел можно писать <code>6.626e-34</code>.</li>
-   <li>Греческие буквы: <code>\\mu</code>, <code>\\lambda</code>, <code>\\alpha</code> автоматически превращаются в μ, λ, α; либо выберите из палитры «αβγ».</li>
-   <li>Подсказки: кнопки под полем формулы вставляют имена столбцов, константы и операции одним нажатием. На телефоне кнопка <code>🔣123</code> открывает клавиатуру символов.</li>
-  </ul>
-  <h4>Примеры</h4>
-  <div class="gex"><b>Скорость:</b> <code>s/t</code> &nbsp; | &nbsp; <b>Ускорение свободного падения:</b> <code>4*π^2*l/T^2</code> &nbsp; | &nbsp; <b>Энергия:</b> <code>m*v^2/2</code> &nbsp; | &nbsp; <b>Корень:</b> <code>sqrt(2*g*h)</code></div>
-  <h4>Переключатель «Вычислять погрешности»</h4>
-  <p>Если включён, вместе со столбцом формулы добавляются столбцы <b>Δ</b> (абсолютная) и <b>ε%</b> (относительная погрешность): Δᵢ = |xᵢ − x̄|, εᵢ = Δᵢ / x̄ · 100%.</p>
-
-  <h4>Переменные с индексом: n1[5]</h4>
-  <p>Если после имени столбца в квадратных скобках написать <b>номер строки</b>, формула возьмёт <b>одно значение этого столбца из этой строки</b> (нумерация с 1).</p>
-  <ul>
-   <li><code>n1[5]*n2</code> — <b>5-й элемент</b> столбца n1 умножается на n2 в каждой строке.</li>
-   <li><code>(n2[5]-n2[1])/(n1[5]-n1[1])</code> — наклон по первой и пятой точкам.</li>
-   <li>Индекс должен быть от 1 до числа строк таблицы, иначе появится сообщение об ошибке. Если указанная ячейка пуста, результат не вычисляется.</li>
-  </ul>
-
-  <h4>Только индексные переменные и константы — добавляется константа, а не столбец</h4>
-  <p>Если в формуле <b>нет ни одного обычного имени столбца</b>, а только переменные с индексом (<code>n1[5]</code>) и константы, результат — <b>одно число</b>. Поэтому столбец не создаётся: число добавляется в блок <b>«Константы»</b> под введённым вами именем, и его можно использовать в следующих формулах.</p>
-  <div class="gex">Пример: имя <code>k</code>, формула <code>(n2[5]-n2[1])/(n1[5]-n1[1])</code> → столбец не добавляется, появляется константа <code>k</code>.</div>
-  <ul>
-   <li>Если в формуле есть <b>хотя бы одно обычное имя столбца</b> (без индекса, например <code>n2</code>), значения в строках разные, поэтому добавляется <b>отдельный столбец</b>.</li>
-   <li>Такая константа <b>остаётся связанной с таблицей</b>: измените ячейку — значение константы обновится автоматически.</li>
-   <li>Имя константы должно начинаться с латинской или греческой буквы и не совпадать с именами столбцов и функций.</li>
-  </ul>`},
- {id:'g-stat', title:"5. Расчёт погрешностей", html:`
-  <h4>Среднее и погрешности (в таблице)</h4>
-  <p>Среднее: x̄ = Σxᵢ/n. Для столбцов формул в каждой строке считаются абсолютная Δxᵢ = |xᵢ − x̄| и относительная εᵢ = Δxᵢ/x̄·100% погрешности.</p>
-  <h4>Блок «Средняя квадратичная и теоретическая погрешность»</h4>
-  <ol>
-   <li>Выберите столбец из списка.</li>
-   <li>Если есть табличное (теоретическое) значение, впишите его в «Теоретическое значение» (при необходимости со степенью ×10ⁿ).</li>
-   <li>Нажмите <code>Рассчитать</code>.</li>
-  </ol>
-  <p>Результат: число измерений <b>n</b>, среднее <b>x̄</b>, средняя квадратичная погрешность <b>S = √(Σ(xᵢ − x̄)² / n)</b>. При указанном теоретическом значении: <b>Δ = |x₀ − x̄|</b> и <b>ε% = |x₀ − x̄| / |x₀| · 100%</b>.</p>`},
- {id:'g-chart', title:"6. График и best fit", html:`
-  <h4>Построение графика</h4>
-  <ol>
-   <li>Выберите <b>разные</b> столбцы для «Оси X» и «Оси Y» (нужно минимум 2 полные точки).</li>
-   <li>Нажмите <code>Построить график</code>.</li>
-  </ol>
-  <h4>Best Fit (наилучшая аппроксимация)</h4>
-  <p>При включённом Best Fit выберите тип: линейная, квадратичная, кубическая, степенная, экспоненциальная, логарифмическая, квадратный корень или <b>Автоматически</b> (подбирает лучший с учётом числа параметров). Под графиком показаны уравнение и <b>R²</b>. Если Best Fit выключен, рисуются только точки.</p>
-  <h4>Своя формула</h4>
-  <ul>
-   <li>Выберите «✏️ Ввести вручную» и введите формулу, например <code>a + b*x + c*x^2</code> или <code>a*exp(-b*x)</code>.</li>
-   <li>Независимая переменная всегда <b>x</b>. Любая другая буква (a, b, k, y_0, α ...) — <b>параметр, который программа подберёт сама</b>.</li>
-   <li>Константы (π, e ...) работают только если заданы в блоке «Константы». Для e<sup>x</sup> пишите <code>exp(x)</code>.</li>
-   <li>Найденные значения параметров показываются в легенде.</li>
-   <li>Если параметры зависят друг от друга (например два постоянных слагаемых), появится предупреждение: кривая верна, но не интерпретируйте параметры по отдельности.</li>
-  </ul>
-  <h4>Дополнительные настройки</h4>
-  <ul>
-   <li><b>Соединить точки плавной линией</b> — рисует плавную линию через точки (не зависит от Best Fit).</li>
-   <li><b>Показывать легенду</b> — включает/выключает легенду.</li>
-  </ul>`},
- {id:'g-edit', title:"7. Редактирование надписей на графике", html:`
-  <p>Нажмите на <b>заголовок</b>, <b>названия осей X/Y</b> или <b>текст легенды</b> на графике — откроется окно редактирования. Пока вы пишете, сверху сразу показывается <b>готовый вид</b> (с дробями, степенями, индексами). Enter — сохранить, Esc — отмена, пустое поле возвращает стандартную надпись.</p>
-  <h4>Обозначения</h4>
-  <table class="gtab">
-   <tr><th>Пишете</th><th>Получается</th></tr>
-   <tr><td><code>m^2</code></td><td>m<sup>2</sup> (степень)</td></tr>
-   <tr><td><code>T_1</code></td><td>T<sub>1</sub> (индекс)</td></tr>
-   <tr><td><code>1/4</code>, <code>a/b</code></td><td>дробь (числитель и знаменатель)</td></tr>
-   <tr><td><code>\\mu</code>, <code>\\lambda</code></td><td>μ, λ (греческие буквы)</td></tr>
-   <tr><td><code>x^(n+1)</code></td><td>степень в скобках</td></tr>
-  </table>
-  <h4>Название оси и единица</h4>
-  <p>Единица пишется не в скобках, а после названия через <b>запятую</b>: <code>T, s</code>. Чтобы степень 10 не повторялась под каждым числом, укажите её в названии: <code>T, 10^-6 s</code> — тогда числа на оси показываются поделёнными на 10<sup>-6</sup>. Если степень не указана, для очень малых или больших чисел программа выберет её сама.</p>
-  <h4>Перетаскивание легенды</h4>
-  <p>Захватите рамку легенды (мышью или пальцем) и перенесите в любое место графика. Если нажать на строку легенды <b>без перемещения</b>, откроется редактирование её текста.</p>
-  <h4>Сохранение картинкой</h4>
-  <p>Кнопка <code>Сохранить график как изображение</code> сохраняет график в PNG высокого качества.</p>`},
- {id:'g-excel', title:"8. Сохранение в Excel", html:`
-  <p><code>Сохранить файл Excel</code> сохраняет таблицу (.xlsx): все столбцы, строку <b>среднего</b>, строку <b>средней квадратичной погрешности</b>, последний результат «Рассчитать» (с теоретической погрешностью), список формул и константы. Если файл не загружается — проверьте интернет и повторите (библиотека Excel загружается из интернета).</p>`},
- {id:'g-example', title:"9. Полный пример: определение g по маятнику", html:`
-  <p>Цель: по длине математического маятника <b>l</b> и времени <b>t</b> 20 колебаний найти ускорение свободного падения <b>g</b> и его погрешность.</p>
-  <ol>
-   <li><b>Таблица:</b> создайте 5 строк и 2 столбца. Переименуйте заголовки в <code>l</code> (единица: m) и <code>t</code> (единица: s). Введите измерения.</li>
-   <li><b>Константа:</b> имя <code>\\pi</code>, значение <code>3.14159265</code> → <code>Добавить константу</code>.</li>
-   <li><b>Период:</b> «Вычислять погрешности» выключено. Имя <code>T</code>, формула <code>t/20</code> → добавить.</li>
-   <li><b>g:</b> «Вычислять погрешности» включено. Имя <code>g</code>, формула <code>4*π^2*l/T^2</code> → добавить. В таблице появятся столбцы g, Δg и ε%.</li>
-   <li><b>Погрешность:</b> в блоке «Средняя квадратичная...» выберите <code>g</code>, в теоретическое значение впишите <code>9.81</code> → <code>Рассчитать</code>.</li>
-   <li><b>График:</b> добавьте столбец <code>T2</code> (формула <code>T^2</code>), X = <code>l</code>, Y = <code>T2</code>, Best Fit = Линейная. Наклон <b>b = 4π²/g</b>.</li>
-   <li><b>Наклон через индексы:</b> имя <code>k</code>, формула <code>(T2[5]-T2[1])/(l[5]-l[1])</code> → добавляется не столбец, а константа <code>k</code>. Теперь для пересчёта <code>g</code>: имя <code>g2</code>, формула <code>4*π^2/k</code> (и снова добавится константа).</li>
-   <li><b>Сохранение:</b> сохраните график картинкой, таблицу — в Excel.</li>
-  </ol>`},
- {id:'g-faq', title:"10. Частые вопросы", html:`
-  <ul>
-   <li><b>Ошибка «Неизвестная переменная».</b> Имя написано не так, как в заголовке (регистр!) или константа ещё не задана. π и e введите сами.</li>
-   <li><b>Результат формулы «—».</b> Ячейка столбца пуста, деление на ноль или функция вне области определения (например sqrt от отрицательного, ln(0)).</li>
-   <li><b>Синус/косинус дают неверное значение.</b> Угол должен быть в радианах. Градусы в радианы: <code>угол*π/180</code>.</li>
-   <li><b>Почему формула добавилась как константа, а не столбец?</b> В формуле только переменные с индексом (<code>n1[5]</code>) и константы — результат один. Нужен столбец — добавьте в формулу обычное имя столбца.</li>
-   <li><b>Ошибка индекса.</b> Написано <code>n1[7]</code>, а в таблице 5 строк. Индекс — от 1 до числа строк.</li>
-   <li><b>Своя аппроксимация не подходит.</b> Любая буква, кроме x, считается параметром; точек должно быть больше, чем параметров.</li>
-   <li><b>Надпись на графике выглядит некрасиво.</b> Используйте <code>^</code> для степени, <code>_</code> для индекса, <code>/</code> для дроби; смотрите живой предпросмотр в окне редактирования.</li>
-   <li><b>Чтобы данные не пропали.</b> При обновлении страницы таблица очищается — сначала сохраните в Excel.</li>
-  </ul>`}
- ]},
-en:{
- title:"Complete guide", intro:"After reading this guide you will be able to use the app fully. Pick a section below or just scroll down.",
- sections:[
- {id:'g-quick', title:"1. Quick start (5 steps)", html:`
-  <ol>
-   <li><b>Build a table.</b> In “Table setup” enter the number of rows (measurements) and columns (quantities) and press <code>Build table</code>.</li>
-   <li><b>Enter data.</b> Type measurement results into the cells (decimal point or comma). Click a header to rename a column.</li>
-   <li><b>Add a formula.</b> In “Add formula” enter a new column name and a formula (e.g. <code>(n1-n2)/t</code>) and press <code>Add formula</code>.</li>
-   <li><b>Calculate error.</b> Turn on “Calculate errors” when adding a formula, or use the “Root-mean-square and theoretical error” block.</li>
-   <li><b>Chart and save.</b> In the chart block pick the X and Y columns, press <code>Plot chart</code>, then save an image or an Excel file.</li>
-  </ol>`},
- {id:'g-table', title:"2. Working with the table", html:`
-  <h4>Adding and removing rows and columns</h4>
-  <ul>
-   <li><code>➕ Row</code> and <code>➕ Column</code> add a row or column.</li>
-   <li><code>✕</code> in a header removes the column (removing a formula column also removes its Δ and ε% columns). <code>✕</code> next to a row number removes the row.</li>
-   <li><code>Build table</code> adds a <b>new table</b> — earlier tables are kept (only a still-empty starter table is replaced). Tables live in tabs.</li>
-  </ul>
-  <h4>Column header</h4>
-  <ul>
-   <li><b>Name:</b> click the header to change it. The name is used as a variable in formulas. If you rename it later, formulas that use it are <b>updated automatically</b>.</li>
-   <li><b>×10 box:</b> multiplies every number in the column by 10 to that power. For nanometre data, type <code>-9</code>. Empty means no change.</li>
-   <li><b>Unit box:</b> the column unit (e.g. <code>m/s</code>, <code>V</code>). It appears in the chart axis name.</li>
-  </ul>
-  <h4>Extra columns</h4>
-  <ul>
-   <li><code>⌀ Row-average column</code> — the mean of the measurements in each row.</li>
-   <li><code>🏷 Row-name column</code> — lets you label rows (for convenience only, does not affect calculations).</li>
-  </ul>
-  <h4>Column colours</h4>
-  <p>Plain column — measurements (DATA). <span class="gtag v">Purple</span> — formula result. <span class="gtag a">Amber</span> — absolute error Δ. <span class="gtag g">Green</span> — relative error ε%. <span class="gtag t">Teal</span> — row average. Below the table the <b>mean</b> of every column is shown.</p>
-  <h4>Keyboard</h4>
-  <p>On a computer move between cells with <code>↑ ↓ ← →</code>. On a phone, tapping a cell opens a number keypad at the bottom (with arrows and a <code>Done</code> button).</p>`},
- {id:'g-const', title:"3. Constants", html:`
-  <p>Enter physical constants once, then use them <b>by name</b> in formulas.</p>
-  <ol>
-   <li>In “Constant name” type a name (a Latin or Greek letter, e.g. <code>g</code>, <code>h</code>, <code>\\pi</code>).</li>
-   <li>In “Value” type a number or expression: <code>9.81</code>, <code>6.626e-34</code>, <code>3*10^8</code>. You may use earlier constants: <code>h*c</code>.</li>
-   <li>Optional: put a power in “Power ×10ⁿ” (e.g. <code>-34</code> with value <code>6.626</code>).</li>
-   <li>Press <code>Add constant</code>.</li>
-  </ol>
-  <div class="gwarn"><b>Note:</b> π and e are <b>not predefined</b>. Define them yourself: name <code>π</code> (or type <code>\\pi</code> — it becomes π), value <code>3.14159265</code>.</div>
-  <p>A constant's name must not equal a column name or a function name (sin, cos, ...).</p>`},
- {id:'g-formula', title:"4. Formulas", html:`
-  <h4>Basic rules</h4>
-  <ul>
-   <li>Operations: <code>+</code> <code>-</code> <code>*</code> (multiply) <code>/</code> (divide) <code>^</code> (power) <code>%</code> (remainder) and parentheses <code>( )</code>.</li>
-   <li>Functions: <code>sin cos tan asin acos atan sqrt abs exp ln log10 floor ceil round</code>. Trigonometric functions take angles in <b>radians</b>.</li>
-   <li>Variables are the <b>column names</b> (e.g. <code>n1</code>, <code>t</code>) and the constants you defined. Write a name exactly as in the header (case matters).</li>
-   <li>A comma also works as the decimal separator. For very small/large numbers you can write <code>6.626e-34</code>.</li>
-   <li>Greek letters: <code>\\mu</code>, <code>\\lambda</code>, <code>\\alpha</code> automatically become μ, λ, α; or pick from the “αβγ” palette.</li>
-   <li>Helpers: the buttons under the formula box insert column names, constants and operators with one tap. On a phone the <code>🔣123</code> button opens a symbol keyboard.</li>
-  </ul>
-  <h4>Examples</h4>
-  <div class="gex"><b>Speed:</b> <code>s/t</code> &nbsp; | &nbsp; <b>Free-fall acceleration:</b> <code>4*π^2*l/T^2</code> &nbsp; | &nbsp; <b>Energy:</b> <code>m*v^2/2</code> &nbsp; | &nbsp; <b>Root:</b> <code>sqrt(2*g*h)</code></div>
-  <h4>“Calculate errors” switch</h4>
-  <p>When on, <b>Δ</b> (absolute) and <b>ε%</b> (relative) error columns are added together with the formula column: Δᵢ = |xᵢ − x̄|, εᵢ = Δᵢ / x̄ · 100%.</p>
-
-  <h4>Indexed variables: n1[5]</h4>
-  <p>If you write a <b>row number</b> in square brackets after a column name, the formula takes <b>one value of that column from that row</b> (counting from 1).</p>
-  <ul>
-   <li><code>n1[5]*n2</code> — the <b>5th element</b> of column n1 is multiplied by n2 in every row.</li>
-   <li><code>(n2[5]-n2[1])/(n1[5]-n1[1])</code> — the slope from the first and fifth points.</li>
-   <li>The index must be from 1 to the number of table rows, otherwise an error message appears. If the indicated cell is empty, no result is computed.</li>
-  </ul>
-
-  <h4>Only indexed variables and constants — a constant is added, not a column</h4>
-  <p>If the formula contains <b>no plain column name at all</b>, only indexed variables (<code>n1[5]</code>) and constants, the result is <b>a single number</b>. So no column is created: the number is added to the <b>“Constants”</b> block under the name you gave and can be used in later formulas.</p>
-  <div class="gex">Example: name <code>k</code>, formula <code>(n2[5]-n2[1])/(n1[5]-n1[1])</code> → no column is added; the constant <code>k</code> appears.</div>
-  <ul>
-   <li>If the formula contains <b>at least one plain column name</b> (without an index, e.g. <code>n2</code>), the values differ from row to row, so a <b>separate column</b> is added.</li>
-   <li>Such a constant <b>stays linked to the table</b>: change a cell and the constant updates automatically.</li>
-   <li>The constant's name must start with a Latin or Greek letter and must not duplicate column or function names.</li>
-  </ul>`},
- {id:'g-stat', title:"5. Calculating errors", html:`
-  <h4>Mean and errors (in the table)</h4>
-  <p>Mean: x̄ = Σxᵢ/n. For formula columns, in each row the absolute Δxᵢ = |xᵢ − x̄| and relative εᵢ = Δxᵢ/x̄·100% errors are computed.</p>
-  <h4>The “Root-mean-square and theoretical error” block</h4>
-  <ol>
-   <li>Select a column from the list.</li>
-   <li>If you have a reference (theoretical) value, type it into “Reference value” (with a ×10ⁿ power if needed).</li>
-   <li>Press <code>Calculate</code>.</li>
-  </ol>
-  <p>Result: number of measurements <b>n</b>, mean <b>x̄</b>, root-mean-square error <b>S = √(Σ(xᵢ − x̄)² / n)</b>. With a reference value: <b>Δ = |x₀ − x̄|</b> and <b>ε% = |x₀ − x̄| / |x₀| · 100%</b>.</p>`},
- {id:'g-chart', title:"6. Chart and best fit", html:`
-  <h4>Plotting</h4>
-  <ol>
-   <li>Choose <b>different</b> columns for the “X axis” and “Y axis” (at least 2 complete points are needed).</li>
-   <li>Press <code>Plot chart</code>.</li>
-  </ol>
-  <h4>Best Fit</h4>
-  <p>With Best Fit on, choose the fit type: linear, quadratic, cubic, power, exponential, logarithmic, square root, or <b>Automatic</b> (picks the best one, accounting for the number of parameters). The equation and <b>R²</b> are shown below the chart. With Best Fit off only the points are drawn.</p>
-  <h4>Your own formula</h4>
-  <ul>
-   <li>Choose “✏️ Enter manually” and type a formula, e.g. <code>a + b*x + c*x^2</code> or <code>a*exp(-b*x)</code>.</li>
-   <li>The independent variable is always <b>x</b>. Any other letter (a, b, k, y_0, α ...) is a <b>parameter the app finds by itself</b>.</li>
-   <li>Constants (π, e ...) work only if you defined them in the “Constants” block. For e<sup>x</sup> write <code>exp(x)</code>.</li>
-   <li>The fitted parameter values are shown in the legend.</li>
-   <li>If parameters depend on each other (e.g. two constant terms), a warning appears: the curve is right, but do not interpret the parameters separately.</li>
-  </ul>
-  <h4>Extra options</h4>
-  <ul>
-   <li><b>Connect points with a smooth line</b> — draws a smooth line through the points (independent of Best Fit).</li>
-   <li><b>Add a second relation to this chart</b> — draws two relations (X₂–Y₂) on one chart; colors and sizes of both are set in “Chart look” by choosing “1st / 2nd relation”.</li>
-   <li><b>Show legend</b> — turns the legend on or off.</li>
-  </ul>`},
- {id:'g-edit', title:"7. Editing text on the chart", html:`
-  <p>Click the <b>title</b>, the <b>X/Y axis names</b> or the <b>legend text</b> on the chart to open the editor. While you type, a <b>ready-made preview</b> (with fractions, powers, subscripts) is shown right above. Enter — save, Esc — cancel, an empty field restores the default text.</p>
-  <h4>Notation</h4>
-  <table class="gtab">
-   <tr><th>You type</th><th>You get</th></tr>
-   <tr><td><code>m^2</code></td><td>m<sup>2</sup> (power)</td></tr>
-   <tr><td><code>T_1</code></td><td>T<sub>1</sub> (subscript)</td></tr>
-   <tr><td><code>1/4</code>, <code>a/b</code></td><td>a fraction (numerator over denominator)</td></tr>
-   <tr><td><code>\\mu</code>, <code>\\lambda</code></td><td>μ, λ (Greek letters)</td></tr>
-   <tr><td><code>x^(n+1)</code></td><td>a power in parentheses</td></tr>
-  </table>
-  <h4>Axis name and unit</h4>
-  <p>The unit is written not in parentheses but after the name, separated by a <b>comma</b>: <code>T, s</code>. To avoid repeating the power of ten under every number, put it in the name: <code>T, 10^-6 s</code> — the axis numbers are then shown divided by 10<sup>-6</sup>. If no power is given, the app picks one itself for very small or large numbers.</p>
-  <h4>Dragging the legend</h4>
-  <p>Grab the legend box (mouse or finger) and move it anywhere on the chart. Clicking a legend row <b>without moving</b> opens its text for editing.</p>
-  <h4>Saving as an image</h4>
-  <p>The <code>Save chart as image</code> button saves the chart as a high-quality PNG.</p>`},
- {id:'g-excel', title:"8. Saving to Excel", html:`
-  <p><code>Save Excel file</code> saves the table (.xlsx): all columns, the <b>mean</b> row, the <b>root-mean-square error</b> row, the latest “Calculate” result (with the theoretical error), the list of formulas and the constants. If the file does not download, check your internet connection and try again (the Excel library is loaded from the internet).</p>`},
- {id:'g-example', title:"9. Full example: finding g with a pendulum", html:`
-  <p>Goal: from the length <b>l</b> of a simple pendulum and the time <b>t</b> of 20 oscillations, find the free-fall acceleration <b>g</b> and its error.</p>
-  <ol>
-   <li><b>Table:</b> build 5 rows and 2 columns. Rename the headers to <code>l</code> (unit: m) and <code>t</code> (unit: s). Enter the measurements.</li>
-   <li><b>Constant:</b> name <code>\\pi</code>, value <code>3.14159265</code> → <code>Add constant</code>.</li>
-   <li><b>Period:</b> “Calculate errors” off. Name <code>T</code>, formula <code>t/20</code> → add.</li>
-   <li><b>g:</b> “Calculate errors” on. Name <code>g</code>, formula <code>4*π^2*l/T^2</code> → add. Columns g, Δg and ε% appear.</li>
-   <li><b>Error:</b> in the “Root-mean-square...” block select <code>g</code>, enter <code>9.81</code> as the reference value → <code>Calculate</code>.</li>
-   <li><b>Chart:</b> add a column <code>T2</code> (formula <code>T^2</code>), X = <code>l</code>, Y = <code>T2</code>, Best Fit = Linear. The slope is <b>b = 4π²/g</b>.</li>
-   <li><b>Slope via indices:</b> name <code>k</code>, formula <code>(T2[5]-T2[1])/(l[5]-l[1])</code> → a constant <code>k</code> is added, not a column. To recompute <code>g</code>: name <code>g2</code>, formula <code>4*π^2/k</code> (again a constant is added).</li>
-   <li><b>Saving:</b> save the chart as an image and the table to Excel.</li>
-  </ol>`},
- {id:'g-faq', title:"10. Frequently asked questions", html:`
-  <ul>
-   <li><b>“Unknown variable” error.</b> The name is not written as in the header (case!) or the constant is not defined yet. Define π and e yourself.</li>
-   <li><b>Formula result “—”.</b> A cell of the column is empty, division by zero, or a function outside its domain (e.g. sqrt of a negative, ln(0)).</li>
-   <li><b>Sine/cosine look wrong.</b> Angles must be in radians. Degrees to radians: <code>angle*π/180</code>.</li>
-   <li><b>Why was a constant added instead of a column?</b> The formula has only indexed variables (<code>n1[5]</code>) and constants — the result is one number. If you need a column, include a plain column name in the formula.</li>
-   <li><b>Index error.</b> <code>n1[7]</code> was written but the table has 5 rows. The index goes from 1 to the number of rows.</li>
-   <li><b>My own fit does not work.</b> Every letter except x is a parameter; you need more points than parameters.</li>
-   <li><b>Chart text does not look nice.</b> Use <code>^</code> for powers, <code>_</code> for subscripts, <code>/</code> for fractions; watch the live preview in the editor.</li>
-   <li><b>Do not lose your data.</b> Refreshing the page clears the table — save to Excel first.</li>
-  </ul>`}
- ]}
-};
+const GUIDE = {"uz": {"title": "Mukammal qöllanma", "intro": "Bu qöllanmani öqib çiqsangiz, dasturdan töliq foydalana olasiz. Yuqoridagi bölimlardan birini tanlang yoki pastga siljitib öqing.", "sections": [{"id": "g-overview", "title": "1. Dastur qanday tuzilgan", "html": "\n<p>Yuqoridagi paneldan to'rtta oynaga öting:</p>\n<ul>\n <li><b>🧪 Asosiy</b> — özgarmaslar, jadval, formulalar, xatolik hisobi, Excel bilan işlaş.</li>\n <li><b>📈 Grafik</b> — jadval ma'lumotlaridan grafiklar, best fit, ixtiyoriy funksiyalar.</li>\n <li><b>📝 Hisobot</b> — jadval, grafik va formulalardan tayyor hisobot yozişi (Word / Excelga saqlanadi).</li>\n <li><b>📖 Qöllanma</b> — şu sahifa.</li>\n</ul>\n<p>Til (Özbekça / Русский / English) yuqori ong burçakdagi bayroq orqali almaşadi. Dastur kompyuterda ham, telefonda ham işlaydi.</p>\n<div class=\"gwarn\"><b>Muhim:</b> sahifani yangilasangiz (reload) kiritilgan ma'lumotlar yöqoladi. Işni tez-tez <b>Excelga saqlab</b> turing — keyin «Excel fayldan yuklaş» bilan qaytarasiz.</div>\n<h4>Bir neçta jadval</h4>\n<p>«Ma'lumotlar jadvali» ustidagi tablar — alohida jadvallar. Tabni bosib almaştirasiz, <b>ikki marta bosib</b> nomini özgartirasiz, <code>✕</code> bilan öçirasiz, <code>➕ Yangi jadval qöşiş</code> bilan yangisini qöşasiz. Formulada boşqa jadval ustunlarini ham işlatiş mumkin.</p>"}, {"id": "g-quick", "title": "2. Tez boşlaş (5 qadam)", "html": "\n  <ol>\n   <li><b>Jadval yaratiş.</b> «Jadvalni sozlaş» bandida qatorlar (ölçovlar) va ustunlar (kattaliklar) sonini kiriting va <code>Jadval yaratiş</code> ni bosing.</li>\n   <li><b>Ma'lumot kiritiş.</b> Katakka ölçov natijasini yozing (kasr uçun nuqta yoki vergul). Ustun nomini özgartiriş uçun sarlavhani bosing.</li>\n   <li><b>Formula qöşiş.</b> «Formula qöşiş» bandida yangi ustun nomi va formulani yozing (masalan <code>(n1-n2)/t</code>) va <code>Formula qöşiş</code> ni bosing.</li>\n   <li><b>Xatolikni hisoblaş.</b> Formula qöşayotganda «Xatoliklarni hisoblaş» ni yoqing yoki «Örtaça kvadratik va nazariy xatolik» bandidan foydalaning.</li>\n   <li><b>Grafik va saqlaş.</b> «Boğlaniş grafigi» bandida X va Y ustunlarini tanlab <code>Grafik çiziş</code> ni bosing, keyin rasm yoki Excel fayl sifatida saqlang.</li>\n  </ol>"}, {"id": "g-table", "title": "3. Jadval bilan işlaş", "html": "\n<h4>Ma'lumot kiritiş</h4>\n<ul>\n <li>Katakka ölçov natijasini yozing (onlik kasr uçun nuqta yoki vergul). Enter / <code>↑ ↓ ← →</code> bilan katakdan katakka öting. Telefonda katakni bossangiz pastda raqamli klaviatura çiqadi (<code>Tayyor</code> — yopiş).</li>\n <li><b>Ro'yxatni qöyiş:</b> katakka <code>0.1, 0.2, 0.3</code> yoki Excel'dan nusxa olingan ustun/jadvalni qöysangiz, qiymatlar özi qatorlarga joylaşadi.</li>\n</ul>\n<h4>Qator va ustun qöşiş</h4>\n<ul>\n <li><b>Qator yoki ustun orasiga «＋» bilan:</b> siçqonçani <b>ikki qator orasidagi çegaraga</b> olib boring (telefonda barmoqni çegara yaqiniga tekkizing) — kiçkina <code>＋</code> tugma çiqadi, ko'k çiziq esa qöşiladigan joyni körsatadi. <code>＋</code> ni bossangiz, şu joyga <b>bitta böş qator</b> qöşiladi. Ikki <b>ustun</b> orasiga olib borilsa ham xuddi şunday — böş ustun qöşiladi. Jadvalning boşida va oxirida ham qöşiş mumkin.</li>\n <li><code>➕ Qator</code> va <code>➕ Ustun</code> tugmalari yangi qator/ustunni jadval <b>oxiriga</b> qöşadi.</li>\n <li>Formula ustuni va uning Δ, ε% ustunlari orasiga yangi ustun qöşilmaydi — u bütun guruhdan keyin qöşiladi.</li>\n</ul>\n<h4>Qator yoki ustunni töliq belgilaş (Excel kabi)</h4>\n<ul>\n <li><b>Qatorni belgilaş:</b> qator raqamini (1, 2, 3 ...) bosing. <b>Ustunni belgilaş:</b> ustun sarlavhasidagi rangli belgini (<span class=\"gtag\">DATA</span>) bosing. <b>Butun jadval:</b> sol yuqori «T/r» katagini bosing.</li>\n <li><code>Shift</code> + bosiş — bir neçta ketma-ket qator yoki ustunni belgilaydi (telefonda belgilangandan keyin <code>＋1</code> tugmasi bilan bittadan kengaytiriş mumkin). Yana bir marta bossangiz belgi olinadi.</li>\n <li>Belgilanganda jadval ostida <b>amallar paneli</b> çiqadi: <code>📋 Nusxa oliş</code>, <code>📑 Sarlavha bilan nusxa oliş</code>, yuqoriga/pastga qator yoki çapga/ongga ustun qöşiş, <code>🧹 Kataklarni tozalaş</code>, <code>🗑 Öçiriş</code>, <code>✕ Bekor qiliş</code>.</li>\n <li>Klaviatura: <code>Ctrl+C</code> — nusxa (Excel, Word va boşqa dasturlarga qöyiş mumkin), <code>Ctrl+X</code> — kesiş, <code>Ctrl+V</code> — belgilangan joydan boşlab qöyiş, <code>Delete</code> — kataklarni tozalaş, <code>Esc</code> — belgini olib taşlaş.</li>\n <li>Formula (binafşa), xatolik (sariq/yaşil) va örtaça ustunlarining qiymatlari ham nusxa olinadi; lekin tozalaş va qöyiş faqat qölda kiritiladigan <b>DATA</b> kataklarga ta'sir qiladi.</li>\n</ul>\n<h4>Öçiriş</h4>\n<ul>\n <li>Ustun sarlavhasidagi <code>✕</code> — ustunni öçiradi (formula ustunini öçirsangiz, uning Δ va ε% ustunlari ham öçadi). Qator raqami yonidagi <code>✕</code> — qatorni öçiradi.</li>\n <li><code>Jadval yaratiş</code> tugmasi <b>yangi jadval</b> qöşadi — oldingi jadvallar öçmaydi (faqat hali hec narsa kiritilmagan böş jadval almaşadi).</li>\n</ul>\n<h4>Ustun sarlavhasi</h4>\n<ul>\n <li><b>Nomi:</b> sarlavhani bosib özgartiring. Bu nom formulalarda özgaruvçi sifatida işlatiladi; nomni keyin özgartirsangiz, formulalar <b>avtomatik yangilanadi</b>.</li>\n <li><b>×10 maydoni:</b> ustundagi barça sonlarni 10 ning darajasiga köpaytiradi (nanometr uçun <code>-9</code>). Böş qoldirsangiz özgarmaydi.</li>\n <li><b>Birlik maydoni:</b> ustun birligi (<code>m/s</code>, <code>V</code>). U grafik öqi nomida çiqadi.</li>\n</ul>\n<h4>Qöşimça ustunlar</h4>\n<ul>\n <li><code>⌀ Qator örtaçasi ustuni</code> — har bir qatordagi ölçovlarning örtaçasi.</li>\n <li><code>🏷 Qator nomi ustuni</code> — qatorlarga nom berişga imkon beradi (hisobga ta'sir qilmaydi).</li>\n</ul>\n<h4>Ustun ranglari</h4>\n<p>Oddiy ustun — ölçov (<span class=\"gtag\">DATA</span>). <span class=\"gtag v\">Binafşa</span> — formula natijasi. <span class=\"gtag a\">Sariq</span> — absolyut xatolik Δ. <span class=\"gtag g\">Yaşil</span> — nisbiy xatolik ε%. <span class=\"gtag t\">Zangori</span> — qator örtaçasi. Jadval ostida har bir ustun uçun <b>örtaça</b> körsatiladi.</p>"}, {"id": "g-const", "title": "4. Özgarmas kattaliklar", "html": "\n  <p>Fizik doimiylarni bir marta kiriting, keyin formulalarda <b>nomi bilan</b> işlating.</p>\n  <ol>\n   <li>«Özgarmas nomi» ga nom yozing (lotin yoki yunon harfi, masalan <code>g</code>, <code>h</code>, <code>\\pi</code>).</li>\n   <li>«Qiymati» ga son yoki ifoda yozing: <code>9.81</code>, <code>6.626e-34</code>, <code>3*10^8</code>. Oldin kiritilgan özgarmaslardan ham foydalaniş mumkin: <code>h*c</code>.</li>\n   <li>Ixtiyoriy: «Daraja ×10ⁿ» maydoniga daraja yozing (masalan <code>-34</code> va qiymatga <code>6.626</code>).</li>\n   <li><code>Özgarmas qöşiş</code> ni bosing.</li>\n  </ol>\n  <div class=\"gwarn\"><b>Diqqat:</b> π va e dasturda <b>oldindan berilmagan</b>. Kerak bölsa özingiz kiriting: nomi <code>π</code> (yoki <code>\\pi</code> deb yozing — u avtomatik π ga aylanadi), qiymati <code>3.14159265</code>.</div>\n  <p>Özgarmas nomi ustun nomi yoki funksiya nomi (sin, cos, ...) bilan bir xil bölmasligi kerak.</p>"}, {"id": "g-formula", "title": "5. Formulalar", "html": "\n  <h4>Formula yozişning asosiy qoidalari</h4>\n  <ul>\n   <li>Amallar: <code>+</code> <code>-</code> <code>*</code> (köpaytiriş) <code>/</code> (böliş) <code>^</code> (daraja) <code>%</code> (qoldiq) va qavslar <code>( )</code>.</li>\n   <li>Funksiyalar: <code>sin cos tan asin acos atan sqrt abs exp ln log10 floor ceil round</code>. Trigonometrik funksiyalarda burçak <b>radianda</b> beriladi.</li>\n   <li>Özgaruvçilar — jadvaldagi <b>ustun nomlari</b> (masalan <code>n1</code>, <code>t</code>) va özingiz kiritgan özgarmaslar. Nomni sarlavhadagidek aynan (katta-kiçik harf bilan) yozing.</li>\n   <li>Vergul ham nuqta kabi onlik ajratgiç hisoblanadi. Kiçik/katta sonlar uçun <code>6.626e-34</code> yozişi mumkin.</li>\n   <li>Yunon harflari: <code>\\mu</code>, <code>\\lambda</code>, <code>\\alpha</code> yozsangiz avtomatik μ, λ, α bölib qoladi; yoki «αβγ» palitrasidan tanlang.</li>\n   <li>Kiritişda yordam: formula maydoni ostidagi tugmalar ustun nomlari, özgarmaslar va amallarni bir bosişda qöyadi. Telefonda <code>🔣123</code> tugmasi belgilar klaviaturasini oçadi.</li>\n  </ul>\n  <h4>Misollar</h4>\n  <div class=\"gex\"><b>Tezlik:</b> <code>s/t</code> &nbsp; | &nbsp; <b>Erkin tuşiş tezlanişi:</b> <code>4*π^2*l/T^2</code> &nbsp; | &nbsp; <b>Energiya:</b> <code>m*v^2/2</code> &nbsp; | &nbsp; <b>Ildiz:</b> <code>sqrt(2*g*h)</code></div>\n  <h4>Xatoliklarni hisoblaş tugmasi</h4>\n  <p>Yoqilgan bölsa, formula ustuni bilan birga <b>Δ</b> (absolyut) va <b>ε%</b> (nisbiy) xatolik ustunlari ham qöşiladi. Hisoblaş usuli: Δᵢ = |xᵢ − x̄|, εᵢ = Δᵢ / x̄ · 100%.</p>\n\n  <h4>Indeksli özgaruvçilar: n1[5]</h4>\n  <p>Ustun nomidan keyin kvadrat qavsda <b>qator raqamini</b> yozsangiz, formula öşa ustunning <b>öşa qatoridagi bitta qiymatini</b> oladi (hisoblaş 1 dan boşlanadi).</p>\n  <ul>\n   <li><code>n1[5]*n2</code> — n1 ustunining <b>5-elementi</b> har bir qatordagi n2 ga köpaytiriladi.</li>\n   <li><code>(n2[5]-n2[1])/(n1[5]-n1[1])</code> — birinçi va beşinçi nuqtadan çiqarilgan qiyalik.</li>\n   <li>Indeks 1 dan jadvaldagi qatorlar sonigacha bölişi kerak, aks holda xato xabari çiqadi. Indeks körsatgan katak böş bölsa natija hisoblanmaydi.</li>\n  </ul>\n\n  <h4>Faqat indeksli özgaruvçi va özgarmaslar bölsa — ustun emas, özgarmas qöşiladi</h4>\n  <p>Agar formulada <b>hesç bir oddiy ustun nomi qatnaşmasa</b>, faqat indeksli özgaruvçilar (<code>n1[5]</code>) va özgarmaslar bölsa, natija <b>bitta son</b> bölada. Şuning uçun bunday formula uçun ustun yaratilmaydi: son <b>«Özgarmas kattaliklar» bandiga</b> özingiz bergan nom bilan qöşiladi va keyingi formulalarda ishlatiş mumkin.</p>\n  <div class=\"gex\">Misol: nomi <code>k</code>, formula <code>(n2[5]-n2[1])/(n1[5]-n1[1])</code> → ustun qöşilmaydi, <code>k</code> özgarmasi paydo bölada.</div>\n  <ul>\n   <li>Formulada <b>kamida bitta oddiy ustun nomi</b> (indekssiz, masalan <code>n2</code>) bölsa, qiymat har bir qatorda har xil bölgani uçun <b>alohida ustun</b> qöşiladi.</li>\n   <li>Özgarmas jadval ma'lumotlariga <b>bog'liq qoladi</b>: katakni özgartirsangiz, özgarmas qiymati ham avtomatik yangilanadi.</li>\n   <li>Özgarmas nomi lotin yoki yunon harfi bilan boşlanişi va ustun/funksiya nomlari bilan takrorlanmasligi kerak.</li>\n  </ul>"}, {"id": "g-stat", "title": "6. Xatolikni hisoblaş", "html": "\n  <h4>Örtaça va xatoliklar (jadvalda)</h4>\n  <p>Örtaça: x̄ = Σxᵢ/n. Formula ustunlari uçun har bir qatorda absolyut Δxᵢ = |xᵢ − x̄| va nisbiy εᵢ = Δxᵢ/x̄·100% hisoblanadi.</p>\n  <h4>«Örtaça kvadratik va nazariy xatolik» bandi</h4>\n  <ol>\n   <li>Ro'yxatdan ustunni tanlang.</li>\n   <li>Agar adabiyotdagi (nazariy) qiymat bölsa, uni «Nazariy qiymat» ga yozing (kerak bölsa ×10ⁿ darajasi bilan).</li>\n   <li><code>Hisoblaş</code> ni bosing.</li>\n  </ol>\n  <p>Natija: ölçovlar soni <b>n</b>, örtaça <b>x̄</b>, örtaça kvadratik xatolik <b>S = √(Σ(xᵢ − x̄)² / n)</b>. Nazariy qiymat kiritilsa: <b>Δ = |x₀ − x̄|</b> va <b>ε% = |x₀ − x̄| / |x₀| · 100%</b>.</p>"}, {"id": "g-chart", "title": "7. Grafik, best fit va funksiyalar", "html": "\n<h4>1. Birinçi grafikni çiziş</h4>\n<ol>\n <li><b>📈 Grafik</b> oynasini oçing.</li>\n <li>«Jadval» ro'yxatidan jadvalni, «X öqi» va «Y öqi» uçun <b>turli</b> ustunlarni tanlang (kamida 2 ta töliq nuqta kerak).</li>\n <li><code>Grafik çiziş</code> ni bosing. Jadvalda keyin özgariş bölsa, grafik özi yangilanadi.</li>\n</ol>\n<h4>2. Boğlanişlar (bir grafikda köp çiziq)</h4>\n<ul>\n <li>Har bir <b>boğlaniş</b> — bir juft ustun (X, Y). <code>➕ Boğlaniş qöşiş</code> bilan istalgança boğlaniş qöşing; tepadagi tablardan birini tanlasangiz, pastdagi hamma sozlama (ustunlar, best fit, silliq çiziq, nuqtalar, ranglar) <b>şu boğlaniş uçun</b> işlaydi. <code>✕</code> boğlanişni öçiradi.</li>\n <li><b>Har bir boğlaniş öz jadvalidan olinadi:</b> boğlanişni tanlab, «Jadval» ro'yxatidan boşqa jadvalni tanlang va X, Y ni şu jadvaldan belgilang. Şunday qilib <b>bitta grafikda turli jadvallardagi boğlanişlarni</b> birga çizişingiz mumkin.</li>\n</ul>\n<h4>3. Best Fit (eng mos çiziq)</h4>\n<p>Best Fit yoqilganda turini tanlaysiz: çiziqli, kvadratik, kubik, darajali, eksponensial, logarifmik, kvadrat ildiz yoki <b>Avtomatik</b> (parametrlar sonini hisobga olib eng mosini özi tanlaydi). Grafik ostida tenglama va <b>R²</b> körsatiladi. Öçiq bölsa faqat nuqtalar çiziladi.</p>\n<h4>4. Qölda kiritilgan best fit formulasi</h4>\n<ul>\n <li>«✏️ Qölda kiritiş» ni tanlab formulani yozing: <code>a + b*x + c*x^2</code>, <code>a*exp(-b*x)</code>.</li>\n <li>Mustaqil özgaruvçi doim <b>x</b>. Boşqa har qanday harf (a, b, k, y_0, α ...) — dastur <b>özi topadigan parametr</b>. Parametrlardan köp nuqta kerak.</li>\n <li>Özgarmaslar (π, e ...) faqat «Özgarmas kattaliklar» bandida kiritilgan bölsa işlaydi. e<sup>x</sup> uçun <code>exp(x)</code>.</li>\n</ul>\n<h4>5. Ixtiyoriy funksiyani çiziş (y = f(x))</h4>\n<p>Grafik oynasida <b>ƒ Funksiya çiziş</b> bandi bor. Bu jadvaldan emas, özingiz yozgan formuladan çiziladigan egri çiziq.</p>\n<ol>\n <li><code>➕ Funksiya qöşiş</code> ni bosing.</li>\n <li><code>y =</code> maydoniga funksiyani yozing, masalan <code>sin(x)</code>, <code>2*x+1</code>, <code>exp(-x)</code>, <code>x^2/3</code>. Özgaruvçi doim <b>x</b>. Kiritgan özgarmaslaringizni ham işlatsa bölada.</li>\n <li>Funksiya grafik çizilgan <b>x oraliğida</b> (öqdagi çap va ong çegara) çiziladi — yozayotganda grafik darhol yangilanadi.</li>\n <li>Rangni özgartiriş — rang katagi; vaqtincha yaşiriş — chap tomondagi belgi; öçiriş — <code>✕</code>. Funksiya sonida çegara yöq: <b>istalgança funksiya</b> qöşing, har biriga öz rangi beriladi. Çiziq qalinligi 2.0.</li>\n <li>Funksiya legendda <code>y = ...</code> kabi çiqadi (legend satrini bosib matnini özgartiriş mumkin).</li>\n <li>Formulada xato bölsa (noma'lum harf, yopilmagan qavs) maydon ostida qizil xabar çiqadi.</li>\n</ol>\n<div class=\"gex\">Misol: tajriba nuqtalari va nazariy egri çiziqni birga körsatiş uçun funksiya sifatida <code>4*π^2*x/g0</code> yozing (π va g0 ni oldin «Özgarmas kattaliklar» ga kiriting).</div>\n<h4>6. Nuqta va çiziq sozlamalari</h4>\n<ul>\n <li>Standart: <b>nuqta hajmi 2.2</b>, <b>çiziq qalinligi 2.0</b> (har bir yangi boğlaniş uçun). Kerak bölsa sürgi bilan özgartiring; <code>Boşlanğiç körinişga qaytariş</code> yana 2.2 / 2.0 qiladi.</li>\n <li>Nuqtalarni körsatiş / yaşiriş, har 2-, 3-... nuqtani körsatiş, <b>Grafikda nuqta tanlaş</b>, <b>Maksimumlar / Minimumlar</b>, ranglar, silliq çiziq (silliqlik darajasi bilan) — hammasi tanlangan boğlaniş uçun.</li>\n <li><b>Qöşimça nuqtalar:</b> X qiymatini yozing yoki <code>Çiziqda nuqta qöyiş</code> ni yoqib grafikka bosing — şu X dagi Y çiziqdan avtomatik topiladi.</li>\n <li><b>Legend:</b> yoqiş/öçiriş, sudrab köçiriş, burçakdagi tutqiç bilan ölçamini özgartiriş, qatorni bosib matnini tahrirlaş, qatordagi <code>✕</code> bilan yaşiriş va «Legendni qaytariş» tugmasi.</li>\n <li><b>Katak qadami</b> (X va Y) va <b>grafik shakli</b> (standart, keng, kvadrat, qölda ölçam) «Umumiy sozlamalar»da.</li>\n</ul>\n<h4>7. Qiymatni körib turiş</h4>\n<p>Grafik ustiga siçqonçani (telefonda barmoqni) olib borsangiz, şu joyda turgan <b>eng yaqin çiziqning</b> (boğlaniş yoki funksiya) X va Y qiymati körsatiladi; nuqtaga yaqin bölsa — nuqtaning özi. Bu <b>har bir grafikda</b> bir xil işlaydi.</p>\n<h4>8. Bir neçta grafik va grafikni öçiriş</h4>\n<ul>\n <li>Grafik oynasi tepasidagi tablarda <code>➕ Yangi grafik qöşiş</code> yangi grafik qöşadi; tabni ikki marta bossangiz nomini özgartira olasiz. Har bir grafikning öz boğlanişlari, funksiyalari va sozlamalari bor.</li>\n <li><code>✕ Grafikni öçiriş</code> — grafikni öçiradi (tasdiq so'raladi). Agar bu <b>yagona</b> grafik bölsa, u öçib ketmaydi: sozlamalari tozalanib <b>böş grafik holatiga</b> qaytadi va yangidan boşlaşiz mumkin.</li>\n</ul>"}, {"id": "g-edit", "title": "8. Grafikdagi yozuvlarni tahrirlaş", "html": "\n  <p>Grafikdagi <b>sarlavha</b>, <b>X/Y öq nomlari</b> va <b>legend matni</b> ustiga bossangiz, tahrirlaş oynası öçadi. Yozayotganda tepada <b>tayyor körinişi</b> (kasr, daraja, indeks bilan) darhol körsatib turiladi. Enter — saqlaş, Esc — bekor qiliş, böş qoldirsangiz standart yozuv qaytadi.</p>\n  <h4>Yozuv belgilari</h4>\n  <table class=\"gtab\">\n   <tr><th>Yozasiz</th><th>Çiqadi</th></tr>\n   <tr><td><code>m^2</code></td><td>m<sup>2</sup> (daraja)</td></tr>\n   <tr><td><code>T_1</code></td><td>T<sub>1</sub> (indeks)</td></tr>\n   <tr><td><code>1/4</code>, <code>a/b</code></td><td>kasr körinişi (surat va maxraj)</td></tr>\n   <tr><td><code>\\mu</code>, <code>\\lambda</code></td><td>μ, λ (yunon harflari)</td></tr>\n   <tr><td><code>x^(n+1)</code></td><td>qavs içidagi daraja</td></tr>\n  </table>\n  <h4>Öq nomi va birlik</h4>\n  <p>Birlik qavs içiga emas, nomdan keyin <b>vergul</b> bilan yoziladi: <code>T, s</code>. Sonlar tagida 10 ning darajasi takrorlanmasligi uçun darajani nomga yozing: <code>T, 10^-6 s</code> — şunda öq sonlari 10<sup>-6</sup> ga bölinib körsatiladi. Daraja kiritilmasa, juda kiçik yoki katta sonlarda dastur darajani özi tanlaydi.</p>\n  <h4>Legendni sudraş</h4>\n  <p>Legend qutisini ushlab (siçqonça yoki barmoq bilan) grafikning istalgan joyiga olib qöying. Legend satrini <b>siljitmasdan bossangiz</b> uning matni tahrirlanadi.</p>\n  <h4>Rasm sifatida saqlaş</h4>\n  <p><code>Grafikni rasm sifatida saqlaş</code> tugmasi grafikni yuqori sifatli PNG rasm qilib saqlaydi.</p>"}, {"id": "g-report", "title": "9. Hisobot oynasi", "html": "\n<p><b>📝 Hisobot</b> oynasida xuddi böş varaqqa yozgandek hisobot tayyorlaysiz: sarlavha, matn, jadval, grafik va formulalar.</p>\n<ul>\n <li>Elementlar orasidagi <code>＋</code> orqali <b>Matn</b>, <b>Bölim nomi</b>, <b>Jadval</b>, <b>Grafik</b>, <b>Formula</b> va özgarmaslar bloklarini qöşasiz; bloklarni yuqori/pastga siljitiş va öçiriş mumkin.</li>\n <li>Jadval va grafiklar dasturdagi ma'lumotlardan <b>avtomatik</b> olinadi — jadval özgarsa, hisobotdagi nusxasi ham yangilanadi.</li>\n <li>Formulalar dastur formulalari kabi yoziladi (<code>/</code>, <code>^</code>, <code>_</code>, <code>sqrt(x)</code>, yunon harflari) yoki LaTeX bilan.</li>\n <li><code>Word (.docx) qilib saqlaş</code> — tayyor hujjat; <code>Excelga saqlaş (hisobot bilan)</code> — hisobot Excel fayl içida saqlanadi va fayl qayta yuklanganda öz joyida qoladi.</li>\n</ul>"}, {"id": "g-excel", "title": "10. Excelga saqlaş va yuklaş", "html": "\n<p><code>Excel faylni saqlaş</code> jadvalni (.xlsx) saqlaydi: barça ustunlar, <b>örtaça</b> qator, <b>örtaça kvadratik xatolik</b> qatori, oxirgi «Hisoblaş» natijasi, formulalar ro'yxati, özgarmaslar, grafiklar sozlamalari (boğlanişlar va funksiyalar bilan) va hisobot. Fayl yuklanmasa — internetni tekşirib qayta urining (Excel kutubxonasi internetdan yuklanadi).</p>\n<p><code>Excel fayldan yuklaş</code> — avval saqlangan faylni qaytaradi: jadvallar, formulalar, özgarmaslar, grafiklar va hisobot tiklanadi. Excelda özingiz qöşgan yangi ustun va qatorlar ham jadvalga qöşiladi.</p>\n<p>Qöşimça: formulada <code>Tr</code> — qator raqami (masalan <code>U_n = Tr*100</code>); formula ro'yxatidagi <code>✎ Tahrirlaş</code> va <code>⧉ Nusxalaş</code> tugmalari formulani özgartiradi yoki nusxalaydi.</p>"}, {"id": "g-example", "title": "11. Töliq misol: mayatnik bilan g ni aniqlaş", "html": "\n  <p>Maqsad: matematik mayatnik uzunligi <b>l</b> va 20 ta tebranişga ketgan vaqt <b>t</b> ölçovlaridan erkin tuşiş tezlanişi <b>g</b> va uning xatoligini topiş.</p>\n  <ol>\n   <li><b>Jadval:</b> 5 qator, 2 ustun yarating. Sarlavhalarni <code>l</code> (birlik: m) va <code>t</code> (birlik: s) deb özgartiring. Ölçovlarni kiriting.</li>\n   <li><b>Özgarmas:</b> nomi <code>\\pi</code>, qiymati <code>3.14159265</code> → <code>Özgarmas qöşiş</code>.</li>\n   <li><b>Davr:</b> «Xatoliklarni hisoblaş» öçiq. Nomi <code>T</code>, formula <code>t/20</code> → qöşiş.</li>\n   <li><b>g:</b> «Xatoliklarni hisoblaş» yoqiq. Nomi <code>g</code>, formula <code>4*π^2*l/T^2</code> → qöşiş. Jadvalda g, Δg va ε% ustunlari paydo bölada.</li>\n   <li><b>Xatolik:</b> «Örtaça kvadratik...» bandida <code>g</code> ni tanlab, nazariy qiymatga <code>9.81</code> yozing → <code>Hisoblaş</code>.</li>\n   <li><b>Grafik:</b> <code>T2</code> nomli ustun qöşing (formula <code>T^2</code>), X = <code>l</code>, Y = <code>T2</code>, Best Fit = Çiziqli. Qiyalik <b>b = 4π²/g</b> ga teng.</li>\n   <li><b>Indeks bilan qiyalik:</b> nomi <code>k</code>, formula <code>(T2[5]-T2[1])/(l[5]-l[1])</code> → ustun emas, <code>k</code> özgarmasi qöşiladi. Endi <code>g</code> ni qayta hisoblaş uçun formula: nomi <code>g2</code>, formula <code>4*π^2/k</code> (bunda ham ustun emas, özgarmas qöşiladi).</li>\n   <li><b>Saqlaş:</b> grafikni rasm, jadvalni Excel qilib saqlang.</li>\n  </ol>"}, {"id": "g-faq", "title": "12. Tez-tez uçraydigan savollar", "html": "\n  <ul>\n   <li><b>Qator/ustun orasiga «＋» çiqmayapti.</b> Siçqonçani aniq <b>çegara çiziği</b>ga (ikki katak tutaşgan joyga) olib boring; telefonda barmoqni çegara yaqiniga tekkizing. Katak içiga emas, çiziqning özi yonida turing.</li>\n   <li><b>Ustunni nusxalab bölmayapti.</b> Ustun sarlavhasidagi rangli <span class=\"gtag\">DATA</span> belgisini bosing (nomini emas — nom bosilsa tahrirlanadi), keyin <code>Ctrl+C</code> yoki <code>📋 Nusxa oliş</code>. Qator uçun qator raqamini bosing.</li>\n   <li><b>Grafik çizilmayapti: «Boşqa ustun tanlang».</b> X va Y ustunlari turlicha bölişi va kamida 2 ta töliq (sonli) nuqta bölişi kerak. Boğlaniş jadvalini ham tekşiring.</li>\n   <li><b>Funksiya grafikda körinmayapti.</b> Avval <code>Grafik çiziş</code> ni bosing; funksiya shu grafikning x oraliğida çiziladi. Qiymatlari Y öqi oraliğidan tashqarida bölsa, çiziq körinmaydi. Maydon ostidagi qizil xabarni tekşiring.</li>\n   <li><b>«Noma'lum özgaruvçi» xatosi.</b> Nom sarlavhadagidek yozilmagan (katta-kiçik harf!) yoki özgarmas hali kiritilmagan. π va e ni özingiz kiriting.</li>\n   <li><b>Formula natijasi «—».</b> Formuladagi ustunning katagi böş, nolga böliş yoki funksiya sohadan tashqarida (masalan sqrt(manfiy), ln(0)).</li>\n   <li><b>Sinus/kosinus noto'g'ri çiqyapti.</b> Burçak radianda bölişi kerak. Gradusni radianga aylantiriş: <code>burçak*π/180</code>.</li>\n   <li><b>Nega formula ustun emas, özgarmas bölib qöşildi?</b> Formulada faqat indeksli özgaruvçilar (<code>n1[5]</code>) va özgarmaslar bölgan — natija bitta son. Ustun kerak bölsa, formulaga oddiy ustun nomini qöşing.</li>\n   <li><b>Indeks xatosi.</b> <code>n1[7]</code> yozilgan, lekin jadvalda 5 qator bor. Indeks 1 dan qatorlar sonigaça bölişi kerak.</li>\n   <li><b>Qölda kiritilgan best fit mos kelmayapti.</b> Formulada x dan boşqa hamma harf parametr hisoblanadi; ular uçun yetarli nuqta kerak (nuqtalar soni parametrlar sonidan köp bölişi şart).</li>\n   <li><b>Grafik ustidagi yozuv çiroyli çiqmayapti.</b> Daraja uçun <code>^</code>, indeks uçun <code>_</code>, kasr uçun <code>/</code> işlating; tahrirlaş oynasidagi jonli körinişga qarang.</li>\n   <li><b>Ma'lumotlar yöqolmasin.</b> Brauzer sahifasini yangilasangiz jadval tozalanadi — avval Excelga saqlab qöying.</li>\n  </ul>"}]}, "ru": {"title": "Полное руководство", "intro": "Прочитав это руководство, вы сможете полностью пользоваться программой. Выберите раздел ниже или просто прокручивайте вниз.", "sections": [{"id": "g-overview", "title": "1. Как устроена программа", "html": "\n<p>В верхней панели четыре страницы:</p>\n<ul>\n <li><b>🧪 Основное</b> — постоянные, таблица, формулы, расчёт погрешностей, работа с Excel.</li>\n <li><b>📈 График</b> — графики по данным таблиц, best fit, произвольные функции.</li>\n <li><b>📝 Отчёт</b> — готовый отчёт из таблиц, графиков и формул (сохраняется в Word / Excel).</li>\n <li><b>📖 Руководство</b> — эта страница.</li>\n</ul>\n<p>Язык (Özbekça / Русский / English) переключается флагом в правом верхнем углу. Программа работает и на компьютере, и на телефоне.</p>\n<div class=\"gwarn\"><b>Важно:</b> при обновлении страницы введённые данные пропадают. Чаще <b>сохраняйте в Excel</b> — потом вернёте файл кнопкой «Загрузить из Excel».</div>\n<h4>Несколько таблиц</h4>\n<p>Вкладки над «Таблицей данных» — отдельные таблицы. Нажатие переключает, <b>двойное нажатие</b> переименовывает, <code>✕</code> удаляет, <code>➕</code> добавляет новую. В формулах можно использовать столбцы других таблиц.</p>"}, {"id": "g-quick", "title": "2. Быстрый старт (5 шагов)", "html": "\n  <ol>\n   <li><b>Создайте таблицу.</b> В блоке «Настройка таблицы» укажите число строк (измерений) и столбцов (величин) и нажмите <code>Создать таблицу</code>.</li>\n   <li><b>Введите данные.</b> Впишите результаты измерений в ячейки (десятичная точка или запятая). Чтобы переименовать столбец, нажмите на заголовок.</li>\n   <li><b>Добавьте формулу.</b> В блоке «Добавить формулу» введите имя нового столбца и формулу (например <code>(n1-n2)/t</code>) и нажмите <code>Добавить формулу</code>.</li>\n   <li><b>Рассчитайте погрешность.</b> Включите «Вычислять погрешности» при добавлении формулы или используйте блок «Средняя квадратичная и теоретическая погрешность».</li>\n   <li><b>График и сохранение.</b> В блоке графика выберите столбцы X и Y, нажмите <code>Построить график</code>, затем сохраните рисунок или файл Excel.</li>\n  </ol>"}, {"id": "g-table", "title": "3. Работа с таблицей", "html": "\n<h4>Ввод данных</h4>\n<ul>\n <li>Впишите результат измерения в ячейку (десятичная точка или запятая). Между ячейками — Enter / <code>↑ ↓ ← →</code>. На телефоне при нажатии на ячейку снизу появляется цифровая клавиатура (<code>Готово</code> — закрыть).</li>\n <li><b>Вставка списка:</b> вставьте в ячейку <code>0.1, 0.2, 0.3</code> или столбец/таблицу, скопированные из Excel — значения сами разложатся по строкам.</li>\n</ul>\n<h4>Добавление строк и столбцов</h4>\n<ul>\n <li><b>«＋» между строками или столбцами:</b> наведите мышь на <b>границу между двумя строками</b> (на телефоне коснитесь пальцем рядом с границей) — появится маленькая кнопка <code>＋</code>, а синяя линия покажет место вставки. Нажмите <code>＋</code> — сюда вставится <b>одна пустая строка</b>. Между двумя <b>столбцами</b> — так же, вставится пустой столбец. Можно вставлять и в начало, и в конец таблицы.</li>\n <li>Кнопки <code>➕ Строка</code> и <code>➕ Столбец</code> добавляют новую строку/столбец в <b>конец</b>.</li>\n <li>Между формульным столбцом и его Δ, ε% столбцами вставки нет — новый столбец встаёт после всей группы.</li>\n</ul>\n<h4>Выделение строки или столбца целиком (как в Excel)</h4>\n<ul>\n <li><b>Строка:</b> нажмите номер строки (1, 2, 3 ...). <b>Столбец:</b> нажмите цветной значок в заголовке (<span class=\"gtag\">DATA</span>). <b>Вся таблица:</b> ячейка «T/r» в левом верхнем углу.</li>\n <li><code>Shift</code> + клик выделяет несколько подряд идущих строк или столбцов (на телефоне — кнопка <code>＋1</code> расширяет по одному). Повторный клик снимает выделение.</li>\n <li>Под таблицей появляется <b>панель действий</b>: <code>📋 Копировать</code>, <code>📑 Копировать с заголовком</code>, вставка строки выше/ниже или столбца слева/справа, <code>🧹 Очистить ячейки</code>, <code>🗑 Удалить</code>, <code>✕ Снять выделение</code>.</li>\n <li>Клавиши: <code>Ctrl+C</code> — копировать (можно вставить в Excel, Word и др.), <code>Ctrl+X</code> — вырезать, <code>Ctrl+V</code> — вставить, начиная с выделенного места, <code>Delete</code> — очистить ячейки, <code>Esc</code> — снять выделение.</li>\n <li>Значения формульных (фиолетовых), погрешностных (жёлтых/зелёных) и средних столбцов тоже копируются; очистка и вставка действуют только на вводимые вручную ячейки <b>DATA</b>.</li>\n</ul>\n<h4>Удаление</h4>\n<ul>\n <li><code>✕</code> в заголовке столбца удаляет столбец (при удалении формульного столбца удаляются и его Δ, ε%). <code>✕</code> у номера строки удаляет строку.</li>\n <li>Кнопка <code>Создать таблицу</code> добавляет <b>новую таблицу</b> — прежние не удаляются (заменяется лишь совсем пустая).</li>\n</ul>\n<h4>Заголовок столбца</h4>\n<ul>\n <li><b>Имя:</b> нажмите на заголовок. Имя используется в формулах как переменная; при переименовании формулы <b>обновляются автоматически</b>.</li>\n <li><b>Поле ×10:</b> умножает все числа столбца на степень десяти (для нанометров <code>-9</code>). Пусто — без изменений.</li>\n <li><b>Поле единицы:</b> единица измерения (<code>m/s</code>, <code>V</code>), попадает в название оси графика.</li>\n</ul>\n<h4>Дополнительные столбцы</h4>\n<ul>\n <li><code>⌀ Столбец среднего по строке</code> — среднее измерений в каждой строке.</li>\n <li><code>🏷 Столбец названия строки</code> — подписи строк (на расчёт не влияют).</li>\n</ul>\n<h4>Цвета столбцов</h4>\n<p>Обычный — измерение (<span class=\"gtag\">DATA</span>). <span class=\"gtag v\">Фиолетовый</span> — результат формулы. <span class=\"gtag a\">Жёлтый</span> — абсолютная погрешность Δ. <span class=\"gtag g\">Зелёный</span> — относительная погрешность ε%. <span class=\"gtag t\">Бирюзовый</span> — среднее по строке. Под таблицей показано <b>среднее</b> каждого столбца.</p>"}, {"id": "g-const", "title": "4. Константы", "html": "\n  <p>Введите физические постоянные один раз, затем используйте их в формулах <b>по имени</b>.</p>\n  <ol>\n   <li>В «Имя константы» введите имя (латинская или греческая буква, например <code>g</code>, <code>h</code>, <code>\\pi</code>).</li>\n   <li>В «Значение» — число или выражение: <code>9.81</code>, <code>6.626e-34</code>, <code>3*10^8</code>. Можно использовать ранее заданные константы: <code>h*c</code>.</li>\n   <li>По желанию: в поле «Степень ×10ⁿ» укажите степень (например <code>-34</code>, а в значении <code>6.626</code>).</li>\n   <li>Нажмите <code>Добавить константу</code>.</li>\n  </ol>\n  <div class=\"gwarn\"><b>Внимание:</b> π и e в программе <b>не заданы заранее</b>. Введите их сами: имя <code>π</code> (или напишите <code>\\pi</code> — оно станет π), значение <code>3.14159265</code>.</div>\n  <p>Имя константы не должно совпадать с именем столбца или функции (sin, cos, ...).</p>"}, {"id": "g-formula", "title": "5. Формулы", "html": "\n  <h4>Основные правила</h4>\n  <ul>\n   <li>Операции: <code>+</code> <code>-</code> <code>*</code> (умножение) <code>/</code> (деление) <code>^</code> (степень) <code>%</code> (остаток) и скобки <code>( )</code>.</li>\n   <li>Функции: <code>sin cos tan asin acos atan sqrt abs exp ln log10 floor ceil round</code>. Углы в тригонометрических функциях задаются в <b>радианах</b>.</li>\n   <li>Переменные — <b>имена столбцов</b> (например <code>n1</code>, <code>t</code>) и заданные вами константы. Пишите имя точно как в заголовке (регистр важен).</li>\n   <li>Запятая тоже считается десятичным разделителем. Для очень малых/больших чисел можно писать <code>6.626e-34</code>.</li>\n   <li>Греческие буквы: <code>\\mu</code>, <code>\\lambda</code>, <code>\\alpha</code> автоматически превращаются в μ, λ, α; либо выберите из палитры «αβγ».</li>\n   <li>Подсказки: кнопки под полем формулы вставляют имена столбцов, константы и операции одним нажатием. На телефоне кнопка <code>🔣123</code> открывает клавиатуру символов.</li>\n  </ul>\n  <h4>Примеры</h4>\n  <div class=\"gex\"><b>Скорость:</b> <code>s/t</code> &nbsp; | &nbsp; <b>Ускорение свободного падения:</b> <code>4*π^2*l/T^2</code> &nbsp; | &nbsp; <b>Энергия:</b> <code>m*v^2/2</code> &nbsp; | &nbsp; <b>Корень:</b> <code>sqrt(2*g*h)</code></div>\n  <h4>Переключатель «Вычислять погрешности»</h4>\n  <p>Если включён, вместе со столбцом формулы добавляются столбцы <b>Δ</b> (абсолютная) и <b>ε%</b> (относительная погрешность): Δᵢ = |xᵢ − x̄|, εᵢ = Δᵢ / x̄ · 100%.</p>\n\n  <h4>Переменные с индексом: n1[5]</h4>\n  <p>Если после имени столбца в квадратных скобках написать <b>номер строки</b>, формула возьмёт <b>одно значение этого столбца из этой строки</b> (нумерация с 1).</p>\n  <ul>\n   <li><code>n1[5]*n2</code> — <b>5-й элемент</b> столбца n1 умножается на n2 в каждой строке.</li>\n   <li><code>(n2[5]-n2[1])/(n1[5]-n1[1])</code> — наклон по первой и пятой точкам.</li>\n   <li>Индекс должен быть от 1 до числа строк таблицы, иначе появится сообщение об ошибке. Если указанная ячейка пуста, результат не вычисляется.</li>\n  </ul>\n\n  <h4>Только индексные переменные и константы — добавляется константа, а не столбец</h4>\n  <p>Если в формуле <b>нет ни одного обычного имени столбца</b>, а только переменные с индексом (<code>n1[5]</code>) и константы, результат — <b>одно число</b>. Поэтому столбец не создаётся: число добавляется в блок <b>«Константы»</b> под введённым вами именем, и его можно использовать в следующих формулах.</p>\n  <div class=\"gex\">Пример: имя <code>k</code>, формула <code>(n2[5]-n2[1])/(n1[5]-n1[1])</code> → столбец не добавляется, появляется константа <code>k</code>.</div>\n  <ul>\n   <li>Если в формуле есть <b>хотя бы одно обычное имя столбца</b> (без индекса, например <code>n2</code>), значения в строках разные, поэтому добавляется <b>отдельный столбец</b>.</li>\n   <li>Такая константа <b>остаётся связанной с таблицей</b>: измените ячейку — значение константы обновится автоматически.</li>\n   <li>Имя константы должно начинаться с латинской или греческой буквы и не совпадать с именами столбцов и функций.</li>\n  </ul>"}, {"id": "g-stat", "title": "6. Расчёт погрешностей", "html": "\n  <h4>Среднее и погрешности (в таблице)</h4>\n  <p>Среднее: x̄ = Σxᵢ/n. Для столбцов формул в каждой строке считаются абсолютная Δxᵢ = |xᵢ − x̄| и относительная εᵢ = Δxᵢ/x̄·100% погрешности.</p>\n  <h4>Блок «Средняя квадратичная и теоретическая погрешность»</h4>\n  <ol>\n   <li>Выберите столбец из списка.</li>\n   <li>Если есть табличное (теоретическое) значение, впишите его в «Теоретическое значение» (при необходимости со степенью ×10ⁿ).</li>\n   <li>Нажмите <code>Рассчитать</code>.</li>\n  </ol>\n  <p>Результат: число измерений <b>n</b>, среднее <b>x̄</b>, средняя квадратичная погрешность <b>S = √(Σ(xᵢ − x̄)² / n)</b>. При указанном теоретическом значении: <b>Δ = |x₀ − x̄|</b> и <b>ε% = |x₀ − x̄| / |x₀| · 100%</b>.</p>"}, {"id": "g-chart", "title": "7. График, best fit и функции", "html": "\n<h4>1. Первый график</h4>\n<ol>\n <li>Откройте страницу <b>📈 График</b>.</li>\n <li>Выберите таблицу в списке «Таблица», <b>разные</b> столбцы для «Оси X» и «Оси Y» (нужно минимум 2 полных точки).</li>\n <li>Нажмите <code>Построить график</code>. Если данные таблицы изменятся, график обновится сам.</li>\n</ol>\n<h4>2. Зависимости (много линий на одном графике)</h4>\n<ul>\n <li>Каждая <b>зависимость</b> — пара столбцов (X, Y). <code>➕ Добавить зависимость</code> добавляет любое количество; выберите одну из вкладок — все настройки ниже (столбцы, best fit, плавная линия, точки, цвета) относятся <b>к ней</b>. <code>✕</code> удаляет зависимость.</li>\n <li><b>У каждой зависимости своя таблица:</b> выберите зависимость, затем в списке «Таблица» — другую таблицу и укажите X, Y из неё. Так на <b>одном графике</b> можно построить зависимости из <b>разных таблиц</b>.</li>\n</ul>\n<h4>3. Best Fit</h4>\n<p>При включённом Best Fit выберите тип: линейный, квадратичный, кубический, степенной, экспоненциальный, логарифмический, корень или <b>Автоматически</b> (подбирает лучший с учётом числа параметров). Под графиком — уравнение и <b>R²</b>. Выключено — рисуются только точки.</p>\n<h4>4. Собственная формула best fit</h4>\n<ul>\n <li>Выберите «✏️ Ввести вручную» и напишите формулу: <code>a + b*x + c*x^2</code>, <code>a*exp(-b*x)</code>.</li>\n <li>Независимая переменная всегда <b>x</b>. Любая другая буква (a, b, k, y_0, α ...) — <b>параметр, который программа найдёт сама</b>. Точек должно быть больше, чем параметров.</li>\n <li>Постоянные (π, e ...) работают, только если заданы в блоке «Постоянные величины». Для e<sup>x</sup> пишите <code>exp(x)</code>.</li>\n</ul>\n<h4>5. Построение произвольной функции (y = f(x))</h4>\n<p>На странице графика есть блок <b>ƒ Построение функций</b>. Это кривая по введённой вами формуле, а не по таблице.</p>\n<ol>\n <li>Нажмите <code>➕ Добавить функцию</code>.</li>\n <li>В поле <code>y =</code> напишите функцию, например <code>sin(x)</code>, <code>2*x+1</code>, <code>exp(-x)</code>, <code>x^2/3</code>. Переменная всегда <b>x</b>. Можно использовать и введённые вами постоянные.</li>\n <li>Функция строится на <b>промежутке x</b>, по которому нарисован график (от левой до правой границы оси) — при вводе график обновляется сразу.</li>\n <li>Цвет — цветной квадрат; временно скрыть — флажок слева; удалить — <code>✕</code>. Число функций не ограничено: добавляйте <b>сколько нужно</b>, каждой даётся свой цвет. Толщина линии 2.0.</li>\n <li>В легенде функция подписана <code>y = ...</code> (клик по строке легенды — изменить текст).</li>\n <li>При ошибке (неизвестная буква, незакрытая скобка) под полем появится красное сообщение.</li>\n</ol>\n<div class=\"gex\">Пример: чтобы показать экспериментальные точки и теоретическую кривую, введите функцию <code>4*π^2*x/g0</code> (π и g0 сначала задайте в «Постоянных величинах»).</div>\n<h4>6. Настройки точек и линий</h4>\n<ul>\n <li>По умолчанию: <b>размер точки 2.2</b>, <b>толщина линии 2.0</b> (для каждой новой зависимости). При желании меняйте ползунками; <code>Вернуть вид по умолчанию</code> снова ставит 2.2 / 2.0.</li>\n <li>Показать/скрыть точки, каждая 2-я, 3-я ..., <b>выбор точек на графике</b>, <b>Максимумы / Минимумы</b>, цвета, плавная линия (с уровнем гладкости) — всё для выбранной зависимости.</li>\n <li><b>Дополнительные точки:</b> введите значение X или включите <code>Поставить точку на линии</code> и нажмите на график — Y на линии найдётся автоматически.</li>\n <li><b>Легенда:</b> вкл/выкл, перетаскивание, изменение размера за уголок, правка текста кликом, скрытие строки <code>✕</code> и кнопка «Вернуть строки легенды».</li>\n <li><b>Шаг сетки</b> (X и Y) и <b>форма графика</b> (стандартная, широкая, квадрат, свой размер) — в «Общих настройках».</li>\n</ul>\n<h4>7. Просмотр значений</h4>\n<p>Наведите мышь (на телефоне — палец) на график: показываются X и Y <b>ближайшей линии</b> (зависимости или функции) в этом месте; рядом с точкой — значение самой точки. Это работает <b>на каждом графике</b> одинаково.</p>\n<h4>8. Несколько графиков и удаление графика</h4>\n<ul>\n <li>Во вкладках вверху страницы <code>➕ Добавить график</code> создаёт новый график; двойной клик по вкладке — переименовать. У каждого графика свои зависимости, функции и настройки.</li>\n <li><code>✕ Удалить график</code> — удаляет график (с подтверждением). Если это <b>единственный</b> график, он не исчезает: настройки очищаются и он возвращается в <b>пустое состояние</b> — можно начинать заново.</li>\n</ul>"}, {"id": "g-edit", "title": "8. Редактирование надписей на графике", "html": "\n  <p>Нажмите на <b>заголовок</b>, <b>названия осей X/Y</b> или <b>текст легенды</b> на графике — откроется окно редактирования. Пока вы пишете, сверху сразу показывается <b>готовый вид</b> (с дробями, степенями, индексами). Enter — сохранить, Esc — отмена, пустое поле возвращает стандартную надпись.</p>\n  <h4>Обозначения</h4>\n  <table class=\"gtab\">\n   <tr><th>Пишете</th><th>Получается</th></tr>\n   <tr><td><code>m^2</code></td><td>m<sup>2</sup> (степень)</td></tr>\n   <tr><td><code>T_1</code></td><td>T<sub>1</sub> (индекс)</td></tr>\n   <tr><td><code>1/4</code>, <code>a/b</code></td><td>дробь (числитель и знаменатель)</td></tr>\n   <tr><td><code>\\mu</code>, <code>\\lambda</code></td><td>μ, λ (греческие буквы)</td></tr>\n   <tr><td><code>x^(n+1)</code></td><td>степень в скобках</td></tr>\n  </table>\n  <h4>Название оси и единица</h4>\n  <p>Единица пишется не в скобках, а после названия через <b>запятую</b>: <code>T, s</code>. Чтобы степень 10 не повторялась под каждым числом, укажите её в названии: <code>T, 10^-6 s</code> — тогда числа на оси показываются поделёнными на 10<sup>-6</sup>. Если степень не указана, для очень малых или больших чисел программа выберет её сама.</p>\n  <h4>Перетаскивание легенды</h4>\n  <p>Захватите рамку легенды (мышью или пальцем) и перенесите в любое место графика. Если нажать на строку легенды <b>без перемещения</b>, откроется редактирование её текста.</p>\n  <h4>Сохранение картинкой</h4>\n  <p>Кнопка <code>Сохранить график как изображение</code> сохраняет график в PNG высокого качества.</p>"}, {"id": "g-report", "title": "9. Страница «Отчёт»", "html": "\n<p>На странице <b>📝 Отчёт</b> вы готовите отчёт как на чистом листе: заголовок, текст, таблицы, графики и формулы.</p>\n<ul>\n <li>Через <code>＋</code> между элементами добавляются блоки <b>Текст</b>, <b>Раздел</b>, <b>Таблица</b>, <b>График</b>, <b>Формула</b> и постоянные; блоки можно двигать вверх/вниз и удалять.</li>\n <li>Таблицы и графики берутся из данных программы <b>автоматически</b> — при изменении таблицы копия в отчёте обновляется.</li>\n <li>Формулы пишутся как формулы программы (<code>/</code>, <code>^</code>, <code>_</code>, <code>sqrt(x)</code>, греческие буквы) или в LaTeX.</li>\n <li><code>Сохранить в Word (.docx)</code> — готовый документ; <code>Сохранить в Excel (с отчётом)</code> — отчёт хранится внутри Excel-файла и остаётся на месте при загрузке.</li>\n</ul>"}, {"id": "g-excel", "title": "10. Сохранение и загрузка Excel", "html": "\n<p><code>Сохранить Excel-файл</code> сохраняет таблицу (.xlsx): все столбцы, строку <b>среднего</b>, строку <b>среднеквадратичной погрешности</b>, последний результат «Рассчитать», список формул, постоянные, настройки графиков (с зависимостями и функциями) и отчёт. Если файл не скачивается — проверьте интернет и повторите (библиотека Excel грузится из интернета).</p>\n<p><code>Загрузить из Excel</code> возвращает ранее сохранённый файл: восстанавливаются таблицы, формулы, постоянные, графики и отчёт. Новые столбцы и строки, добавленные вами в Excel, тоже попадут в таблицу.</p>\n<p>Дополнительно: в формуле <code>Tr</code> — номер строки (например <code>U_n = Tr*100</code>); кнопки <code>✎ Изменить</code> и <code>⧉ Копировать</code> в списке формул меняют или копируют формулу.</p>"}, {"id": "g-example", "title": "11. Полный пример: определение g по маятнику", "html": "\n  <p>Цель: по длине математического маятника <b>l</b> и времени <b>t</b> 20 колебаний найти ускорение свободного падения <b>g</b> и его погрешность.</p>\n  <ol>\n   <li><b>Таблица:</b> создайте 5 строк и 2 столбца. Переименуйте заголовки в <code>l</code> (единица: m) и <code>t</code> (единица: s). Введите измерения.</li>\n   <li><b>Константа:</b> имя <code>\\pi</code>, значение <code>3.14159265</code> → <code>Добавить константу</code>.</li>\n   <li><b>Период:</b> «Вычислять погрешности» выключено. Имя <code>T</code>, формула <code>t/20</code> → добавить.</li>\n   <li><b>g:</b> «Вычислять погрешности» включено. Имя <code>g</code>, формула <code>4*π^2*l/T^2</code> → добавить. В таблице появятся столбцы g, Δg и ε%.</li>\n   <li><b>Погрешность:</b> в блоке «Средняя квадратичная...» выберите <code>g</code>, в теоретическое значение впишите <code>9.81</code> → <code>Рассчитать</code>.</li>\n   <li><b>График:</b> добавьте столбец <code>T2</code> (формула <code>T^2</code>), X = <code>l</code>, Y = <code>T2</code>, Best Fit = Линейная. Наклон <b>b = 4π²/g</b>.</li>\n   <li><b>Наклон через индексы:</b> имя <code>k</code>, формула <code>(T2[5]-T2[1])/(l[5]-l[1])</code> → добавляется не столбец, а константа <code>k</code>. Теперь для пересчёта <code>g</code>: имя <code>g2</code>, формула <code>4*π^2/k</code> (и снова добавится константа).</li>\n   <li><b>Сохранение:</b> сохраните график картинкой, таблицу — в Excel.</li>\n  </ol>"}, {"id": "g-faq", "title": "12. Частые вопросы", "html": "\n  <ul>\n   <li><b>«＋» между строками/столбцами не появляется.</b> Наведите мышь точно на <b>линию границы</b> (где две ячейки соприкасаются); на телефоне коснитесь пальцем рядом с границей. Не внутри ячейки, а рядом с самой линией.</li>\n   <li><b>Не получается скопировать столбец.</b> Нажмите цветной значок <span class=\"gtag\">DATA</span> в заголовке (не на имя — по имени идёт редактирование), затем <code>Ctrl+C</code> или <code>📋 Копировать</code>. Для строки нажмите номер строки.</li>\n   <li><b>График не строится: «Выберите разные столбцы».</b> X и Y должны быть разными, и нужно минимум 2 полных числовых точки. Проверьте и таблицу зависимости.</li>\n   <li><b>Функция не видна на графике.</b> Сначала нажмите <code>Построить график</code>; функция рисуется в промежутке x этого графика. Если её значения вне диапазона оси Y, линия не видна. Проверьте красное сообщение под полем.</li>\n   <li><b>Ошибка «Неизвестная переменная».</b> Имя написано не так, как в заголовке (регистр!) или константа ещё не задана. π и e введите сами.</li>\n   <li><b>Результат формулы «—».</b> Ячейка столбца пуста, деление на ноль или функция вне области определения (например sqrt от отрицательного, ln(0)).</li>\n   <li><b>Синус/косинус дают неверное значение.</b> Угол должен быть в радианах. Градусы в радианы: <code>угол*π/180</code>.</li>\n   <li><b>Почему формула добавилась как константа, а не столбец?</b> В формуле только переменные с индексом (<code>n1[5]</code>) и константы — результат один. Нужен столбец — добавьте в формулу обычное имя столбца.</li>\n   <li><b>Ошибка индекса.</b> Написано <code>n1[7]</code>, а в таблице 5 строк. Индекс — от 1 до числа строк.</li>\n   <li><b>Своя аппроксимация не подходит.</b> Любая буква, кроме x, считается параметром; точек должно быть больше, чем параметров.</li>\n   <li><b>Надпись на графике выглядит некрасиво.</b> Используйте <code>^</code> для степени, <code>_</code> для индекса, <code>/</code> для дроби; смотрите живой предпросмотр в окне редактирования.</li>\n   <li><b>Чтобы данные не пропали.</b> При обновлении страницы таблица очищается — сначала сохраните в Excel.</li>\n  </ul>"}]}, "en": {"title": "Complete guide", "intro": "After reading this guide you will be able to use the app fully. Pick a section below or just scroll down.", "sections": [{"id": "g-overview", "title": "1. How the program is organized", "html": "\n<p>The top bar has four pages:</p>\n<ul>\n <li><b>🧪 Main</b> — constants, table, formulas, error calculation, Excel.</li>\n <li><b>📈 Chart</b> — charts from table data, best fit, arbitrary functions.</li>\n <li><b>📝 Report</b> — a ready report from tables, charts and formulas (saved to Word / Excel).</li>\n <li><b>📖 Guide</b> — this page.</li>\n</ul>\n<p>The language (Özbekça / Русский / English) is switched with the flag at the top right. The program works on both computer and phone.</p>\n<div class=\"gwarn\"><b>Important:</b> refreshing the page erases the entered data. <b>Save to Excel</b> often — you can bring the file back with “Load from Excel”.</div>\n<h4>Several tables</h4>\n<p>The tabs above the “Data table” are separate tables. Click to switch, <b>double-click</b> to rename, <code>✕</code> to delete, <code>➕</code> to add a new one. Formulas can use columns of other tables.</p>"}, {"id": "g-quick", "title": "2. Quick start (5 steps)", "html": "\n  <ol>\n   <li><b>Build a table.</b> In “Table setup” enter the number of rows (measurements) and columns (quantities) and press <code>Build table</code>.</li>\n   <li><b>Enter data.</b> Type measurement results into the cells (decimal point or comma). Click a header to rename a column.</li>\n   <li><b>Add a formula.</b> In “Add formula” enter a new column name and a formula (e.g. <code>(n1-n2)/t</code>) and press <code>Add formula</code>.</li>\n   <li><b>Calculate error.</b> Turn on “Calculate errors” when adding a formula, or use the “Root-mean-square and theoretical error” block.</li>\n   <li><b>Chart and save.</b> In the chart block pick the X and Y columns, press <code>Plot chart</code>, then save an image or an Excel file.</li>\n  </ol>"}, {"id": "g-table", "title": "3. Working with the table", "html": "\n<h4>Entering data</h4>\n<ul>\n <li>Type the measurement into a cell (decimal point or comma). Move with Enter / <code>↑ ↓ ← →</code>. On a phone, tapping a cell opens a numeric keypad at the bottom (<code>Done</code> closes it).</li>\n <li><b>Pasting a list:</b> paste <code>0.1, 0.2, 0.3</code> or a column/table copied from Excel into a cell — the values spread over the rows by themselves.</li>\n</ul>\n<h4>Adding rows and columns</h4>\n<ul>\n <li><b>The “＋” between rows or columns:</b> move the mouse onto the <b>border between two rows</b> (on a phone, touch with a finger near the border) — a small <code>＋</code> button appears and a blue line shows where it will go. Press <code>＋</code> and <b>one empty row</b> is inserted there. Between two <b>columns</b> it works the same way and inserts an empty column. You can also insert at the very start or end of the table.</li>\n <li>The <code>➕ Row</code> and <code>➕ Column</code> buttons add a new row/column at the <b>end</b>.</li>\n <li>A column is never inserted between a formula column and its Δ, ε% columns — it goes after the whole group.</li>\n</ul>\n<h4>Selecting a whole row or column (like Excel)</h4>\n<ul>\n <li><b>Row:</b> click the row number (1, 2, 3 ...). <b>Column:</b> click the coloured badge in the header (<span class=\"gtag\">DATA</span>). <b>Whole table:</b> the “T/r” cell in the top-left corner.</li>\n <li><code>Shift</code> + click selects several consecutive rows or columns (on a phone use the <code>＋1</code> button to extend one at a time). Click again to deselect.</li>\n <li>An <b>action bar</b> appears under the table: <code>📋 Copy</code>, <code>📑 Copy with header</code>, insert a row above/below or a column left/right, <code>🧹 Clear cells</code>, <code>🗑 Delete</code>, <code>✕ Cancel</code>.</li>\n <li>Keys: <code>Ctrl+C</code> — copy (paste into Excel, Word etc.), <code>Ctrl+X</code> — cut, <code>Ctrl+V</code> — paste starting at the selection, <code>Delete</code> — clear cells, <code>Esc</code> — deselect.</li>\n <li>Values of formula (violet), error (yellow/green) and mean columns are copied too; clearing and pasting only affect the hand-entered <b>DATA</b> cells.</li>\n</ul>\n<h4>Deleting</h4>\n<ul>\n <li>The <code>✕</code> in a column header deletes the column (deleting a formula column also deletes its Δ and ε%). The <code>✕</code> by a row number deletes the row.</li>\n <li>The <code>Build table</code> button adds a <b>new table</b> — earlier ones stay (only a completely empty table is replaced).</li>\n</ul>\n<h4>Column header</h4>\n<ul>\n <li><b>Name:</b> click the header. The name is used as a variable in formulas; if you rename it later, formulas <b>update automatically</b>.</li>\n <li><b>×10 field:</b> multiplies all numbers in the column by a power of ten (<code>-9</code> for nanometres). Empty — unchanged.</li>\n <li><b>Unit field:</b> the unit (<code>m/s</code>, <code>V</code>); it appears in the chart axis name.</li>\n</ul>\n<h4>Extra columns</h4>\n<ul>\n <li><code>⌀ Row mean column</code> — the mean of the measurements in each row.</li>\n <li><code>🏷 Row name column</code> — labels for rows (does not affect calculations).</li>\n</ul>\n<h4>Column colours</h4>\n<p>Plain — measurement (<span class=\"gtag\">DATA</span>). <span class=\"gtag v\">Violet</span> — formula result. <span class=\"gtag a\">Yellow</span> — absolute error Δ. <span class=\"gtag g\">Green</span> — relative error ε%. <span class=\"gtag t\">Teal</span> — row mean. The <b>mean</b> of each column is shown under the table.</p>"}, {"id": "g-const", "title": "4. Constants", "html": "\n  <p>Enter physical constants once, then use them <b>by name</b> in formulas.</p>\n  <ol>\n   <li>In “Constant name” type a name (a Latin or Greek letter, e.g. <code>g</code>, <code>h</code>, <code>\\pi</code>).</li>\n   <li>In “Value” type a number or expression: <code>9.81</code>, <code>6.626e-34</code>, <code>3*10^8</code>. You may use earlier constants: <code>h*c</code>.</li>\n   <li>Optional: put a power in “Power ×10ⁿ” (e.g. <code>-34</code> with value <code>6.626</code>).</li>\n   <li>Press <code>Add constant</code>.</li>\n  </ol>\n  <div class=\"gwarn\"><b>Note:</b> π and e are <b>not predefined</b>. Define them yourself: name <code>π</code> (or type <code>\\pi</code> — it becomes π), value <code>3.14159265</code>.</div>\n  <p>A constant's name must not equal a column name or a function name (sin, cos, ...).</p>"}, {"id": "g-formula", "title": "5. Formulas", "html": "\n  <h4>Basic rules</h4>\n  <ul>\n   <li>Operations: <code>+</code> <code>-</code> <code>*</code> (multiply) <code>/</code> (divide) <code>^</code> (power) <code>%</code> (remainder) and parentheses <code>( )</code>.</li>\n   <li>Functions: <code>sin cos tan asin acos atan sqrt abs exp ln log10 floor ceil round</code>. Trigonometric functions take angles in <b>radians</b>.</li>\n   <li>Variables are the <b>column names</b> (e.g. <code>n1</code>, <code>t</code>) and the constants you defined. Write a name exactly as in the header (case matters).</li>\n   <li>A comma also works as the decimal separator. For very small/large numbers you can write <code>6.626e-34</code>.</li>\n   <li>Greek letters: <code>\\mu</code>, <code>\\lambda</code>, <code>\\alpha</code> automatically become μ, λ, α; or pick from the “αβγ” palette.</li>\n   <li>Helpers: the buttons under the formula box insert column names, constants and operators with one tap. On a phone the <code>🔣123</code> button opens a symbol keyboard.</li>\n  </ul>\n  <h4>Examples</h4>\n  <div class=\"gex\"><b>Speed:</b> <code>s/t</code> &nbsp; | &nbsp; <b>Free-fall acceleration:</b> <code>4*π^2*l/T^2</code> &nbsp; | &nbsp; <b>Energy:</b> <code>m*v^2/2</code> &nbsp; | &nbsp; <b>Root:</b> <code>sqrt(2*g*h)</code></div>\n  <h4>“Calculate errors” switch</h4>\n  <p>When on, <b>Δ</b> (absolute) and <b>ε%</b> (relative) error columns are added together with the formula column: Δᵢ = |xᵢ − x̄|, εᵢ = Δᵢ / x̄ · 100%.</p>\n\n  <h4>Indexed variables: n1[5]</h4>\n  <p>If you write a <b>row number</b> in square brackets after a column name, the formula takes <b>one value of that column from that row</b> (counting from 1).</p>\n  <ul>\n   <li><code>n1[5]*n2</code> — the <b>5th element</b> of column n1 is multiplied by n2 in every row.</li>\n   <li><code>(n2[5]-n2[1])/(n1[5]-n1[1])</code> — the slope from the first and fifth points.</li>\n   <li>The index must be from 1 to the number of table rows, otherwise an error message appears. If the indicated cell is empty, no result is computed.</li>\n  </ul>\n\n  <h4>Only indexed variables and constants — a constant is added, not a column</h4>\n  <p>If the formula contains <b>no plain column name at all</b>, only indexed variables (<code>n1[5]</code>) and constants, the result is <b>a single number</b>. So no column is created: the number is added to the <b>“Constants”</b> block under the name you gave and can be used in later formulas.</p>\n  <div class=\"gex\">Example: name <code>k</code>, formula <code>(n2[5]-n2[1])/(n1[5]-n1[1])</code> → no column is added; the constant <code>k</code> appears.</div>\n  <ul>\n   <li>If the formula contains <b>at least one plain column name</b> (without an index, e.g. <code>n2</code>), the values differ from row to row, so a <b>separate column</b> is added.</li>\n   <li>Such a constant <b>stays linked to the table</b>: change a cell and the constant updates automatically.</li>\n   <li>The constant's name must start with a Latin or Greek letter and must not duplicate column or function names.</li>\n  </ul>"}, {"id": "g-stat", "title": "6. Calculating errors", "html": "\n  <h4>Mean and errors (in the table)</h4>\n  <p>Mean: x̄ = Σxᵢ/n. For formula columns, in each row the absolute Δxᵢ = |xᵢ − x̄| and relative εᵢ = Δxᵢ/x̄·100% errors are computed.</p>\n  <h4>The “Root-mean-square and theoretical error” block</h4>\n  <ol>\n   <li>Select a column from the list.</li>\n   <li>If you have a reference (theoretical) value, type it into “Reference value” (with a ×10ⁿ power if needed).</li>\n   <li>Press <code>Calculate</code>.</li>\n  </ol>\n  <p>Result: number of measurements <b>n</b>, mean <b>x̄</b>, root-mean-square error <b>S = √(Σ(xᵢ − x̄)² / n)</b>. With a reference value: <b>Δ = |x₀ − x̄|</b> and <b>ε% = |x₀ − x̄| / |x₀| · 100%</b>.</p>"}, {"id": "g-chart", "title": "7. Chart, best fit and functions", "html": "\n<h4>1. Your first chart</h4>\n<ol>\n <li>Open the <b>📈 Chart</b> page.</li>\n <li>Choose the table in the “Table” list and <b>different</b> columns for “X axis” and “Y axis” (at least 2 complete points).</li>\n <li>Press <code>Plot chart</code>. If the table changes later, the chart updates by itself.</li>\n</ol>\n<h4>2. Relations (many lines on one chart)</h4>\n<ul>\n <li>Each <b>relation</b> is a pair of columns (X, Y). <code>➕ Add relation</code> adds as many as you like; pick one of the tabs and every setting below (columns, best fit, smooth line, points, colours) applies <b>to it</b>. <code>✕</code> removes a relation.</li>\n <li><b>Each relation has its own table:</b> select a relation, then choose another table in the “Table” list and pick X, Y from it. This way you can plot relations from <b>different tables on one chart</b>.</li>\n</ul>\n<h4>3. Best Fit</h4>\n<p>With Best Fit on, choose the type: linear, quadratic, cubic, power, exponential, logarithmic, square root or <b>Automatic</b> (picks the best one, accounting for the number of parameters). The equation and <b>R²</b> appear under the chart. Off — only the points are drawn.</p>\n<h4>4. Your own best-fit formula</h4>\n<ul>\n <li>Choose “✏️ Enter manually” and type a formula: <code>a + b*x + c*x^2</code>, <code>a*exp(-b*x)</code>.</li>\n <li>The independent variable is always <b>x</b>. Any other letter (a, b, k, y_0, α ...) is a <b>parameter the program finds itself</b>. You need more points than parameters.</li>\n <li>Constants (π, e ...) work only if defined in the “Constants” block. For e<sup>x</sup> write <code>exp(x)</code>.</li>\n</ul>\n<h4>5. Plotting any function (y = f(x))</h4>\n<p>The chart page has an <b>ƒ Plot functions</b> block. It draws a curve from a formula you type, not from the table.</p>\n<ol>\n <li>Press <code>➕ Add function</code>.</li>\n <li>In the <code>y =</code> field type the function, e.g. <code>sin(x)</code>, <code>2*x+1</code>, <code>exp(-x)</code>, <code>x^2/3</code>. The variable is always <b>x</b>. Your own constants can be used too.</li>\n <li>The function is drawn over the <b>x range</b> of the chart (from the left to the right edge of the axis) — the chart updates as you type.</li>\n <li>Colour — the colour box; hide temporarily — the checkbox on the left; delete — <code>✕</code>. There is no limit: add <b>as many functions as you need</b>, each gets its own colour. Line width is 2.0.</li>\n <li>In the legend the function appears as <code>y = ...</code> (click the legend row to edit the text).</li>\n <li>If the formula has an error (unknown letter, unclosed bracket) a red message appears under the field.</li>\n</ol>\n<div class=\"gex\">Example: to show experimental points together with a theoretical curve, add the function <code>4*π^2*x/g0</code> (define π and g0 first in “Constants”).</div>\n<h4>6. Point and line settings</h4>\n<ul>\n <li>Default: <b>point size 2.2</b>, <b>line width 2.0</b> (for every new relation). Change with the sliders if needed; <code>Reset to default look</code> sets 2.2 / 2.0 again.</li>\n <li>Show/hide points, every 2nd, 3rd ... point, <b>pick points on the chart</b>, <b>Maxima / Minima</b>, colours, smooth line (with a smoothness level) — all for the selected relation.</li>\n <li><b>Extra points:</b> type an X value or turn on <code>Place point on the line</code> and click the chart — the Y on the line is found automatically.</li>\n <li><b>Legend:</b> on/off, dragging, resizing by the corner handle, editing text by click, hiding a row with <code>✕</code> and the “Restore legend rows” button.</li>\n <li><b>Grid step</b> (X and Y) and <b>chart shape</b> (standard, wide, square, custom size) are in “General settings”.</li>\n</ul>\n<h4>7. Reading values</h4>\n<p>Move the mouse (on a phone, your finger) over the chart: the X and Y of the <b>nearest line</b> (relation or function) at that spot are shown; near a point, the point's own value. This works the <b>same on every chart</b>.</p>\n<h4>8. Several charts and deleting a chart</h4>\n<ul>\n <li>In the tabs at the top, <code>➕ Add chart</code> creates a new chart; double-click a tab to rename it. Each chart has its own relations, functions and settings.</li>\n <li><code>✕ Delete chart</code> removes the chart (with confirmation). If it is the <b>only</b> chart, it is not removed: its settings are cleared and it returns to an <b>empty chart</b> so you can start again.</li>\n</ul>"}, {"id": "g-edit", "title": "8. Editing text on the chart", "html": "\n  <p>Click the <b>title</b>, the <b>X/Y axis names</b> or the <b>legend text</b> on the chart to open the editor. While you type, a <b>ready-made preview</b> (with fractions, powers, subscripts) is shown right above. Enter — save, Esc — cancel, an empty field restores the default text.</p>\n  <h4>Notation</h4>\n  <table class=\"gtab\">\n   <tr><th>You type</th><th>You get</th></tr>\n   <tr><td><code>m^2</code></td><td>m<sup>2</sup> (power)</td></tr>\n   <tr><td><code>T_1</code></td><td>T<sub>1</sub> (subscript)</td></tr>\n   <tr><td><code>1/4</code>, <code>a/b</code></td><td>a fraction (numerator over denominator)</td></tr>\n   <tr><td><code>\\mu</code>, <code>\\lambda</code></td><td>μ, λ (Greek letters)</td></tr>\n   <tr><td><code>x^(n+1)</code></td><td>a power in parentheses</td></tr>\n  </table>\n  <h4>Axis name and unit</h4>\n  <p>The unit is written not in parentheses but after the name, separated by a <b>comma</b>: <code>T, s</code>. To avoid repeating the power of ten under every number, put it in the name: <code>T, 10^-6 s</code> — the axis numbers are then shown divided by 10<sup>-6</sup>. If no power is given, the app picks one itself for very small or large numbers.</p>\n  <h4>Dragging the legend</h4>\n  <p>Grab the legend box (mouse or finger) and move it anywhere on the chart. Clicking a legend row <b>without moving</b> opens its text for editing.</p>\n  <h4>Saving as an image</h4>\n  <p>The <code>Save chart as image</code> button saves the chart as a high-quality PNG.</p>"}, {"id": "g-report", "title": "9. The Report page", "html": "\n<p>On the <b>📝 Report</b> page you write a report as on a blank sheet: title, text, tables, charts and formulas.</p>\n<ul>\n <li>With the <code>＋</code> between items you add <b>Text</b>, <b>Section</b>, <b>Table</b>, <b>Chart</b>, <b>Formula</b> and constants blocks; blocks can be moved up/down and deleted.</li>\n <li>Tables and charts are taken from the program's data <b>automatically</b> — when the table changes, its copy in the report updates.</li>\n <li>Formulas are written like the program's formulas (<code>/</code>, <code>^</code>, <code>_</code>, <code>sqrt(x)</code>, Greek letters) or in LaTeX.</li>\n <li><code>Save as Word (.docx)</code> — a ready document; <code>Save to Excel (with report)</code> — the report is stored inside the Excel file and stays in place when you load it.</li>\n</ul>"}, {"id": "g-excel", "title": "10. Saving to and loading from Excel", "html": "\n<p><code>Save Excel file</code> saves the table (.xlsx): all columns, the <b>mean</b> row, the <b>root-mean-square error</b> row, the latest “Calculate” result, the list of formulas, constants, chart settings (with relations and functions) and the report. If the file does not download, check your internet connection and try again (the Excel library is loaded from the internet).</p>\n<p><code>Load from Excel</code> brings back a previously saved file: tables, formulas, constants, charts and the report are restored. New columns and rows you added in Excel are added to the table too.</p>\n<p>Extra: in a formula <code>Tr</code> is the row number (e.g. <code>U_n = Tr*100</code>); the <code>✎ Edit</code> and <code>⧉ Copy</code> buttons in the formula list edit or copy a formula.</p>"}, {"id": "g-example", "title": "11. Full example: finding g with a pendulum", "html": "\n  <p>Goal: from the length <b>l</b> of a simple pendulum and the time <b>t</b> of 20 oscillations, find the free-fall acceleration <b>g</b> and its error.</p>\n  <ol>\n   <li><b>Table:</b> build 5 rows and 2 columns. Rename the headers to <code>l</code> (unit: m) and <code>t</code> (unit: s). Enter the measurements.</li>\n   <li><b>Constant:</b> name <code>\\pi</code>, value <code>3.14159265</code> → <code>Add constant</code>.</li>\n   <li><b>Period:</b> “Calculate errors” off. Name <code>T</code>, formula <code>t/20</code> → add.</li>\n   <li><b>g:</b> “Calculate errors” on. Name <code>g</code>, formula <code>4*π^2*l/T^2</code> → add. Columns g, Δg and ε% appear.</li>\n   <li><b>Error:</b> in the “Root-mean-square...” block select <code>g</code>, enter <code>9.81</code> as the reference value → <code>Calculate</code>.</li>\n   <li><b>Chart:</b> add a column <code>T2</code> (formula <code>T^2</code>), X = <code>l</code>, Y = <code>T2</code>, Best Fit = Linear. The slope is <b>b = 4π²/g</b>.</li>\n   <li><b>Slope via indices:</b> name <code>k</code>, formula <code>(T2[5]-T2[1])/(l[5]-l[1])</code> → a constant <code>k</code> is added, not a column. To recompute <code>g</code>: name <code>g2</code>, formula <code>4*π^2/k</code> (again a constant is added).</li>\n   <li><b>Saving:</b> save the chart as an image and the table to Excel.</li>\n  </ol>"}, {"id": "g-faq", "title": "12. Frequently asked questions", "html": "\n  <ul>\n   <li><b>The “＋” does not appear between rows/columns.</b> Put the mouse exactly on the <b>border line</b> (where two cells meet); on a phone touch near the border. Not inside a cell but next to the line itself.</li>\n   <li><b>I cannot copy a column.</b> Click the coloured <span class=\"gtag\">DATA</span> badge in the header (not the name — clicking the name edits it), then <code>Ctrl+C</code> or <code>📋 Copy</code>. For a row, click the row number.</li>\n   <li><b>The chart is not drawn: “Choose different columns”.</b> X and Y must differ and there must be at least 2 complete numeric points. Also check the relation's table.</li>\n   <li><b>The function is not visible on the chart.</b> Press <code>Plot chart</code> first; the function is drawn over that chart's x range. If its values are outside the Y-axis range the line is not visible. Check the red message under the field.</li>\n   <li><b>“Unknown variable” error.</b> The name is not written as in the header (case!) or the constant is not defined yet. Define π and e yourself.</li>\n   <li><b>Formula result “—”.</b> A cell of the column is empty, division by zero, or a function outside its domain (e.g. sqrt of a negative, ln(0)).</li>\n   <li><b>Sine/cosine look wrong.</b> Angles must be in radians. Degrees to radians: <code>angle*π/180</code>.</li>\n   <li><b>Why was a constant added instead of a column?</b> The formula has only indexed variables (<code>n1[5]</code>) and constants — the result is one number. If you need a column, include a plain column name in the formula.</li>\n   <li><b>Index error.</b> <code>n1[7]</code> was written but the table has 5 rows. The index goes from 1 to the number of rows.</li>\n   <li><b>My own fit does not work.</b> Every letter except x is a parameter; you need more points than parameters.</li>\n   <li><b>Chart text does not look nice.</b> Use <code>^</code> for powers, <code>_</code> for subscripts, <code>/</code> for fractions; watch the live preview in the editor.</li>\n   <li><b>Do not lose your data.</b> Refreshing the page clears the table — save to Excel first.</li>\n  </ul>"}]}};
 let guideOpen=false;
 function renderGuide(){
   const g=GUIDE[lang]||GUIDE.uz;
