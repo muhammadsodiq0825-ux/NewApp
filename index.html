@@ -729,6 +729,27 @@ table.lab thead th.sel-on,table.lab.sel-all thead th{background:#9fc3ff!importan
 .fn-err:empty{display:none}
 </style>
 <script>
+/* ===== Fayl saqlash: oddiy brauzerda yuklab oladi, Telegram mini app ichida botga yuborib beradi ===== */
+window.TG_WORKER_URL='https://divine-frost-495e.SIZNING-SUBDOMEN.workers.dev'; /* <-- Worker manzilingizni shu yerga yozing */
+window.saveBlobFile=async function(blob,fname){
+  var tg=window.Telegram&&Telegram.WebApp;
+  if(tg&&tg.initData){            /* Telegram mini app ichida blob-yuklash ishlamaydi */
+    if(/SIZNING-SUBDOMEN/.test(window.TG_WORKER_URL)) throw new Error('TG_WORKER_URL sozlanmagan');
+    var fd=new FormData();
+    fd.append('initData',tg.initData);
+    fd.append('file',blob,fname);
+    var r=await fetch(window.TG_WORKER_URL+'/send',{method:'POST',body:fd});
+    if(!r.ok){ var tx=''; try{tx=await r.text();}catch(e){} throw new Error('Botga yuborilmadi ('+r.status+') '+tx.slice(0,120)); }
+    try{ tg.showAlert('Fayl bot chatiga yuborildi: '+fname+'\nChatni oching va yuklab oling.'); }catch(e){}
+    return 'tg';
+  }
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=fname;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ try{URL.revokeObjectURL(a.href);}catch(e){} },30000);
+  return 'browser';
+};
+</script>
+<script>
 /* Faqat Telegram mini app ichida işlaydi; oddiy saytga ta'sir qilmaydi */
 (function(){
   var on=/tgWebApp(Data|Platform|Version)=/.test(location.hash+location.search);
@@ -5051,8 +5072,7 @@ CHBIND.push(()=>CQ('btnSaveImg').addEventListener('click', async ()=>{
         return;
       }catch(e){ if(e.name==='AbortError') return; }
     }
-    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=fname;
-    document.body.appendChild(a); a.click(); a.remove();
+    await window.saveBlobFile(blob,fname);
   }, 'image/png');
 }));
 
@@ -5158,8 +5178,7 @@ document.getElementById('btnExportExcel').addEventListener('click', async ()=>{
         return;
       }catch(e){ if(e.name==='AbortError') return; }
     }
-    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=fname;
-    document.body.appendChild(a); a.click(); a.remove();
+    await window.saveBlobFile(blob,fname);
     showMsg('excelMsg', t('xlsxDownloaded'), true);
   }catch(err){
     console.error(err);
@@ -6980,8 +6999,7 @@ async function rpExportDocx(){
         showMsg('rpMsg',t('rpDocxOk'),true); return;
       }catch(e){ if(e.name==='AbortError'){ showMsg('rpMsg','',true); return; } }
     }
-    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=fname;
-    document.body.appendChild(a); a.click(); a.remove();
+    await window.saveBlobFile(blob,fname);
     showMsg('rpMsg',t('rpDocxOk'),true);
   }catch(err){ console.error(err); showMsg('rpMsg',t('rpDocxFail')+' '+err.message,false); }
 }
