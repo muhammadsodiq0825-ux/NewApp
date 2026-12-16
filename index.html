@@ -733,7 +733,7 @@ table.lab thead th.sel-on,table.lab.sel-all thead th{background:#9fc3ff!importan
 /* Telegram Mini App: to'liq ekran */
 (function(){
   var tg = window.Telegram && window.Telegram.WebApp;
-  if (!tg || !tg.initData) return;
+  if (!tg || !tg.platform || tg.platform === 'unknown') return;
   document.documentElement.classList.add('tg-app');
   try { tg.ready(); tg.expand(); } catch(e){}
   try { if (tg.isVersionAtLeast && tg.isVersionAtLeast('8.0')) tg.requestFullscreen(); } catch(e){}
