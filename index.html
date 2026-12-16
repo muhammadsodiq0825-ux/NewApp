@@ -743,6 +743,12 @@ table.lab thead th.sel-on,table.lab.sel-all thead th{background:#9fc3ff!importan
 html.tg-app .topbar{padding-top:calc(12px + calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px)))}
 html.tg-app body{padding-bottom:var(--tg-safe-area-inset-bottom,0px)}
 </style>
+<script>
+  setTimeout(function () {
+    var t = window.Telegram && window.Telegram.WebApp;
+    alert(t ? ("platform: " + t.platform + "\nversion: " + t.version + "\nfullscreen: " + t.isFullscreen) : "Telegram obyekti yo'q");
+  }, 1500);
+</script>
 </head>
 <body>
 <!-- ===== TS-GATE: röyhat + tölov + qurilma çegarasi ===== -->
