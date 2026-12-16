@@ -754,6 +754,7 @@ window.saveBlobFile=async function(blob,fname){
       fd.append('file',blob,fname);
       var r=await fetch(window.TG_WORKER_URL+'/send',{method:'POST',body:fd});
       var tx=''; try{tx=await r.text();}catch(e){}
+      if(!r.ok && /initiate conversation|blocked by the user|chat not found/i.test(tx)) throw new Error('Avval bot chatida /start bosing, keyin qayta urinib köring');
       if(!r.ok) throw new Error('Server javobi '+r.status+': '+tx.slice(0,200));
       window.tgToast('✅ Fayl bot chatiga yuborildi:\n'+fname+'\nChatni oching va yuklab oling.',7000);
       return 'tg';
@@ -763,6 +764,7 @@ window.saveBlobFile=async function(blob,fname){
       throw e;
     }
   }
+  if(window.__tg){ window.tgToast('❌ Telegram foydalanuvchi ma\'lumotini bermadi. Ilovani bot ichidagi tugma yoki t.me havola orqali qayta oching.',9000); throw new Error('initData yöq'); }
   var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=fname;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(function(){ try{URL.revokeObjectURL(a.href);}catch(e){} },30000);
@@ -5095,7 +5097,7 @@ CHBIND.push(()=>CQ('btnSaveImg').addEventListener('click', async ()=>{
   setTimeout(()=>{ ghostOff=false; try{ if(lastFit) drawChart(); }catch(e){} },0);
   cv.toBlob(async (blob)=>{
     const fname='grafik_'+Date.now()+'.png';
-    if(window.showSaveFilePicker){
+    if(window.showSaveFilePicker && !window.__tg && !window.__tgInit){
       try{
         const handle=await window.showSaveFilePicker({suggestedName:fname, types:[{description:'PNG rasm',accept:{'image/png':['.png']}}]});
         const w=await handle.createWritable(); await w.write(blob); await w.close();
@@ -5200,7 +5202,7 @@ document.getElementById('btnExportExcel').addEventListener('click', async ()=>{
     const blob=new Blob([wbout],{type:'application/octet-stream'});
     const fname='laboratoriya_jadvali_'+Date.now()+'.xlsx';
 
-    if(window.showSaveFilePicker){
+    if(window.showSaveFilePicker && !window.__tg && !window.__tgInit){
       try{
         const handle=await window.showSaveFilePicker({suggestedName:fname, types:[{description:'Excel fayl',accept:{'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx']}}]});
         const w=await handle.createWritable(); await w.write(blob); await w.close();
@@ -7022,7 +7024,7 @@ async function rpExportDocx(){
     const blob=await repBuildDocx();
     let base=String(REP.title||'').replace(/[\\\/:*?"<>|\r\n]+/g,' ').trim().slice(0,60)||'hisobot';
     const fname=base+'.docx';
-    if(window.showSaveFilePicker){
+    if(window.showSaveFilePicker && !window.__tg && !window.__tgInit){
       try{
         const handle=await window.showSaveFilePicker({suggestedName:fname,types:[{description:'Word',accept:{'application/vnd.openxmlformats-officedocument.wordprocessingml.document':['.docx']}}]});
         const w=await handle.createWritable(); await w.write(blob); await w.close();
