@@ -747,7 +747,6 @@ window.saveBlobFile=async function(blob,fname){
   var init=(tg&&tg.initData)||window.__tgInit||'';
   if(init){            /* Telegram mini app ichida blob-yuklash ishlamaydi */
     try{
-      if(/SIZNING-SUBDOMEN/.test(window.TG_WORKER_URL)) throw new Error('TG_WORKER_URL sozlanmagan');
       window.tgToast('⏳ Fayl botga yuborilmoqda...',0);
       var fd=new FormData();
       fd.append('initData',init);
@@ -777,7 +776,7 @@ window.saveBlobFile=async function(blob,fname){
 /* diagnostika (Telegram ichida): versiya + tugma bosilganini ko'rsatadi */
 document.addEventListener('DOMContentLoaded',function(){
   function info(){ var tg=window.Telegram&&Telegram.WebApp; var n=((tg&&tg.initData)||window.__tgInit||'').length;
-    if(n||tg||window.__tg) window.tgToast('v3 | Telegram: '+(tg?'ha':'yuklanmoqda')+' | initData: '+n,4000); }
+    if(n||tg||window.__tg) window.tgToast('v4 | Telegram: '+(tg?'ha':'yuklanmoqda')+' | initData: '+n,4000); }
   setTimeout(info,1200); setTimeout(info,6000);
 });
 document.addEventListener('click',function(e){
