@@ -731,23 +731,44 @@ table.lab thead th.sel-on,table.lab.sel-all thead th{background:#9fc3ff!importan
 <script>
 /* ===== Fayl saqlash: oddiy brauzerda yuklab oladi, Telegram mini app ichida botga yuborib beradi ===== */
 window.TG_WORKER_URL='https://divine-frost-495e.SIZNING-SUBDOMEN.workers.dev'; /* <-- Worker manzilingizni shu yerga yozing */
+window.tgToast=function(m,ms){
+  try{
+    var d=document.getElementById('tgToast');
+    if(!d){ d=document.createElement('div'); d.id='tgToast';
+      d.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);max-width:88vw;background:#111c;color:#fff;padding:10px 16px;border-radius:12px;font:600 14px/1.4 Segoe UI,Arial,sans-serif;z-index:2147483600;text-align:center;box-shadow:0 6px 24px #0006;white-space:pre-line';
+      document.body.appendChild(d); }
+    d.textContent=m; d.style.display='block';
+    clearTimeout(d._t); if(ms!==0) d._t=setTimeout(function(){d.style.display='none';},ms||4000);
+  }catch(e){}
+};
 window.saveBlobFile=async function(blob,fname){
   var tg=window.Telegram&&Telegram.WebApp;
   if(tg&&tg.initData){            /* Telegram mini app ichida blob-yuklash ishlamaydi */
-    if(/SIZNING-SUBDOMEN/.test(window.TG_WORKER_URL)) throw new Error('TG_WORKER_URL sozlanmagan');
-    var fd=new FormData();
-    fd.append('initData',tg.initData);
-    fd.append('file',blob,fname);
-    var r=await fetch(window.TG_WORKER_URL+'/send',{method:'POST',body:fd});
-    if(!r.ok){ var tx=''; try{tx=await r.text();}catch(e){} throw new Error('Botga yuborilmadi ('+r.status+') '+tx.slice(0,120)); }
-    try{ tg.showAlert('Fayl bot chatiga yuborildi: '+fname+'\nChatni oching va yuklab oling.'); }catch(e){}
-    return 'tg';
+    try{
+      if(/SIZNING-SUBDOMEN/.test(window.TG_WORKER_URL)) throw new Error('TG_WORKER_URL sozlanmagan');
+      window.tgToast('⏳ Fayl botga yuborilmoqda...',0);
+      var fd=new FormData();
+      fd.append('initData',tg.initData);
+      fd.append('file',blob,fname);
+      var r=await fetch(window.TG_WORKER_URL+'/send',{method:'POST',body:fd});
+      var tx=''; try{tx=await r.text();}catch(e){}
+      if(!r.ok) throw new Error('Server javobi '+r.status+': '+tx.slice(0,200));
+      window.tgToast('✅ Fayl bot chatiga yuborildi:\n'+fname+'\nChatni oching va yuklab oling.',7000);
+      return 'tg';
+    }catch(e){
+      window.tgToast('❌ Xato: '+(e&&e.message||e),12000);
+      try{ tg.showAlert('Xato: '+(e&&e.message||e)); }catch(_){}
+      throw e;
+    }
   }
   var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=fname;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(function(){ try{URL.revokeObjectURL(a.href);}catch(e){} },30000);
   return 'browser';
 };
+/* versiya belgisi: yangi fayl yuklanganini ko'rsatadi (Telegram ichida 3 soniya) */
+document.addEventListener('DOMContentLoaded',function(){ setTimeout(function(){ if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData) window.tgToast('v2: fayl yuborish yoqilgan',3000); },1500); });
+
 </script>
 <script>
 /* Faqat Telegram mini app ichida işlaydi; oddiy saytga ta'sir qilmaydi */
