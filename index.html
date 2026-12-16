@@ -7036,7 +7036,7 @@ const S=[
 ['guide','#guideToc','Qöllanma bölimlari: bosganingizda tegişli bölimga öțadi.'],
 ['guide','#guideBody','Mukammal yozma qöllanma — hamma imkoniyat batafsil tuşuntirilgan. Taniştiriş tugadi, endi özingiz körib çiqing!']
 ];
-const L={uz:['‹ Orqaga','Keyingisi ›','✓ Tugatiş','Ötkaziş'],ru:['‹ Назад','Далее ›','✓ Готово','Пропустить'],en:['‹ Back','Next ›','✓ Finish','Skip']};
+const L={uz:['‹ Orqaga','Keyingisi ›','✓ Tugatiş','Yakunlaş'],ru:['‹ Назад','Далее ›','✓ Готово','Завершить'],en:['‹ Back','Next ›','✓ Finish','End tour']};
 let on=0,i=0,cur=null,org='main',blk,spot,tip;
 const find=s=>{if(s[0]=='@'){const n=s.slice(1);s='#chartsHost [data-cid="'+n+'"],#chartsHost #'+n}
   return[...document.querySelectorAll(s)].find(e=>{const r=e.getBoundingClientRect();return r.width>2&&r.height>2})||null};
