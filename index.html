@@ -728,6 +728,37 @@ table.lab thead th.sel-on,table.lab.sel-all thead th{background:#9fc3ff!importan
 .fn-err{flex-basis:100%;color:#b91c1c;font-size:12.5px;margin:-2px 0 0 28px}
 .fn-err:empty{display:none}
 </style>
+<script>
+/* Faqat Telegram mini app ichida işlaydi; oddiy saytga ta'sir qilmaydi */
+(function(){
+  var on=/tgWebApp(Data|Platform|Version)=/.test(location.hash+location.search);
+  try{ if(on) sessionStorage.setItem('tgMini','1'); else on=sessionStorage.getItem('tgMini')==='1'; }catch(e){}
+  if(!on) return;
+  window.__tg=true;
+  var s=document.createElement('script'); s.src='https://telegram.org/js/telegram-web-app.js';
+  s.onload=function(){
+    var w=window.Telegram&&Telegram.WebApp; if(!w) return;
+    function upd(){
+      var c=document.documentElement.classList;
+      c.toggle('tg-fs',!!w.isFullscreen);  /* tugmalar faqat töliq ekranda tösadi */
+      c.toggle('tg-mob',!!w.isFullscreen&&/android|ios/.test(w.platform));
+      window.dispatchEvent(new Event('resize'));
+    }
+    w.ready(); upd(); w.onEvent('fullscreenChanged',upd);
+  };
+  document.head.appendChild(s);
+})();
+</script>
+<style>
+/* Telegram mini app: tugmalarni faqat x böyiça suriş */
+html.tg-fs .topbar{padding-right:140px}
+@media(max-width:600px){
+html.tg-mob .topbar{padding-right:12px}
+html.tg-mob .topbar .tb-brand{margin-left:70px;font-size:0;gap:0;padding:6px 8px}
+html.tg-mob .topbar .lang-dd{margin-right:72px}
+html.tg-mob .topbar .tsg-cb{margin-right:72px}
+}
+</style>
 </head>
 <body>
 <!-- ===== TS-GATE: röyhat + tölov + qurilma çegarasi ===== -->
