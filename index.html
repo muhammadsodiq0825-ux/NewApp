@@ -742,6 +742,32 @@ window.tgToast=function(m,ms){
     clearTimeout(d._t); if(ms!==0) d._t=setTimeout(function(){d.style.display='none';},ms||4000);
   }catch(e){}
 };
+/* ===== Yuborildi signali (audio faylsiz, Web Audio) ===== */
+(function(){
+  var ctx=null;
+  function unlock(){ try{ var A=window.AudioContext||window.webkitAudioContext; if(!A) return; if(!ctx) ctx=new A(); if(ctx.state!=='running') ctx.resume(); }catch(e){} }
+  /* telefonda ovoz faqat foydalanuvchi bosgandan keyin ruxsat etiladi */
+  ['pointerdown','touchend','click'].forEach(function(n){ document.addEventListener(n,unlock,true); });
+  window.tgBeep=function(){
+    try{ window.Telegram.WebApp.HapticFeedback.notificationOccurred('success'); }catch(e){}
+    try{
+      unlock(); if(!ctx) return;
+      [[880,0],[1318.5,0.14]].forEach(function(p){
+        var o=ctx.createOscillator(), g=ctx.createGain(), t=ctx.currentTime+p[1];
+        o.type='sine'; o.frequency.value=p[0];
+        g.gain.setValueAtTime(0.0001,t);
+        g.gain.exponentialRampToValueAtTime(0.35,t+0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001,t+0.45);
+        o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+0.5);
+      });
+    }catch(e){}
+  };
+})();
+/* fayl nomi: kun-oy-yil_soat-daqiqa-soniya */
+window.stampName=function(ext){
+  var d=new Date(), p2=function(n){return String(n).padStart(2,'0');};
+  return p2(d.getDate())+'-'+p2(d.getMonth()+1)+'-'+d.getFullYear()+'_'+p2(d.getHours())+'-'+p2(d.getMinutes())+'-'+p2(d.getSeconds())+ext;
+};
 window.saveBlobFile=async function(blob,fname){
   var tg=window.Telegram&&Telegram.WebApp;
   var init=(tg&&tg.initData)||window.__tgInit||'';
@@ -760,6 +786,7 @@ window.saveBlobFile=async function(blob,fname){
       if(!r.ok && /initiate conversation|blocked by the user|chat not found/i.test(tx)) throw new Error('Avval bot chatida /start bosing, keyin qayta urinib köring');
       if(!r.ok) throw new Error('Server javobi '+r.status+': '+tx.slice(0,200));
       window.tgToast('✅ Fayl bot chatiga yuborildi:\n'+fname+'\nChatni oching va yuklab oling.\n(yuborish: '+((Date.now()-t0)/1000).toFixed(1)+' s)',7000);
+      window.tgBeep();
       return 'tg';
     }catch(e){
       window.tgToast('❌ Xato: '+(e&&e.message||e),12000);
@@ -776,7 +803,7 @@ window.saveBlobFile=async function(blob,fname){
 /* diagnostika (Telegram ichida): versiya + tugma bosilganini ko'rsatadi */
 document.addEventListener('DOMContentLoaded',function(){
   function info(){ var tg=window.Telegram&&Telegram.WebApp; var n=((tg&&tg.initData)||window.__tgInit||'').length;
-    if(n||tg||window.__tg) window.tgToast('v4 | Telegram: '+(tg?'ha':'yuklanmoqda')+' | initData: '+n,4000); }
+    if(n||tg||window.__tg) window.tgToast('v7 | Telegram: '+(tg?'ha':'yuklanmoqda')+' | initData: '+n,4000); }
   setTimeout(info,1200); setTimeout(info,6000);
 });
 document.addEventListener('click',function(e){
@@ -5099,7 +5126,7 @@ CHBIND.push(()=>CQ('btnSaveImg').addEventListener('click', async ()=>{
   ghostOff=true; try{ if(lastFit) drawChart(); }catch(e){}
   setTimeout(()=>{ ghostOff=false; try{ if(lastFit) drawChart(); }catch(e){} },0);
   (async (blob)=>{
-    const fname='grafik_'+Date.now()+'.png';
+    const fname=window.stampName('.png');
     if(window.showSaveFilePicker && !window.__tg && !window.__tgInit){
       try{
         const handle=await window.showSaveFilePicker({suggestedName:fname, types:[{description:'PNG rasm',accept:{'image/png':['.png']}}]});
@@ -5203,7 +5230,7 @@ document.getElementById('btnExportExcel').addEventListener('click', async ()=>{
     wb.Workbook={Sheets:wb.SheetNames.map(n=>({Hidden:(n==='_dastur_meta'||n==='_dastur_report')?1:0}))};
     const wbout=XLSX.write(wb,{bookType:'xlsx',type:'array'});
     const blob=new Blob([wbout],{type:'application/octet-stream'});
-    const fname='laboratoriya_jadvali_'+Date.now()+'.xlsx';
+    const fname=window.stampName('.xlsx');
 
     if(window.showSaveFilePicker && !window.__tg && !window.__tgInit){
       try{
@@ -7025,8 +7052,7 @@ async function rpExportDocx(){
   try{
     showMsg('rpMsg',t('rpDocxBusy'),true);
     const blob=await repBuildDocx();
-    let base=String(REP.title||'').replace(/[\\\/:*?"<>|\r\n]+/g,' ').trim().slice(0,60)||'hisobot';
-    const fname=base+'.docx';
+    const fname=window.stampName('.docx');
     if(window.showSaveFilePicker && !window.__tg && !window.__tgInit){
       try{
         const handle=await window.showSaveFilePicker({suggestedName:fname,types:[{description:'Word',accept:{'application/vnd.openxmlformats-officedocument.wordprocessingml.document':['.docx']}}]});
