@@ -728,6 +728,21 @@ table.lab thead th.sel-on,table.lab.sel-all thead th{background:#9fc3ff!importan
 .fn-err{flex-basis:100%;color:#b91c1c;font-size:12.5px;margin:-2px 0 0 28px}
 .fn-err:empty{display:none}
 </style>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+/* Telegram Mini App: to'liq ekran */
+(function(){
+  var tg = window.Telegram && window.Telegram.WebApp;
+  if (!tg || !tg.initData) return;
+  document.documentElement.classList.add('tg-app');
+  try { tg.ready(); tg.expand(); } catch(e){}
+  try { if (tg.isVersionAtLeast && tg.isVersionAtLeast('8.0')) tg.requestFullscreen(); } catch(e){}
+})();
+</script>
+<style>
+html.tg-app .topbar{padding-top:calc(12px + calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px)))}
+html.tg-app body{padding-bottom:var(--tg-safe-area-inset-bottom,0px)}
+</style>
 </head>
 <body>
 <!-- ===== TS-GATE: röyhat + tölov + qurilma çegarasi ===== -->
