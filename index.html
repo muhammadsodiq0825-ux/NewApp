@@ -752,11 +752,15 @@ window.saveBlobFile=async function(blob,fname){
       var fd=new FormData();
       fd.append('initData',init);
       fd.append('file',blob,fname);
-      var r=await fetch(window.TG_WORKER_URL+'/send',{method:'POST',body:fd});
+      var t0=Date.now(), ac=new AbortController(), tm=setTimeout(function(){ac.abort();},30000);
+      var r;
+      try{ r=await fetch(window.TG_WORKER_URL+'/send',{method:'POST',body:fd,signal:ac.signal}); }
+      catch(e){ throw new Error(e.name==='AbortError'?'30 soniyada javob kelmadi, internetni tekşiring':'Worker bilan aloqa yöq: '+e.message); }
+      finally{ clearTimeout(tm); }
       var tx=''; try{tx=await r.text();}catch(e){}
       if(!r.ok && /initiate conversation|blocked by the user|chat not found/i.test(tx)) throw new Error('Avval bot chatida /start bosing, keyin qayta urinib köring');
       if(!r.ok) throw new Error('Server javobi '+r.status+': '+tx.slice(0,200));
-      window.tgToast('✅ Fayl bot chatiga yuborildi:\n'+fname+'\nChatni oching va yuklab oling.',7000);
+      window.tgToast('✅ Fayl bot chatiga yuborildi:\n'+fname+'\nChatni oching va yuklab oling.\n(yuborish: '+((Date.now()-t0)/1000).toFixed(1)+' s)',7000);
       return 'tg';
     }catch(e){
       window.tgToast('❌ Xato: '+(e&&e.message||e),12000);
@@ -5095,7 +5099,7 @@ CHBIND.push(()=>CQ('btnSaveImg').addEventListener('click', async ()=>{
   const cv=CQ('fitCanvas');
   ghostOff=true; try{ if(lastFit) drawChart(); }catch(e){}
   setTimeout(()=>{ ghostOff=false; try{ if(lastFit) drawChart(); }catch(e){} },0);
-  cv.toBlob(async (blob)=>{
+  (async (blob)=>{
     const fname='grafik_'+Date.now()+'.png';
     if(window.showSaveFilePicker && !window.__tg && !window.__tgInit){
       try{
@@ -5105,7 +5109,7 @@ CHBIND.push(()=>CQ('btnSaveImg').addEventListener('click', async ()=>{
       }catch(e){ if(e.name==='AbortError') return; }
     }
     await window.saveBlobFile(blob,fname);
-  }, 'image/png');
+  })(await (await fetch(cv.toDataURL('image/png'))).blob());
 }));
 
 /* ════════════════════════════════════════════════
