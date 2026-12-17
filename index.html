@@ -7223,37 +7223,48 @@ function pickTarget(el){ const h=el.closest('thead th[data-ci]'); if(h) return [
     document.getElementById('insBtn').hidden=document.getElementById('insLine').hidden=true;
     d.dataset.k==='row'?insertRowsAt(+d.dataset.i,1):insertColumnAt(+d.dataset.i); });
 })();
-const OCR_URL='';  /* Cloudflare Worker manzili (ocr-worker.js) */
+const ocrUrl=()=>String(window.TG_WORKER_URL||'').replace(/\/(send)?\/*$/,'')+'/ocr';
 function ocrBox(html){ const d=document.createElement('div'); d.className='gdlg'; d.innerHTML='<div>'+html+'<button data-a="no">'+gt(2)+'</button></div>';
   d.addEventListener('click',e=>{ if(e.target.dataset.a==='no') d.remove(); }); document.body.appendChild(d); return d; }
 function ocrPick(){
-  if(!OCR_URL){ showMsg('tableMsg','Rasmdan öqiş serveri hali ulanmagan (OCR_URL böş).',false); return; }
   const d=ocrBox('<label class="ofile">📷 Kamera<input type="file" accept="image/*" capture="environment" hidden></label><label class="ofile">🖼 Galereya<input type="file" accept="image/*" hidden></label>');
   d.querySelectorAll('input').forEach(i=>i.onchange=()=>{ const f=i.files[0]; if(f){ d.remove(); ocrRun(f); } });
 }
 async function ocrRun(file){
-  const wait=ocrBox('<b>Rasm öqilyapti…</b>');
   try{
-    const bm=await createImageBitmap(file), k=Math.min(1,2000/Math.max(bm.width,bm.height)), cv=document.createElement('canvas');
-    cv.width=bm.width*k; cv.height=bm.height*k; cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);
-    const url=cv.toDataURL('image/jpeg',.9);
-    const r=await fetch(OCR_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:url.split(',')[1]})});
-    const j=await r.json(); if(!r.ok||!j.data||!j.data.length) throw new Error(j.error||'Jadval topilmadi');
+    const bm=await createImageBitmap(file), k=Math.min(1,2400/Math.max(bm.width,bm.height));
+    let cv=document.createElement('canvas'); cv.width=bm.width*k; cv.height=bm.height*k; cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);
+    const d=ocrBox('<b>Yozuv tik turibdimi?</b><img><button data-a="rot">⟳ Aylantiriş</button><button data-a="go">Öqiş</button>'), img=d.querySelector('img');
+    d.firstChild.classList.add('owide'); img.src=cv.toDataURL('image/jpeg',.92);
+    d.addEventListener('click',e=>{ const a=e.target.dataset.a;
+      if(a==='rot'){ const n=document.createElement('canvas'); n.width=cv.height; n.height=cv.width; const x=n.getContext('2d'); x.translate(n.width,0); x.rotate(Math.PI/2); x.drawImage(cv,0,0); cv=n; img.src=cv.toDataURL('image/jpeg',.92); }
+      if(a==='go'){ d.remove(); ocrSend(img.src); } });
+  }catch(e){ showMsg('tableMsg','Rasmni oçib bölmadi: '+e.message,false); }
+}
+async function ocrSend(url){
+  const wait=ocrBox('<b>Rasm ikki marta öqilyapti, kuting…</b>');
+  try{
+    const r=await fetch(ocrUrl(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:url.split(',')[1]})});
+    const j=await r.json().catch(()=>({error:'Worker /ocr javob bermadi'}));
+    if(!r.ok||!j.data||!j.data.length) throw new Error(j.error||'Jadval topilmadi');
     if(!wait.isConnected) return; wait.remove(); ocrReview(j,url);
   }catch(e){ if(!wait.isConnected) return; wait.remove(); showMsg('tableMsg','Öqib bölmadi: '+e.message,false); }
 }
 function ocrReview(j,url){
   const nc=Math.max(...j.data.map(r=>r.length)), bad=new Set((j.doubtful||[]).map(String)), q=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
   const col=j.columns||[], rn=j.rows||[], hasRN=rn.some(Boolean), C=[...Array(nc).keys()];
-  const d=ocrBox('<b>Rasm bilan soliştiring (sariq — şubhali)</b><img src="'+url+'"><div class="oscroll"><table><tr>'+(hasRN?'<th></th>':'')+C.map(c=>'<th><input data-h="'+c+'" value="'+q(col[c])+'" placeholder="avto"></th>').join('')+'</tr>'
+  const G=[['col',j.column_groups||[]],['row',j.row_groups||[]]];
+  const d=ocrBox('<b>Rasm bilan soliştiring (sariq — şubhali) '+q(j.warning)+'</b><img src="'+url+'">'+G.map(([k,l])=>l.map((g,i)=>'<label>'+(k==='col'?'Ustunlar ':'Qatorlar ')+(g.from+1)+'–'+(g.to+1)+' <input data-g="'+k+i+'" value="'+q(g.name)+'"></label>').join('')).join('')+'<div class="oscroll"><table><tr>'+(hasRN?'<th></th>':'')+C.map(c=>'<th><input data-h="'+c+'" value="'+q(col[c])+'" placeholder="avto"></th>').join('')+'</tr>'
     +j.data.map((row,r)=>'<tr>'+(hasRN?'<td><input data-n="'+r+'" value="'+q(rn[r])+'"></td>':'')+C.map(c=>'<td><input data-r="'+r+'" data-c="'+c+'" class="'+(bad.has(r+','+c)?'odd':'')+'" value="'+q(row[c])+'"></td>').join('')+'</tr>').join('')+'</table></div><button data-a="ok">Jadvalga qöşiş</button>');
   d.firstChild.classList.add('owide');
   d.addEventListener('click',e=>{ if(e.target.dataset.a!=='ok') return;
-    addTable(j.data.length,nc);
+    addTable(j.data.length,nc,j.title||'');
     cols.forEach((c,i)=>{ d.querySelectorAll('[data-c="'+i+'"]').forEach(x=>{ cellData[c.id][+x.dataset.r]=x.value.trim().replace(/[−–—]/g,'-').replace(',','.'); });
       const u=(j.units||[])[i]; if(u) c.unit=u; });
     if(hasRN){ hasRowNames=true; d.querySelectorAll('[data-n]').forEach(x=>rowNames[+x.dataset.n]=x.value); }
-    saveTab(); cols.slice().forEach((c,i)=>{ const v=d.querySelector('[data-h="'+i+'"]').value.trim(); if(v) renameColumn(c,v); });
+    saveTab(); cols.slice().forEach((c,i)=>{ const v=d.querySelector('[data-h="'+i+'"]').value.trim(); if(!v) return; let n=latexToGreek(texToPlain(v)); while(allCols().some(x=>x!==c&&x.header===n)) n+='′'; renameColumn(c,n); });
+    G.forEach(([k,l])=>l.forEach((g,i)=>{ const name=d.querySelector('[data-g="'+k+i+'"]').value.trim(), id=newGroup().id; if(!name) return;
+      for(let p=Math.max(0,g.from);p<=g.to;p++){ if(k==='col'){ if(cols[p]){ cols[p].gid=id; cols[p].gname=name; } } else if(p<rowCount) RG()[p]={id,name}; } }));
     d.remove(); render(); });
 }
 function gCell(tag,name,onName,onDel){ const c=document.createElement(tag); c.className='gcell';
