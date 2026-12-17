@@ -848,8 +848,16 @@ html.tg-mob .topbar .tsg-cb{margin-right:72px}
 .ins-dot.l{left:-8px;top:8px}.ins-dot.r{right:0;top:8px}.ins-dot.t{left:1px;top:-8px}.ins-dot.b{left:1px;bottom:0}
 table.lab tbody td.rowhead{position:relative}
 table.lab thead tr.grow th{position:static}
-.gcell{text-align:center;vertical-align:middle;white-space:nowrap}
-.gcell input{width:64px;border:0;background:transparent;text-align:center;font-weight:800;color:inherit}
+.gcell{text-align:center;vertical-align:middle}
+.gcell{white-space:normal!important;overflow-wrap:anywhere;min-width:80px}
+.gview{cursor:text;font-weight:800;margin-right:4px}
+.ofile{padding:12px;border-radius:9px;background:#1d4ed8;color:#fff;font-weight:700;text-align:center;cursor:pointer}
+.gdlg>div.owide{width:min(94vw,700px);max-height:92vh;overflow:auto}
+.owide img{max-width:100%;max-height:35vh;object-fit:contain}
+.oscroll{overflow:auto;flex-shrink:0}
+.oscroll input{width:80px;padding:6px}
+.oscroll input.odd{background:#fde68a}
+.gcell input{width:100%;border:0;background:transparent;text-align:center;font-weight:800;color:inherit}
 .gcell button,.mean-x{border:0;background:none;color:#dc2626;opacity:.55;cursor:pointer;font-size:11px}
 table.lab .picked{background:#7fb0ff!important}
 #pickBar{position:fixed;left:8px;right:8px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:600;max-width:420px;margin:auto;display:flex;gap:8px;align-items:center;justify-content:space-between;background:#0f172a;color:#fff;padding:10px;border-radius:12px}
@@ -1217,7 +1225,8 @@ async function panel(){
           
           
           <button class="btn btn-teal btn-sm" id="btnRowAvg">⌀ <span data-i="rowAvgBtn">Qator örtaçasi ustuni</span></button>
-          <button class="btn btn-ghost btn-sm" id="btnColName">🏷 <span>Ustun nomi</span></button>
+          <button class="btn btn-teal btn-sm" id="btnOcr" type="button" onclick="ocrPick()">📷 Rasmdan öqiş</button>
+<button class="btn btn-ghost btn-sm" id="btnColName">🏷 <span>Ustun nomi</span></button>
 <button class="btn btn-ghost btn-sm" id="btnRowName">🏷 <span data-i="rowNameBtn">Qator nomi ustuni</span></button>
         </div>
       </section>
@@ -1504,8 +1513,8 @@ async function panel(){
   <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" class="ck-nav" data-dir="left">←</button>
   <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" class="ck-nav" data-dir="right">→</button>
   <button type="button" data-k="-">−</button><button type="button" data-k="0">0</button><button type="button" data-k=".">.</button><button type="button" class="ck-nav" data-dir="down">↓</button>
-  <button type="button" class="ck-back" id="ckBack">⌫</button>
   <button type="button" class="ck-done" id="ckDone">✓ <span data-i="ckDone">Tayyor</span></button>
+    <button type="button" class="ck-back" id="ckBack">⌫</button>
 </div>
 
 <script>
@@ -6717,7 +6726,8 @@ function repTableData(tid){
       })});
     }
     const mean=cols.map(c=>{ const m=columnMean(c); return isNaN(m)?'—':fmt(m)+(c.kind==='relerr'?'%':''); });
-    return {head,rows,mean,hasRN:hasRowNames};
+    const cg=cols.map(c=>c.gid?{id:c.gid,name:c.gname}:null), rg=RG().slice(0,rowCount);
+    return {head,rows,mean,hasRN:hasRowNames,cg,rg};
   });
 }
 /* ── Grafik rasmi (canvas → PNG) ── */
@@ -6768,13 +6778,32 @@ function rpCaption(label,b){
   row.appendChild(rpTA('rp-in rp-cap-in',b.cap,t('rpCapPh'),v=>{ b.cap=v; }));
   return row;
 }
+function spans(a){ const o=[]; for(let i=0;i<a.length;){ const id=a[i]&&a[i].id; let n=1; while(i+n<a.length&&(a[i+n]&&a[i+n].id)===id) n++; o.push({i,n,g:a[i]}); i+=n; } return o; }
+function rpGroups(tb,d){
+  const head=tb.tHead.rows[0], body=[...tb.tBodies[0].rows], at=d.hasRN?2:1;
+  if(d.rg.some(Boolean)){
+    head.insertBefore(document.createElement('th'),head.cells[at]);
+    const mr=body[body.length-1]; mr.insertBefore(document.createElement('td'),mr.cells[at]);
+    spans(d.rg).forEach(p=>{ const td=document.createElement('td'); td.rowSpan=p.n; if(p.g) td.innerHTML=richHTML(p.g.name); body[p.i].insertBefore(td,body[p.i].cells[at]); });
+  }
+  if(d.cg.some(Boolean)){
+    const tr=document.createElement('tr');
+    for(let k=head.cells.length-d.head.length;k>0;k--){ const th=head.cells[0]; th.rowSpan=2; tr.appendChild(th); }
+    const rest=head;
+    spans(d.cg).forEach(p=>{ const th=document.createElement('th');
+      if(p.g){ th.colSpan=p.n; th.innerHTML=richHTML(p.g.name); tr.appendChild(th); }
+      else { const h=rest.querySelector('[data-c="'+p.i+'"]'); h.rowSpan=2; tr.appendChild(h);
+        for(let k=1;k<p.n;k++){ const q=rest.querySelector('[data-c="'+(p.i+k)+'"]'); q.rowSpan=2; tr.appendChild(q); } } });
+    tb.tHead.insertBefore(tr,rest);
+  }
+}
 function rpTableDOM(d){
   const wrap=rpEl('div','rp-tblwrap'); const tb=document.createElement('table'); tb.className='rp-tbl';
   let h='<thead><tr><th>'+escH(t('trHeader'))+'</th>'+(d.hasRN?'<th>'+escH(t('rowNameHeader'))+'</th>':'')
-    +d.head.map(x=>{ const hr=repHeadRuns(x); return '<th>'+repRunsHTML(hr.name)+(hr.unit.length?'<span class="u">'+repRunsHTML(hr.unit)+'</span>':'')+'</th>'; }).join('')+'</tr></thead><tbody>';
+    +d.head.map((x,ci)=>{ const hr=repHeadRuns(x); return '<th data-c="'+ci+'">'+repRunsHTML(hr.name)+(hr.unit.length?'<span class="u">'+repRunsHTML(hr.unit)+'</span>':'')+'</th>'; }).join('')+'</tr></thead><tbody>';
   d.rows.forEach(r=>{ h+='<tr><td class="lab">'+escH(r.lab)+'</td>'+(d.hasRN?'<td>'+escH(r.rn)+'</td>':'')+r.cells.map(c=>'<td>'+repRunsHTML(repNumRuns(c))+'</td>').join('')+'</tr>'; });
   h+='<tr class="mean"><td class="lab">'+escH(t('meanRow'))+'</td>'+(d.hasRN?'<td></td>':'')+d.mean.map(c=>'<td>'+repRunsHTML(repNumRuns(c))+'</td>').join('')+'</tr></tbody>';
-  tb.innerHTML=h; wrap.appendChild(tb); return wrap;
+  tb.innerHTML=h; rpGroups(tb,d); wrap.appendChild(tb); return wrap;
 }
 function rpRenderTable(b,n){
   const w=rpEl('div','rp-fig');
@@ -7054,14 +7083,33 @@ async function repBuildDocx(){
       const ncol=d.head.length+1+(d.hasRN?1:0);
       const sz= ncol>9?16 : ncol>7?18 : ncol>5?20 : 22;
       const labW=900, rnW=d.hasRN?1400:0, restW=Math.floor((TXTW-labW-rnW)/Math.max(1,d.head.length));
-      const grid='<w:tblGrid><w:gridCol w:w="'+labW+'"/>'+(d.hasRN?'<w:gridCol w:w="'+rnW+'"/>':'')+d.head.map(()=>'<w:gridCol w:w="'+restW+'"/>').join('')+'</w:tblGrid>';
-      const cell=(w,inner,shade)=>'<w:tc><w:tcPr><w:tcW w:w="'+w+'" w:type="dxa"/>'+(shade?'<w:shd w:val="clear" w:color="auto" w:fill="'+shade+'"/>':'')+'<w:vAlign w:val="center"/></w:tcPr>'+inner+'</w:tc>';
+      let grid='<w:tblGrid><w:gridCol w:w="'+labW+'"/>'+(d.hasRN?'<w:gridCol w:w="'+rnW+'"/>':'')+d.head.map(()=>'<w:gridCol w:w="'+restW+'"/>').join('')+'</w:tblGrid>';
+      const cell=(w,inner,shade,extra)=>'<w:tc><w:tcPr><w:tcW w:w="'+w+'" w:type="dxa"/>'+(extra||'')+(shade?'<w:shd w:val="clear" w:color="auto" w:fill="'+shade+'"/>':'')+'<w:vAlign w:val="center"/></w:tcPr>'+inner+'</w:tc>';
       const cp=runs=>'<w:p><w:pPr><w:spacing w:before="20" w:after="20" w:line="240" w:lineRule="auto"/><w:jc w:val="center"/></w:pPr>'+runs+'</w:p>';
       let rows='<w:tr><w:trPr><w:cantSplit/><w:tblHeader/></w:trPr>'+cell(labW,cp(runsX([{t:t('trHeader')}],sz,{b:true})),'EAEFF7')
         +(d.hasRN?cell(rnW,cp(runsX([{t:t('rowNameHeader')}],sz,{b:true})),'EAEFF7'):'')
         +d.head.map(h=>{ const hr=repHeadRuns(h); let inner=runsX(hr.name,sz,{b:true}); if(hr.unit.length) inner+='<w:r><w:br/></w:r>'+runsX(hr.unit,Math.max(14,sz-4),{}); return cell(restW,cp(inner),'EAEFF7'); }).join('')+'</w:tr>';
       d.rows.forEach(r=>{ rows+='<w:tr><w:trPr><w:cantSplit/></w:trPr>'+cell(labW,cp(runsX([{t:r.lab}],sz,{b:true})),'F4F6FA')+(d.hasRN?cell(rnW,cp(runsX([{t:r.rn}],sz,{}))):'')+r.cells.map(c=>cell(restW,cp(runsX(repNumRuns(c),sz,{})))).join('')+'</w:tr>'; });
       rows+='<w:tr><w:trPr><w:cantSplit/></w:trPr>'+cell(labW,cp(runsX([{t:t('meanRow')}],sz,{b:true})),'F4F6FA')+(d.hasRN?cell(rnW,cp(''),'F4F6FA'):'')+d.mean.map(c=>cell(restW,cp(runsX(repNumRuns(c),sz,{b:true})),'F4F6FA')).join('')+'</w:tr>';
+      if(d.cg.some(Boolean)||d.rg.some(Boolean)){
+        const hr_=d.rg.some(Boolean), hc=d.cg.some(Boolean), nm=n=>runsX(repHeadRuns({name:n,unit:'',exp:0,kind:'data'}).name,sz,{b:true});
+        const X=new DOMParser().parseFromString('<r xmlns:w="w" xmlns:m="m">'+rows+'</r>','application/xml').documentElement;
+        const W=frag=>new DOMParser().parseFromString('<r xmlns:w="w" xmlns:m="m">'+frag+'</r>','application/xml').documentElement.firstChild;
+        const trs=[...X.childNodes], tcs=tr=>[...tr.childNodes].filter(n=>n.localName==='tc'), at=d.hasRN?2:1;
+        const ser=n=>new XMLSerializer().serializeToString(n).replace(/ xmlns:(w|m)="[wm]"/g,'');
+        if(hr_){
+          const put=(tr,x)=>tr.insertBefore(W(x),tcs(tr)[at]||null);
+          put(trs[0],cell(1200,cp(''),'EAEFF7')); put(trs[trs.length-1],cell(1200,cp(''),'F4F6FA'));
+          spans(d.rg).forEach(p=>{ for(let k=0;k<p.n;k++) put(trs[1+p.i+k],cell(1200,cp(k||!p.g?'':nm(p.g.name)),'',p.g?(k?'<w:vMerge/>':'<w:vMerge w:val="restart"/>'):'')); });
+        }
+        rows=trs.map(ser).join('');
+        if(hc){
+          let top=''; for(let k=0;k<at+(hr_?1:0);k++) top+=cell(labW,cp(''),'EAEFF7');
+          spans(d.cg).forEach(p=>{ top+=cell(restW*p.n,cp(p.g?nm(p.g.name):''),'EAEFF7','<w:gridSpan w:val="'+(p.g?p.n:1)+'"/>'); if(!p.g) for(let k=1;k<p.n;k++) top+=cell(restW,cp(''),'EAEFF7'); });
+          rows='<w:tr><w:trPr><w:tblHeader/></w:trPr>'+top+'</w:tr>'+rows;
+        }
+        if(hr_){ const c=(d.hasRN?2:1); let k=0; grid=grid.replace(/<w:gridCol [^>]*\/>/g,m=>(++k===c?m+'<w:gridCol w:w="1200"/>':m)); }
+      }
       body.push('<w:tbl><w:tblPr><w:tblW w:w="'+TXTW+'" w:type="dxa"/><w:jc w:val="center"/><w:tblBorders>'+['top','left','bottom','right','insideH','insideV'].map(s=>'<w:'+s+' w:val="single" w:sz="4" w:space="0" w:color="000000"/>').join('')+'</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="60" w:type="dxa"/><w:right w:w="60" w:type="dxa"/></w:tblCellMar></w:tblPr>'+grid+rows+'</w:tbl>');
       body.push(para(runsX([{t:t('rpCapT').replace('{n}',nt)+(b.cap?' '+b.cap:'')}],28),{jc:'center',before:120,after:200}));
     } else if(b.type==='cht'){
@@ -7164,7 +7212,7 @@ function pickTarget(el){ const h=el.closest('thead th[data-ci]'); if(h) return [
   const stop=()=>clearTimeout(tm);
   tb.addEventListener('pointerdown',e=>{ held=false; stop(); if(PICK||e.target.closest('button,input')) return;
     const p=pickTarget(e.target); if(!p) return; x=e.clientX; y=e.clientY;
-    tm=setTimeout(()=>{ held=true; SEL=null; applySelUI(); startPick(p[0],p[1]); if(navigator.vibrate) navigator.vibrate(40); },3000); },true);
+    tm=setTimeout(()=>{ held=true; SEL=null; applySelUI(); startPick(p[0],p[1]); if(navigator.vibrate) navigator.vibrate(40); },1500); },true);
   tb.addEventListener('pointermove',e=>{ if(Math.hypot(e.clientX-x,e.clientY-y)>10) stop(); },true);
   ['pointerup','pointercancel'].forEach(n=>tb.addEventListener(n,stop,true));
   tb.addEventListener('contextmenu',e=>{ if(pickTarget(e.target)) e.preventDefault(); });
@@ -7175,9 +7223,46 @@ function pickTarget(el){ const h=el.closest('thead th[data-ci]'); if(h) return [
     document.getElementById('insBtn').hidden=document.getElementById('insLine').hidden=true;
     d.dataset.k==='row'?insertRowsAt(+d.dataset.i,1):insertColumnAt(+d.dataset.i); });
 })();
+const OCR_URL='';  /* Cloudflare Worker manzili (ocr-worker.js) */
+function ocrBox(html){ const d=document.createElement('div'); d.className='gdlg'; d.innerHTML='<div>'+html+'<button data-a="no">'+gt(2)+'</button></div>';
+  d.addEventListener('click',e=>{ if(e.target.dataset.a==='no') d.remove(); }); document.body.appendChild(d); return d; }
+function ocrPick(){
+  if(!OCR_URL){ showMsg('tableMsg','Rasmdan öqiş serveri hali ulanmagan (OCR_URL böş).',false); return; }
+  const d=ocrBox('<label class="ofile">📷 Kamera<input type="file" accept="image/*" capture="environment" hidden></label><label class="ofile">🖼 Galereya<input type="file" accept="image/*" hidden></label>');
+  d.querySelectorAll('input').forEach(i=>i.onchange=()=>{ const f=i.files[0]; if(f){ d.remove(); ocrRun(f); } });
+}
+async function ocrRun(file){
+  const wait=ocrBox('<b>Rasm öqilyapti…</b>');
+  try{
+    const bm=await createImageBitmap(file), k=Math.min(1,2000/Math.max(bm.width,bm.height)), cv=document.createElement('canvas');
+    cv.width=bm.width*k; cv.height=bm.height*k; cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);
+    const url=cv.toDataURL('image/jpeg',.9);
+    const r=await fetch(OCR_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:url.split(',')[1]})});
+    const j=await r.json(); if(!r.ok||!j.data||!j.data.length) throw new Error(j.error||'Jadval topilmadi');
+    if(!wait.isConnected) return; wait.remove(); ocrReview(j,url);
+  }catch(e){ if(!wait.isConnected) return; wait.remove(); showMsg('tableMsg','Öqib bölmadi: '+e.message,false); }
+}
+function ocrReview(j,url){
+  const nc=Math.max(...j.data.map(r=>r.length)), bad=new Set((j.doubtful||[]).map(String)), q=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+  const col=j.columns||[], rn=j.rows||[], hasRN=rn.some(Boolean), C=[...Array(nc).keys()];
+  const d=ocrBox('<b>Rasm bilan soliştiring (sariq — şubhali)</b><img src="'+url+'"><div class="oscroll"><table><tr>'+(hasRN?'<th></th>':'')+C.map(c=>'<th><input data-h="'+c+'" value="'+q(col[c])+'" placeholder="avto"></th>').join('')+'</tr>'
+    +j.data.map((row,r)=>'<tr>'+(hasRN?'<td><input data-n="'+r+'" value="'+q(rn[r])+'"></td>':'')+C.map(c=>'<td><input data-r="'+r+'" data-c="'+c+'" class="'+(bad.has(r+','+c)?'odd':'')+'" value="'+q(row[c])+'"></td>').join('')+'</tr>').join('')+'</table></div><button data-a="ok">Jadvalga qöşiş</button>');
+  d.firstChild.classList.add('owide');
+  d.addEventListener('click',e=>{ if(e.target.dataset.a!=='ok') return;
+    addTable(j.data.length,nc);
+    cols.forEach((c,i)=>{ d.querySelectorAll('[data-c="'+i+'"]').forEach(x=>{ cellData[c.id][+x.dataset.r]=x.value.trim().replace(/[−–—]/g,'-').replace(',','.'); });
+      const u=(j.units||[])[i]; if(u) c.unit=u; });
+    if(hasRN){ hasRowNames=true; d.querySelectorAll('[data-n]').forEach(x=>rowNames[+x.dataset.n]=x.value); }
+    saveTab(); cols.slice().forEach((c,i)=>{ const v=d.querySelector('[data-h="'+i+'"]').value.trim(); if(v) renameColumn(c,v); });
+    d.remove(); render(); });
+}
 function gCell(tag,name,onName,onDel){ const c=document.createElement(tag); c.className='gcell';
-  const i=document.createElement('input'); i.value=name; i.onchange=()=>onName(i.value);
-  const b=document.createElement('button'); b.textContent='✕'; b.onclick=onDel; c.append(i,b); return c; }
+  const v=document.createElement('span'); v.className='gview'; v.innerHTML=richHTML(name);
+  const i=document.createElement('input'); i.value=name; i.hidden=true; attachGreek(i);
+  v.onclick=()=>{ if(PICK) return; v.hidden=true; i.hidden=false; i.focus(); };
+  i.onchange=()=>onName(i.value); i.onblur=()=>{ i.hidden=true; v.hidden=false; };
+  i.onkeydown=e=>{ if(e.key==='Enter') i.blur(); };
+  const x=document.createElement('button'); x.textContent='✕'; x.onclick=onDel; c.append(v,i,x); return c; }
 function decorate(){
   const tb=document.getElementById('labTable'), head=tb.tHead.rows[0], body=[...tb.tBodies[0].rows], foot=tb.tFoot.rows[0];
   const dot=(cell,k,i,pos)=>{ const b=document.createElement('button'); b.type='button'; b.className='ins-dot '+pos; b.textContent='+'; b.dataset.k=k; b.dataset.i=i; cell.appendChild(b); };
