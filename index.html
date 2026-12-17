@@ -842,6 +842,41 @@ html.tg-mob .topbar .lang-dd{margin-right:72px}
 html.tg-mob .topbar .tsg-cb{margin-right:72px}
 }
 </style>
+<style>
+.ins-dot{position:absolute;z-index:6;width:17px;height:17px;padding:0;border:0;border-radius:50%;background:var(--accent,#2563eb);color:#fff;font:700 13px/17px sans-serif;opacity:.4;cursor:pointer}
+.ins-dot:hover{opacity:1;transform:scale(1.35)}
+.ins-dot.l{left:-8px;top:8px}.ins-dot.r{right:0;top:8px}.ins-dot.t{left:1px;top:-8px}.ins-dot.b{left:1px;bottom:0}
+table.lab tbody td.rowhead{position:relative}
+table.lab thead tr.grow th{position:static}
+.gcell{text-align:center;vertical-align:middle;white-space:nowrap}
+.gcell input{width:64px;border:0;background:transparent;text-align:center;font-weight:800;color:inherit}
+.gcell button,.mean-x{border:0;background:none;color:#dc2626;opacity:.55;cursor:pointer;font-size:11px}
+table.lab .picked{background:#7fb0ff!important}
+#pickBar{position:fixed;left:8px;right:8px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:600;max-width:420px;margin:auto;display:flex;gap:8px;align-items:center;justify-content:space-between;background:#0f172a;color:#fff;padding:10px;border-radius:12px}
+#pickBar button,.gdlg button{border:0;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer}
+.gdlg{position:fixed;inset:0;z-index:900;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center}
+.gdlg>div{background:#fff;color:#0f172a;padding:18px;border-radius:14px;display:flex;flex-direction:column;gap:10px;width:260px}
+.gdlg input{padding:10px;font-size:16px;border:1px solid #cbd5e1;border-radius:9px}
+/* Telegram telefon: sarlavha Telegram tugmalaridan pastda */
+html.tg-mob .topbar{padding-top:calc(max(var(--tg-safe-area-inset-top,0px),24px) + max(var(--tg-content-safe-area-inset-top,0px),44px) + 4px)!important;padding-right:12px!important}
+html.tg-mob .topbar .tb-brand{margin-left:0!important}
+html.tg-mob .topbar .lang-dd,html.tg-mob .topbar .tsg-cb{margin-right:0!important}
+@media(max-width:700px),(max-height:520px){
+.main-panel{padding-left:6px!important;padding-right:6px!important;gap:12px}
+.main-panel .card{padding:12px 8px}
+table.lab thead th{padding:5px 3px}
+table.lab input.lab-cell-input{min-width:64px;padding:8px 4px}
+.chart-wrap{padding:2px}
+body:has(.cell-keypad.show){padding-bottom:250px}
+}
+@media(max-height:520px){
+.topbar{position:absolute!important}
+.topbar .sub{display:none}
+.cell-keypad{left:auto;right:0;width:230px;margin:0;gap:4px;padding:5px}
+.cell-keypad button{padding:7px 0;font-size:16px}
+body:has(.cell-keypad.show){padding-bottom:60px;padding-right:230px}
+}
+</style>
 </head>
 <body>
 <!-- ===== TS-GATE: röyhat + tölov + qurilma çegarasi ===== -->
@@ -1179,10 +1214,11 @@ async function panel(){
           <div class="grp"><span data-i="colsLabel">Ustunlar soni</span><input type="number" id="initCols" value="3" min="1" max="30"></div>
           <button class="btn btn-primary" style="width:auto" id="btnBuild">🔨 <span data-i="buildBtn">Jadval yaratiş</span></button>
           <div class="spacer"></div>
-          <button class="btn btn-ghost btn-sm" id="btnAddRow">➕ <span data-i="rowShort">Qator</span></button>
-          <button class="btn btn-ghost btn-sm" id="btnAddCol">➕ <span data-i="colShort">Ustun</span></button>
+          
+          
           <button class="btn btn-teal btn-sm" id="btnRowAvg">⌀ <span data-i="rowAvgBtn">Qator örtaçasi ustuni</span></button>
-          <button class="btn btn-ghost btn-sm" id="btnRowName">🏷 <span data-i="rowNameBtn">Qator nomi ustuni</span></button>
+          <button class="btn btn-ghost btn-sm" id="btnColName">🏷 <span>Ustun nomi</span></button>
+<button class="btn btn-ghost btn-sm" id="btnRowName">🏷 <span data-i="rowNameBtn">Qator nomi ustuni</span></button>
         </div>
       </section>
 
@@ -2927,7 +2963,7 @@ function addRow(){
 function removeRow(idx){
   if(rowCount<=1) return;
   cols.forEach(c=>{ if(c.kind==='data') cellData[c.id].splice(idx,1); });
-  rowNames.splice(idx,1);
+  RG().splice(idx,1); rowNames.splice(idx,1);
   rowCount--;
   render();
 }
@@ -3466,7 +3502,8 @@ function insertRowsAt(idx, n){
   n=Math.max(1,n|0); idx=Math.max(0,Math.min(rowCount,idx));
   if(!cols.some(c=>c.kind==='data')){ showMsg('tableMsg',t('needBuildFirst'),false); return; }
   cols.forEach(c=>{ if(c.kind==='data'){ for(let i=0;i<n;i++) cellData[c.id].splice(idx,0,''); } });
-  for(let i=0;i<n;i++) rowNames.splice(idx,0,'');
+  const rg=RG(), a=rg[idx-1], g=a&&rg[idx]&&a.id===rg[idx].id?a:null;
+  for(let i=0;i<n;i++){ rowNames.splice(idx,0,''); rg.splice(idx,0,g); }
   rowCount+=n; SEL=null; render();
 }
 function insertColumnAt(idx){
@@ -3474,7 +3511,8 @@ function insertColumnAt(idx){
   idx=Math.max(0,Math.min(cols.length,idx));
   while(idx<cols.length && cols[idx].parent) idx++;          // Δ va ε% ustunlari özining formula ustunidan ajralmasin
   const id=makeColId(), dc=cols.filter(c=>c.kind==='data').length;
-  cols.splice(idx,0,{id, header:autoName(curTab,dc+1), kind:'data'});
+  const L=cols[idx-1], R=cols[idx];
+  cols.splice(idx,0,Object.assign({id, header:autoName(curTab,dc+1), kind:'data'}, L&&R&&L.gid&&L.gid===R.gid?{gid:L.gid,gname:L.gname}:{}));
   cellData[id]=new Array(rowCount).fill('');
   SEL=null; render();
 }
@@ -3520,7 +3558,7 @@ function selDelete(){
   if(s.kind==='row'){
     const n=s.b-s.a+1;
     if(n>=rowCount){ cols.forEach(c=>{ if(c.kind==='data') cellData[c.id]=['']; }); rowNames=['']; rowCount=1; }
-    else { cols.forEach(c=>{ if(c.kind==='data') cellData[c.id].splice(s.a,n); }); rowNames.splice(s.a,n); rowCount-=n; }
+    else { cols.forEach(c=>{ if(c.kind==='data') cellData[c.id].splice(s.a,n); }); RG().splice(s.a,n); rowNames.splice(s.a,n); rowCount-=n; }
     SEL=null; render();
   } else if(s.kind==='col'){
     const ids=cols.slice(s.a,s.b+1).map(c=>c.id); SEL=null;
@@ -3614,7 +3652,7 @@ function applySelUI(){
   function detect(cx,cy,touch){
     const T=touch?14:6, tr=tbl.getBoundingClientRect(), wr=wrap.getBoundingClientRect();
     if(cx<tr.left-4||cx>tr.right+4||cy<tr.top-4||cy>tr.bottom+4){ hideIns(); return; }
-    const rowsEl=[...tbl.tBodies[0].rows], ths=[...tbl.tHead.rows[0].cells].filter(th=>th.dataset.ci!==undefined);
+    const rowsEl=[...tbl.tBodies[0].rows], ths=[...tbl.tHead.rows[tbl.tHead.rows.length-1].cells].filter(th=>th.dataset.ci!==undefined);
     let bestR=null, bestC=null;
     for(let r=0;r<=rowsEl.length && rowsEl.length;r++){
       const y=r<rowsEl.length ? rowsEl[r].getBoundingClientRect().top : rowsEl[r-1].getBoundingClientRect().bottom, d=Math.abs(cy-y);
@@ -3712,6 +3750,7 @@ if(cellKeypadEl){
 }
 
 function columnMean(c){
+  if(c.noMean) return NaN;
   const vals=[];
   for(let r=0;r<rowCount;r++){ const v=valueAt(c,r); if(!isNaN(v)) vals.push(v); }
   return vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length : NaN;
@@ -3875,10 +3914,11 @@ document.getElementById('btnBuild').addEventListener('click',()=>{
   if(pristine) buildTable(nr, nc); else addTable();
   showMsg('tableMsg', `${t('tableBuilt')}: ${nr} x ${nc}`, true);
 });
-document.getElementById('btnAddRow').addEventListener('click',addRow);
-document.getElementById('btnAddCol').addEventListener('click',addColumn);
+
+
 document.getElementById('btnRowAvg').addEventListener('click',addRowAvgColumn);
-document.getElementById('btnRowName').addEventListener('click',addRowNameColumn);
+document.getElementById('btnRowName').addEventListener('click',()=>askGroup('row'));
+document.getElementById('btnColName').addEventListener('click',()=>askGroup('col'));
 
 // Formulada oddiy ustun nomi yöq, lekin kamida bitta indeksli özgaruvçi bor — natija bitta son
 function formulaIsConstOnly(expr){
@@ -7078,6 +7118,97 @@ if(fSymToggleBtn){
     setFormulaSymMode(!box.classList.contains('show'));
   });
 }
+/* ══ Guruh nomlari, doimiy «+», ixtiyoriy örtaça ══ */
+function RG(){ const a=cellData._rg||(cellData._rg=[]); while(a.length<rowCount) a.push(null); return a; }
+const GT={uz:['Neçtadan birlaşsin?','Qölda tanlaş','Bekor','Birlaştiriş','ta tanlandi','nom','Ketma-ket turganlarni tanlang'],
+ ru:['По сколько объединять?','Выбрать вручную','Отмена','Объединить','выбрано','имя','Выберите соседние'],
+ en:['How many per name?','Select manually','Cancel','Merge','selected','name','Select adjacent ones']};
+const gt=i=>(GT[lang]||GT.uz)[i];
+let PICK=null;
+function newGroup(){ const ids=new Set(cols.map(c=>c.gid).concat(RG().map(g=>g&&g.id))); let n=1; while(ids.has('g'+n)) n++; return {id:'g'+n,name:gt(5)+n}; }
+function setGroup(kind,list){ const g=newGroup(); list.forEach(i=>{ if(kind==='col'){ cols[i].gid=g.id; cols[i].gname=g.name; } else RG()[i]=g; }); }
+function askGroup(kind){
+  if(!rowCount){ showMsg('tableMsg',t('needBuildFirst'),false); return; }
+  const d=document.createElement('div'); d.className='gdlg';
+  d.innerHTML='<div><b>'+gt(0)+'</b><input type="number" min="1" inputmode="numeric" value="1"><button data-a="ok">OK</button><button data-a="man">'+gt(1)+'</button><button data-a="no">'+gt(2)+'</button></div>';
+  document.body.appendChild(d);
+  d.onclick=e=>{ const a=e.target.dataset.a; if(!a) return; const n=parseInt(d.querySelector('input').value,10); d.remove();
+    if(a==='no') return;
+    if(a==='man'||!(n>0)){ startPick(kind); return; }
+    if(kind==='row'&&n===1){ cellData._rg=[]; addRowNameColumn(); return; }
+    const len=kind==='col'?cols.length:rowCount;
+    if(kind==='col') cols.forEach(c=>{ delete c.gid; delete c.gname; }); else cellData._rg=[];
+    for(let i=0;i<len;i+=n) setGroup(kind,Array.from({length:Math.min(n,len-i)},(_,k)=>i+k));
+    render();
+  };
+}
+function startPick(kind,first){ endPick(); PICK={kind,set:new Set(first===undefined?[]:[first])};
+  const b=document.createElement('div'); b.id='pickBar'; b.innerHTML='<span></span><button data-a="ok">'+gt(3)+'</button><button data-a="no">'+gt(2)+'</button>';
+  document.body.appendChild(b);
+  b.onclick=e=>{ const a=e.target.dataset.a; if(!a) return;
+    if(a==='ok'){ const l=[...PICK.set].sort((x,y)=>x-y); if(!l.length) return;
+      if(l[l.length-1]-l[0]!==l.length-1){ b.firstChild.textContent=gt(6); return; }
+      setGroup(PICK.kind,l); endPick(); render(); } else endPick(); };
+  paintPick();
+}
+function endPick(){ PICK=null; const b=document.getElementById('pickBar'); if(b) b.remove(); paintPick(); }
+function paintPick(){ const tb=document.getElementById('labTable'); tb.querySelectorAll('.picked').forEach(e=>e.classList.remove('picked'));
+  if(!PICK) return;
+  PICK.set.forEach(i=>{ const el=PICK.kind==='col'?tb.querySelector('thead th[data-ci="'+i+'"]'):tb.querySelector('tbody tr[data-r="'+i+'"] td.rowhead'); if(el) el.classList.add('picked'); });
+  const s=document.querySelector('#pickBar span'); if(s) s.textContent=PICK.set.size+' '+gt(4);
+}
+function pickTarget(el){ const h=el.closest('thead th[data-ci]'); if(h) return ['col',+h.dataset.ci];
+  const r=el.closest('tbody td.rowhead'); return r?['row',+r.parentNode.dataset.r]:null; }
+(function(){
+  const tb=document.getElementById('labTable'), wrap=tb.closest('.table-wrap'); let tm=0,x=0,y=0,held=false;
+  const stop=()=>clearTimeout(tm);
+  tb.addEventListener('pointerdown',e=>{ held=false; stop(); if(PICK||e.target.closest('button,input')) return;
+    const p=pickTarget(e.target); if(!p) return; x=e.clientX; y=e.clientY;
+    tm=setTimeout(()=>{ held=true; SEL=null; applySelUI(); startPick(p[0],p[1]); if(navigator.vibrate) navigator.vibrate(40); },3000); },true);
+  tb.addEventListener('pointermove',e=>{ if(Math.hypot(e.clientX-x,e.clientY-y)>10) stop(); },true);
+  ['pointerup','pointercancel'].forEach(n=>tb.addEventListener(n,stop,true));
+  tb.addEventListener('contextmenu',e=>{ if(pickTarget(e.target)) e.preventDefault(); });
+  tb.addEventListener('click',e=>{ if(held){ held=false; e.stopPropagation(); e.preventDefault(); return; }
+    if(!PICK) return; const p=pickTarget(e.target); if(!p||p[0]!==PICK.kind) return;
+    e.stopPropagation(); e.preventDefault(); PICK.set.has(p[1])?PICK.set.delete(p[1]):PICK.set.add(p[1]); paintPick(); },true);
+  wrap.addEventListener('click',e=>{ const d=e.target.closest('.ins-dot'); if(!d) return; e.stopPropagation();
+    document.getElementById('insBtn').hidden=document.getElementById('insLine').hidden=true;
+    d.dataset.k==='row'?insertRowsAt(+d.dataset.i,1):insertColumnAt(+d.dataset.i); });
+})();
+function gCell(tag,name,onName,onDel){ const c=document.createElement(tag); c.className='gcell';
+  const i=document.createElement('input'); i.value=name; i.onchange=()=>onName(i.value);
+  const b=document.createElement('button'); b.textContent='✕'; b.onclick=onDel; c.append(i,b); return c; }
+function decorate(){
+  const tb=document.getElementById('labTable'), head=tb.tHead.rows[0], body=[...tb.tBodies[0].rows], foot=tb.tFoot.rows[0];
+  const dot=(cell,k,i,pos)=>{ const b=document.createElement('button'); b.type='button'; b.className='ins-dot '+pos; b.textContent='+'; b.dataset.k=k; b.dataset.i=i; cell.appendChild(b); };
+  const ths=[...head.querySelectorAll('th[data-ci]')];
+  ths.forEach((th,i)=>dot(th,'col',i,'l')); if(ths.length) dot(ths[ths.length-1],'col',ths.length,'r');
+  body.forEach((tr,r)=>dot(tr.cells[0],'row',r,'t')); if(body.length) dot(body[body.length-1].cells[0],'row',body.length,'b');
+  [...foot.querySelectorAll('td[data-ci]')].forEach(td=>{ const c=cols[+td.dataset.ci], b=document.createElement('button');
+    b.className='mean-x'; b.textContent=c.noMean?'⌀+':'✕'; b.onclick=()=>{ c.noMean=!c.noMean; render(); }; td.appendChild(b); });
+  const rg=RG();
+  if(rg.some(Boolean)){
+    const at=hasRowNames?2:1;
+    head.insertBefore(document.createElement('th'),head.cells[at]); foot.insertBefore(document.createElement('td'),foot.cells[at]);
+    for(let r=0;r<rowCount;){ const g=rg[r]; let n=1; while(r+n<rowCount&&(rg[r+n]&&rg[r+n].id)===(g&&g.id)) n++;
+      const cell=g?gCell('td',g.name,v=>{ rg.forEach(q=>{ if(q&&q.id===g.id) q.name=v; }); render(); },()=>{ rg.forEach((q,i)=>{ if(q&&q.id===g.id) rg[i]=null; }); render(); }):document.createElement('td');
+      cell.rowSpan=n; body[r].insertBefore(cell,body[r].cells[at]); r+=n; }
+  }
+  if(cols.some(c=>c.gid)){
+    const tr=document.createElement('tr'); tr.className='grow';
+    for(let k=head.cells.length-ths.length;k>0;k--) tr.appendChild(document.createElement('th'));
+    for(let i=0;i<cols.length;){ const id=cols[i].gid; let n=1; while(i+n<cols.length&&cols[i+n].gid===id) n++;
+      const mine=()=>cols.filter(c=>c.gid===id);
+      const cell=id?gCell('th',cols[i].gname,v=>{ mine().forEach(c=>c.gname=v); render(); },()=>{ mine().forEach(c=>{ delete c.gid; delete c.gname; }); render(); }):document.createElement('th');
+      cell.colSpan=n; tr.appendChild(cell); i+=n; }
+    tb.tHead.insertBefore(tr,head);
+  }
+  paintPick();
+}
+const _rt=renderTable; renderTable=function(){ _rt(); decorate(); };
+const _kp=openCellKeypad; openCellKeypad=function(inp){ _kp(inp); setTimeout(()=>{ if(inp.isConnected) inp.scrollIntoView({block:'center',inline:'nearest'}); },60); };
+(function(){ let n=0; const id=setInterval(()=>{ const w=window.Telegram&&Telegram.WebApp; if(w&&w.disableVerticalSwipes){ try{w.disableVerticalSwipes();}catch(e){} } if(w||++n>40) clearInterval(id); },250); })();
+
 </script>
 <!-- ===== TOUR (tugmalar tuşuntirişi) ===== -->
 <style>
