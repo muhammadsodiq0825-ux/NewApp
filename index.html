@@ -7232,12 +7232,12 @@ function ocrPick(){
 }
 async function ocrRun(file){
   try{
-    const bm=await createImageBitmap(file), k=Math.min(1,2400/Math.max(bm.width,bm.height));
+    const bm=await createImageBitmap(file), k=Math.min(1,1800/Math.max(bm.width,bm.height));
     let cv=document.createElement('canvas'); cv.width=bm.width*k; cv.height=bm.height*k; cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);
     const d=ocrBox('<b>Yozuv tik turibdimi?</b><img><button data-a="rot">⟳ Aylantiriş</button><button data-a="go">Öqiş</button>'), img=d.querySelector('img');
-    d.firstChild.classList.add('owide'); img.src=cv.toDataURL('image/jpeg',.92);
+    d.firstChild.classList.add('owide'); img.src=cv.toDataURL('image/jpeg',.85);
     d.addEventListener('click',e=>{ const a=e.target.dataset.a;
-      if(a==='rot'){ const n=document.createElement('canvas'); n.width=cv.height; n.height=cv.width; const x=n.getContext('2d'); x.translate(n.width,0); x.rotate(Math.PI/2); x.drawImage(cv,0,0); cv=n; img.src=cv.toDataURL('image/jpeg',.92); }
+      if(a==='rot'){ const n=document.createElement('canvas'); n.width=cv.height; n.height=cv.width; const x=n.getContext('2d'); x.translate(n.width,0); x.rotate(Math.PI/2); x.drawImage(cv,0,0); cv=n; img.src=cv.toDataURL('image/jpeg',.85); }
       if(a==='go'){ d.remove(); ocrSend(img.src); } });
   }catch(e){ showMsg('tableMsg','Rasmni oçib bölmadi: '+e.message,false); }
 }
