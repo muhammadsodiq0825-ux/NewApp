@@ -857,17 +857,19 @@ table.lab thead tr.grow th{position:static}
 .gdlg button[data-a=ok],.gdlg button[data-a=go]{background:#16a34a;color:#fff}
 .gdlg button[data-a=rl],.gdlg button[data-a=rr],.gdlg button[data-z]{background:#e0e7ff;color:#1e3a8a}
 .orot{display:flex;gap:8px}.orot button{flex:1}
-.gdlg>div.oreview{width:min(98vw,1500px);height:94vh;max-height:94vh;overflow:hidden;padding:12px}
+.gdlg>div.oreview{width:100vw;height:100vh;height:100dvh;max-height:none;border-radius:0;overflow:hidden;padding:10px 12px;box-sizing:border-box}
+.oreview.otg{padding-top:58px}
+.ohint{font-weight:400;font-size:13px;color:#475569;margin-left:8px}
 .orev{display:flex;gap:10px;flex:1;min-height:0}
-.opane{flex:0 0 46%;display:flex;flex-direction:column;min-height:0;border:1px solid #cbd5e1;border-radius:10px;overflow:hidden}
+.opane{flex:1 1 0;min-width:0;display:flex;flex-direction:column;min-height:0;border:1px solid #cbd5e1;border-radius:10px;overflow:hidden}
 .otool{display:flex;gap:8px;align-items:center;justify-content:center;padding:6px;background:#f1f5f9}
 .otool button{padding:6px 14px!important}
-.oimg{flex:1;overflow:auto;background:#e2e8f0;touch-action:pan-x pan-y;cursor:grab;overscroll-behavior:contain}
+.oimg{flex:1;overflow:auto;background:#e2e8f0;touch-action:pan-x pan-y;cursor:grab;overscroll-behavior:contain;user-select:none}
 .oimg img{user-select:none;-webkit-user-drag:none}
 .oimg img{display:block;width:100%;max-width:none;height:auto}
-.otab{flex:1;min-width:0;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.otab{flex:0 0 auto;max-width:55%;min-width:0;overflow:auto;display:flex;flex-direction:column;gap:8px}
 .otab .oscroll{overflow:visible}
-@media(max-width:800px){.orev{flex-direction:column}.opane{flex:0 0 42%}}
+@media(max-width:800px){.orev{flex-direction:column}.opane{flex:0 0 44%}.otab{flex:1 1 auto;max-width:none}}
 .oscroll{overflow:auto;flex-shrink:0}
 .oscroll input{width:80px;padding:6px}
 .oscroll input.odd{background:#fde68a}
@@ -7277,11 +7279,15 @@ function ocrZoom(d){
   const mid=()=>[pane.clientWidth/2,pane.clientHeight/2];
   d.addEventListener('click',e=>{ const q=e.target.dataset.z; if(!q) return; const [x,y]=mid(); set(z+(q==='+'?25:-25),x,y); });
   // Kompyuter: g'ildirak bilan yaqinlaştiriş (siçqoncha körsatgan nuqta qimirlamaydi), sürib siljitiş, ikki marta bosiş — 100%
-  pane.addEventListener('wheel',e=>{ e.preventDefault(); const b=pane.getBoundingClientRect(); set(z*Math.exp(-e.deltaY*.0015),e.clientX-b.left,e.clientY-b.top); },{passive:false});
+  img.draggable=false; img.addEventListener('dragstart',e=>e.preventDefault());
+  d.addEventListener('wheel',e=>{ if(!pane.contains(e.target)) return; e.preventDefault(); e.stopPropagation();
+    const b=pane.getBoundingClientRect(); let dy=e.deltaY; if(e.deltaMode===1) dy*=33; else if(e.deltaMode===2) dy*=300;
+    set(z*Math.exp(-dy*.0015),e.clientX-b.left,e.clientY-b.top); },{passive:false,capture:true});
   let dr=null;
-  pane.addEventListener('mousedown',e=>{ if(e.button!==0) return; dr=[e.clientX,e.clientY,pane.scrollLeft,pane.scrollTop]; pane.style.cursor='grabbing'; e.preventDefault(); });
-  d.addEventListener('mousemove',e=>{ if(!dr) return; pane.scrollLeft=dr[2]-(e.clientX-dr[0]); pane.scrollTop=dr[3]-(e.clientY-dr[1]); });
-  d.addEventListener('mouseup',()=>{ dr=null; pane.style.cursor=''; });
+  pane.addEventListener('pointerdown',e=>{ if(e.pointerType!=='mouse'||e.button!==0) return; dr=[e.clientX,e.clientY,pane.scrollLeft,pane.scrollTop]; try{ pane.setPointerCapture(e.pointerId); }catch(_){} pane.style.cursor='grabbing'; e.preventDefault(); });
+  pane.addEventListener('pointermove',e=>{ if(!dr) return; pane.scrollLeft=dr[2]-(e.clientX-dr[0]); pane.scrollTop=dr[3]-(e.clientY-dr[1]); });
+  const endDrag=()=>{ dr=null; pane.style.cursor=''; };
+  pane.addEventListener('pointerup',endDrag); pane.addEventListener('pointercancel',endDrag);
   pane.addEventListener('dblclick',e=>{ const b=pane.getBoundingClientRect(); set(100,e.clientX-b.left,e.clientY-b.top); });
   // Telefon: ikki barmoq bilan yaqinlaştiriş
   let p0=null; const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
@@ -7295,9 +7301,9 @@ function ocrReview(j,url){
   const col=j.columns||[], rn=j.rows||[], hasRN=rn.some(Boolean), C=[...Array(nc).keys()];
   const G=[['col',j.column_groups||[]],['row',j.row_groups||[]]];
   const ZB='<button data-z="-">−</button><span class="ozp">100%</span><button data-z="+">+</button>';
-  const d=ocrBox('<b>Rasm bilan soliştiring (sariq — şubhali) '+q(j.warning)+'</b><div class="orev"><div class="opane"><div class="otool">'+ZB+'</div><div class="oimg"><img src="'+url+'"></div></div><div class="otab">'+G.map(([k,l])=>l.map((g,i)=>'<label>'+(k==='col'?'Ustunlar ':'Qatorlar ')+(g.from+1)+'–'+(g.to+1)+' <input data-g="'+k+i+'" value="'+q(g.name)+'"></label>').join('')).join('')+'<div class="oscroll"><table><tr>'+(hasRN?'<th></th>':'')+C.map(c=>'<th><input data-h="'+c+'" value="'+q(col[c])+'" placeholder="avto"></th>').join('')+'</tr>'
+  const d=ocrBox('<b>Rasm bilan soliştiring (sariq — şubhali) '+q(j.warning)+'<span class="ohint">siçqoncha g\'ildiragi / ikki barmoq — yaqinlaştiriş; sürib siljitiş mumkin</span></b><div class="orev"><div class="opane"><div class="otool">'+ZB+'</div><div class="oimg"><img src="'+url+'"></div></div><div class="otab">'+G.map(([k,l])=>l.map((g,i)=>'<label>'+(k==='col'?'Ustunlar ':'Qatorlar ')+(g.from+1)+'–'+(g.to+1)+' <input data-g="'+k+i+'" value="'+q(g.name)+'"></label>').join('')).join('')+'<div class="oscroll"><table><tr>'+(hasRN?'<th></th>':'')+C.map(c=>'<th><input data-h="'+c+'" value="'+q(col[c])+'" placeholder="avto"></th>').join('')+'</tr>'
     +j.data.map((row,r)=>'<tr>'+(hasRN?'<td><input data-n="'+r+'" value="'+q(rn[r])+'"></td>':'')+C.map(c=>'<td><input data-r="'+r+'" data-c="'+c+'" class="'+(bad.has(r+','+c)?'odd':'')+'" value="'+q(row[c])+'"></td>').join('')+'</tr>').join('')+'</table></div></div></div><button data-a="ok">Jadvalga qöşiş</button>');
-  d.firstChild.classList.add('oreview');
+  d.firstChild.classList.add('oreview'); try{ if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData) d.firstChild.classList.add('otg'); }catch(_){}
   ocrZoom(d);
   d.addEventListener('click',e=>{ if(e.target.dataset.a!=='ok') return;
     addTable(j.data.length,nc,j.title||'');
