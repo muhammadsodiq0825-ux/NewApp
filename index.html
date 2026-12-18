@@ -862,7 +862,8 @@ table.lab thead tr.grow th{position:static}
 .opane{flex:0 0 46%;display:flex;flex-direction:column;min-height:0;border:1px solid #cbd5e1;border-radius:10px;overflow:hidden}
 .otool{display:flex;gap:8px;align-items:center;justify-content:center;padding:6px;background:#f1f5f9}
 .otool button{padding:6px 14px!important}
-.oimg{flex:1;overflow:auto;background:#e2e8f0;touch-action:pan-x pan-y pinch-zoom}
+.oimg{flex:1;overflow:auto;background:#e2e8f0;touch-action:pan-x pan-y;cursor:grab;overscroll-behavior:contain}
+.oimg img{user-select:none;-webkit-user-drag:none}
 .oimg img{display:block;width:100%;max-width:none;height:auto}
 .otab{flex:1;min-width:0;overflow:auto;display:flex;flex-direction:column;gap:8px}
 .otab .oscroll{overflow:visible}
@@ -7269,6 +7270,26 @@ async function ocrSend(url){
   }catch(e){ if(!wait.isConnected) return; wait.remove(); showMsg('tableMsg','Öqib bölmadi: '+(e.name==='TimeoutError'?'javob juda sekin keldi, qayta urinib köring':e.message),false); }
   finally{ clearInterval(tm); }
 }
+function ocrZoom(d){
+  const pane=d.querySelector('.oimg'), img=pane.querySelector('img'), lab=d.querySelector('.ozp'); let z=100;
+  const set=(nz,cx,cy)=>{ nz=Math.max(50,Math.min(500,nz)); if(Math.abs(nz-z)<.01) return; const r=nz/z, sl=pane.scrollLeft, st=pane.scrollTop;
+    z=nz; img.style.width=z+'%'; pane.scrollLeft=(sl+cx)*r-cx; pane.scrollTop=(st+cy)*r-cy; lab.textContent=Math.round(z)+'%'; };
+  const mid=()=>[pane.clientWidth/2,pane.clientHeight/2];
+  d.addEventListener('click',e=>{ const q=e.target.dataset.z; if(!q) return; const [x,y]=mid(); set(z+(q==='+'?25:-25),x,y); });
+  // Kompyuter: g'ildirak bilan yaqinlaştiriş (siçqoncha körsatgan nuqta qimirlamaydi), sürib siljitiş, ikki marta bosiş — 100%
+  pane.addEventListener('wheel',e=>{ e.preventDefault(); const b=pane.getBoundingClientRect(); set(z*Math.exp(-e.deltaY*.0015),e.clientX-b.left,e.clientY-b.top); },{passive:false});
+  let dr=null;
+  pane.addEventListener('mousedown',e=>{ if(e.button!==0) return; dr=[e.clientX,e.clientY,pane.scrollLeft,pane.scrollTop]; pane.style.cursor='grabbing'; e.preventDefault(); });
+  d.addEventListener('mousemove',e=>{ if(!dr) return; pane.scrollLeft=dr[2]-(e.clientX-dr[0]); pane.scrollTop=dr[3]-(e.clientY-dr[1]); });
+  d.addEventListener('mouseup',()=>{ dr=null; pane.style.cursor=''; });
+  pane.addEventListener('dblclick',e=>{ const b=pane.getBoundingClientRect(); set(100,e.clientX-b.left,e.clientY-b.top); });
+  // Telefon: ikki barmoq bilan yaqinlaştiriş
+  let p0=null; const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+  pane.addEventListener('touchstart',e=>{ if(e.touches.length===2) p0=[dist(e.touches),z]; },{passive:true});
+  pane.addEventListener('touchmove',e=>{ if(e.touches.length!==2||!p0) return; e.preventDefault(); const b=pane.getBoundingClientRect(), t=e.touches;
+    set(p0[1]*dist(t)/p0[0],(t[0].clientX+t[1].clientX)/2-b.left,(t[0].clientY+t[1].clientY)/2-b.top); },{passive:false});
+  pane.addEventListener('touchend',e=>{ if(e.touches.length<2) p0=null; });
+}
 function ocrReview(j,url){
   const nc=Math.max(...j.data.map(r=>r.length)), bad=new Set((j.doubtful||[]).map(String)), q=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
   const col=j.columns||[], rn=j.rows||[], hasRN=rn.some(Boolean), C=[...Array(nc).keys()];
@@ -7277,8 +7298,7 @@ function ocrReview(j,url){
   const d=ocrBox('<b>Rasm bilan soliştiring (sariq — şubhali) '+q(j.warning)+'</b><div class="orev"><div class="opane"><div class="otool">'+ZB+'</div><div class="oimg"><img src="'+url+'"></div></div><div class="otab">'+G.map(([k,l])=>l.map((g,i)=>'<label>'+(k==='col'?'Ustunlar ':'Qatorlar ')+(g.from+1)+'–'+(g.to+1)+' <input data-g="'+k+i+'" value="'+q(g.name)+'"></label>').join('')).join('')+'<div class="oscroll"><table><tr>'+(hasRN?'<th></th>':'')+C.map(c=>'<th><input data-h="'+c+'" value="'+q(col[c])+'" placeholder="avto"></th>').join('')+'</tr>'
     +j.data.map((row,r)=>'<tr>'+(hasRN?'<td><input data-n="'+r+'" value="'+q(rn[r])+'"></td>':'')+C.map(c=>'<td><input data-r="'+r+'" data-c="'+c+'" class="'+(bad.has(r+','+c)?'odd':'')+'" value="'+q(row[c])+'"></td>').join('')+'</tr>').join('')+'</table></div></div></div><button data-a="ok">Jadvalga qöşiş</button>');
   d.firstChild.classList.add('oreview');
-  let zm=100; d.addEventListener('click',e=>{ const z=e.target.dataset.z; if(!z) return;
-    zm=Math.max(50,Math.min(400,zm+(z==='+'?25:-25))); d.querySelector('.oimg img').style.width=zm+'%'; d.querySelector('.ozp').textContent=zm+'%'; });
+  ocrZoom(d);
   d.addEventListener('click',e=>{ if(e.target.dataset.a!=='ok') return;
     addTable(j.data.length,nc,j.title||'');
     cols.forEach((c,i)=>{ d.querySelectorAll('[data-c="'+i+'"]').forEach(x=>{ cellData[c.id][+x.dataset.r]=x.value.trim().replace(/[−–—]/g,'-').replace(',','.'); });
