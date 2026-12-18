@@ -853,7 +853,20 @@ table.lab thead tr.grow th{position:static}
 .gview{cursor:text;font-weight:800;margin-right:4px}
 .ofile{padding:12px;border-radius:9px;background:#1d4ed8;color:#fff;font-weight:700;text-align:center;cursor:pointer}
 .gdlg>div.owide{width:min(94vw,700px);max-height:92vh;overflow:auto}
-.owide img{max-width:100%;max-height:35vh;object-fit:contain}
+.owide img{max-width:100%;max-height:58vh;object-fit:contain}
+.gdlg button[data-a=ok],.gdlg button[data-a=go]{background:#16a34a;color:#fff}
+.gdlg button[data-a=rl],.gdlg button[data-a=rr],.gdlg button[data-z]{background:#e0e7ff;color:#1e3a8a}
+.orot{display:flex;gap:8px}.orot button{flex:1}
+.gdlg>div.oreview{width:min(98vw,1500px);height:94vh;max-height:94vh;overflow:hidden;padding:12px}
+.orev{display:flex;gap:10px;flex:1;min-height:0}
+.opane{flex:0 0 46%;display:flex;flex-direction:column;min-height:0;border:1px solid #cbd5e1;border-radius:10px;overflow:hidden}
+.otool{display:flex;gap:8px;align-items:center;justify-content:center;padding:6px;background:#f1f5f9}
+.otool button{padding:6px 14px!important}
+.oimg{flex:1;overflow:auto;background:#e2e8f0;touch-action:pan-x pan-y pinch-zoom}
+.oimg img{display:block;width:100%;max-width:none;height:auto}
+.otab{flex:1;min-width:0;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.otab .oscroll{overflow:visible}
+@media(max-width:800px){.orev{flex-direction:column}.opane{flex:0 0 42%}}
 .oscroll{overflow:auto;flex-shrink:0}
 .oscroll input{width:80px;padding:6px}
 .oscroll input.odd{background:#fde68a}
@@ -7234,10 +7247,14 @@ async function ocrRun(file){
   try{
     const bm=await createImageBitmap(file), k=Math.min(1,1536/Math.max(bm.width,bm.height));
     let cv=document.createElement('canvas'); cv.width=bm.width*k; cv.height=bm.height*k; cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);
-    const d=ocrBox('<b>Yozuv tik turibdimi?</b><img><button data-a="rot">⟳ Aylantiriş</button><button data-a="go">Öqiş</button>'), img=d.querySelector('img');
+    const d=ocrBox('<b>Yozuv tik turibdimi? Kerak bölsa aylantiring</b><img><div class="orot"><button data-a="rl">⟲ Chapga</button><button data-a="rr">⟳ Ongga</button></div><button data-a="go">Öqiş</button>'), img=d.querySelector('img');
     d.firstChild.classList.add('owide'); img.src=cv.toDataURL('image/jpeg',.8);
+    const rot=dir=>{ const n=document.createElement('canvas'); n.width=cv.height; n.height=cv.width; const x=n.getContext('2d');
+      if(dir>0){ x.translate(n.width,0); x.rotate(Math.PI/2); } else { x.translate(0,n.height); x.rotate(-Math.PI/2); }
+      x.drawImage(cv,0,0); cv=n; img.src=cv.toDataURL('image/jpeg',.8); };
     d.addEventListener('click',e=>{ const a=e.target.dataset.a;
-      if(a==='rot'){ const n=document.createElement('canvas'); n.width=cv.height; n.height=cv.width; const x=n.getContext('2d'); x.translate(n.width,0); x.rotate(Math.PI/2); x.drawImage(cv,0,0); cv=n; img.src=cv.toDataURL('image/jpeg',.8); }
+      if(a==='rl') rot(-1);
+      if(a==='rr') rot(1);
       if(a==='go'){ d.remove(); ocrSend(img.src); } });
   }catch(e){ showMsg('tableMsg','Rasmni oçib bölmadi: '+e.message,false); }
 }
@@ -7256,9 +7273,12 @@ function ocrReview(j,url){
   const nc=Math.max(...j.data.map(r=>r.length)), bad=new Set((j.doubtful||[]).map(String)), q=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
   const col=j.columns||[], rn=j.rows||[], hasRN=rn.some(Boolean), C=[...Array(nc).keys()];
   const G=[['col',j.column_groups||[]],['row',j.row_groups||[]]];
-  const d=ocrBox('<b>Rasm bilan soliştiring (sariq — şubhali) '+q(j.warning)+'</b><img src="'+url+'">'+G.map(([k,l])=>l.map((g,i)=>'<label>'+(k==='col'?'Ustunlar ':'Qatorlar ')+(g.from+1)+'–'+(g.to+1)+' <input data-g="'+k+i+'" value="'+q(g.name)+'"></label>').join('')).join('')+'<div class="oscroll"><table><tr>'+(hasRN?'<th></th>':'')+C.map(c=>'<th><input data-h="'+c+'" value="'+q(col[c])+'" placeholder="avto"></th>').join('')+'</tr>'
-    +j.data.map((row,r)=>'<tr>'+(hasRN?'<td><input data-n="'+r+'" value="'+q(rn[r])+'"></td>':'')+C.map(c=>'<td><input data-r="'+r+'" data-c="'+c+'" class="'+(bad.has(r+','+c)?'odd':'')+'" value="'+q(row[c])+'"></td>').join('')+'</tr>').join('')+'</table></div><button data-a="ok">Jadvalga qöşiş</button>');
-  d.firstChild.classList.add('owide');
+  const ZB='<button data-z="-">−</button><span class="ozp">100%</span><button data-z="+">+</button>';
+  const d=ocrBox('<b>Rasm bilan soliştiring (sariq — şubhali) '+q(j.warning)+'</b><div class="orev"><div class="opane"><div class="otool">'+ZB+'</div><div class="oimg"><img src="'+url+'"></div></div><div class="otab">'+G.map(([k,l])=>l.map((g,i)=>'<label>'+(k==='col'?'Ustunlar ':'Qatorlar ')+(g.from+1)+'–'+(g.to+1)+' <input data-g="'+k+i+'" value="'+q(g.name)+'"></label>').join('')).join('')+'<div class="oscroll"><table><tr>'+(hasRN?'<th></th>':'')+C.map(c=>'<th><input data-h="'+c+'" value="'+q(col[c])+'" placeholder="avto"></th>').join('')+'</tr>'
+    +j.data.map((row,r)=>'<tr>'+(hasRN?'<td><input data-n="'+r+'" value="'+q(rn[r])+'"></td>':'')+C.map(c=>'<td><input data-r="'+r+'" data-c="'+c+'" class="'+(bad.has(r+','+c)?'odd':'')+'" value="'+q(row[c])+'"></td>').join('')+'</tr>').join('')+'</table></div></div></div><button data-a="ok">Jadvalga qöşiş</button>');
+  d.firstChild.classList.add('oreview');
+  let zm=100; d.addEventListener('click',e=>{ const z=e.target.dataset.z; if(!z) return;
+    zm=Math.max(50,Math.min(400,zm+(z==='+'?25:-25))); d.querySelector('.oimg img').style.width=zm+'%'; d.querySelector('.ozp').textContent=zm+'%'; });
   d.addEventListener('click',e=>{ if(e.target.dataset.a!=='ok') return;
     addTable(j.data.length,nc,j.title||'');
     cols.forEach((c,i)=>{ d.querySelectorAll('[data-c="'+i+'"]').forEach(x=>{ cellData[c.id][+x.dataset.r]=x.value.trim().replace(/[−–—]/g,'-').replace(',','.'); });
