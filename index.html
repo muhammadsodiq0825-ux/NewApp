@@ -868,7 +868,10 @@ table.lab thead tr.grow th{position:static}
 html.tg-mob .oreview.otg{padding-top:calc(max(var(--tg-safe-area-inset-top,0px),24px) + max(var(--tg-content-safe-area-inset-top,0px),44px) + 4px)}
 html.tg-mob .oreview.otg .ohead{min-height:0;padding-right:0}
 .ohint{font-weight:400;font-size:13px;color:#475569;margin-left:8px}
-.orev{display:flex;gap:10px;flex:1;min-height:0}
+.orev{display:flex;gap:4px;flex:1;min-height:0}
+.osplit{flex:0 0 12px;cursor:col-resize;touch-action:none;border-radius:6px;background:#cbd5e1;position:relative}
+.osplit::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:36px;margin:-18px 0 0 -2px;border-radius:2px;background:#64748b}
+.osplit:hover,.osplit.on{background:#93c5fd}
 .opane{flex:1 1 0;min-width:0;display:flex;flex-direction:column;min-height:0;border:1px solid #cbd5e1;border-radius:10px;overflow:hidden}
 .otool{display:flex;gap:8px;align-items:center;justify-content:center;padding:6px;background:#f1f5f9}
 .otool button{padding:6px 14px!important}
@@ -877,7 +880,7 @@ html.tg-mob .oreview.otg .ohead{min-height:0;padding-right:0}
 .oimg img{display:block;width:100%;max-width:none;height:auto}
 .otab{flex:0 0 auto;max-width:55%;min-width:0;overflow:auto;display:flex;flex-direction:column;gap:8px}
 .otab .oscroll{overflow:visible}
-@media(max-width:800px){.ohead{flex-wrap:wrap}.ohead b{flex:1 1 100%}.oact{margin-left:auto}.orev{flex-direction:column}.opane{flex:0 0 44%}.otab{flex:1 1 auto;max-width:none}}
+@media(max-width:800px){.osplit{flex:0 0 16px;cursor:row-resize}.osplit::after{width:36px;height:4px;margin:-2px 0 0 -18px}.ohead{flex-wrap:wrap}.ohead b{flex:1 1 100%}.oact{margin-left:auto}.orev{flex-direction:column}.opane{flex:0 0 44%}.otab{flex:1 1 auto;max-width:none}}
 .oscroll{overflow:auto;flex-shrink:0}
 .oscroll input{width:80px;padding:6px}
 .oscroll input.odd{background:#fde68a}
@@ -7281,11 +7284,9 @@ async function ocrSend(url){
   finally{ clearInterval(tm); }
 }
 function ocrZoom(d){
-  const pane=d.querySelector('.oimg'), img=pane.querySelector('img'), lab=d.querySelector('.ozp'); let z=100;
+  const pane=d.querySelector('.oimg'), img=pane.querySelector('img'), lab={}; let z=100;
   const set=(nz,cx,cy)=>{ nz=Math.max(50,Math.min(500,nz)); if(Math.abs(nz-z)<.01) return; const r=nz/z, sl=pane.scrollLeft, st=pane.scrollTop;
     z=nz; img.style.width=z+'%'; pane.scrollLeft=(sl+cx)*r-cx; pane.scrollTop=(st+cy)*r-cy; lab.textContent=Math.round(z)+'%'; };
-  const mid=()=>[pane.clientWidth/2,pane.clientHeight/2];
-  d.addEventListener('click',e=>{ const q=e.target.dataset.z; if(!q) return; const [x,y]=mid(); set(z+(q==='+'?25:-25),x,y); });
   // Kompyuter: g'ildirak bilan yaqinlaştiriş (siçqoncha körsatgan nuqta qimirlamaydi), sürib siljitiş, ikki marta bosiş — 100%
   img.draggable=false; img.addEventListener('dragstart',e=>e.preventDefault());
   d.addEventListener('wheel',e=>{ if(!pane.contains(e.target)) return; e.preventDefault(); e.stopPropagation();
@@ -7304,16 +7305,25 @@ function ocrZoom(d){
     set(p0[1]*dist(t)/p0[0],(t[0].clientX+t[1].clientX)/2-b.left,(t[0].clientY+t[1].clientY)/2-b.top); },{passive:false});
   pane.addEventListener('touchend',e=>{ if(e.touches.length<2) p0=null; });
 }
+function ocrSplit(d){
+  const orev=d.querySelector('.orev'), sp=d.querySelector('.osplit'), tab=d.querySelector('.otab'), pane=d.querySelector('.opane'); let on=false;
+  sp.addEventListener('pointerdown',e=>{ on=true; try{ sp.setPointerCapture(e.pointerId); }catch(_){} sp.classList.add('on'); e.preventDefault(); });
+  sp.addEventListener('pointermove',e=>{ if(!on) return; const rb=orev.getBoundingClientRect(), col=getComputedStyle(orev).flexDirection==='column';
+    if(!col){ const w=Math.max(120,Math.min(rb.width-170,rb.right-e.clientX-5)); tab.style.flex='0 0 '+w+'px'; tab.style.maxWidth='none'; }
+    else{ const h=Math.max(70,Math.min(rb.height-110,e.clientY-rb.top-7)); pane.style.flex='0 0 '+h+'px'; } });
+  const end=()=>{ on=false; sp.classList.remove('on'); };
+  sp.addEventListener('pointerup',end); sp.addEventListener('pointercancel',end);
+  sp.addEventListener('dblclick',()=>{ tab.style.flex=''; tab.style.maxWidth=''; pane.style.flex=''; });
+}
 function ocrReview(j,url){
   const nc=Math.max(...j.data.map(r=>r.length)), bad=new Set((j.doubtful||[]).map(String)), q=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
   const col=j.columns||[], rn=j.rows||[], hasRN=rn.some(Boolean), C=[...Array(nc).keys()];
   const G=[['col',j.column_groups||[]],['row',j.row_groups||[]]];
-  const ZB='<button data-z="-">−</button><span class="ozp">100%</span><button data-z="+">+</button>';
-  const d=ocrBox('<div class="ohead"><b>Rasm bilan soliştiring (sariq — şubhali) '+q(j.warning)+'<span class="ohint">siçqoncha g\'ildiragi / ikki barmoq — yaqinlaştiriş; sürib siljitiş mumkin</span></b><span class="oact"></span></div><div class="orev"><div class="opane"><div class="otool">'+ZB+'</div><div class="oimg"><img src="'+url+'"></div></div><div class="otab">'+G.map(([k,l])=>l.map((g,i)=>'<label>'+(k==='col'?'Ustunlar ':'Qatorlar ')+(g.from+1)+'–'+(g.to+1)+' <input data-g="'+k+i+'" value="'+q(g.name)+'"></label>').join('')).join('')+'<div class="oscroll"><table><tr>'+(hasRN?'<th></th>':'')+C.map(c=>'<th><input data-h="'+c+'" value="'+q(col[c])+'" placeholder="avto"></th>').join('')+'</tr>'
+  const d=ocrBox('<div class="ohead"><b>Rasm bilan soliştiring (sariq — şubhali) '+q(j.warning)+'<span class="ohint">siçqoncha g\'ildiragi / ikki barmoq — yaqinlaştiriş; sürib siljitiş mumkin</span></b><span class="oact"></span></div><div class="orev"><div class="opane"><div class="oimg"><img src="'+url+'"></div></div><div class="osplit" title="Çegarani sürib siljiting"></div><div class="otab">'+G.map(([k,l])=>l.map((g,i)=>'<label>'+(k==='col'?'Ustunlar ':'Qatorlar ')+(g.from+1)+'–'+(g.to+1)+' <input data-g="'+k+i+'" value="'+q(g.name)+'"></label>').join('')).join('')+'<div class="oscroll"><table><tr>'+(hasRN?'<th></th>':'')+C.map(c=>'<th><input data-h="'+c+'" value="'+q(col[c])+'" placeholder="avto"></th>').join('')+'</tr>'
     +j.data.map((row,r)=>'<tr>'+(hasRN?'<td><input data-n="'+r+'" value="'+q(rn[r])+'"></td>':'')+C.map(c=>'<td><input data-r="'+r+'" data-c="'+c+'" class="'+(bad.has(r+','+c)?'odd':'')+'" value="'+q(row[c])+'"></td>').join('')+'</tr>').join('')+'</table></div></div></div><button data-a="ok">Jadvalga qöşiş</button>');
   d.firstChild.classList.add('oreview'); try{ const w=window.Telegram&&Telegram.WebApp; if(w&&(w.isFullscreen||w.initData||window.__tgInit||(w.platform&&w.platform!=='unknown'))) d.firstChild.classList.add('otg'); }catch(_){}
   d.querySelector('.oact').append(d.querySelector('[data-a=ok]'),d.querySelector('[data-a=no]'));
-  ocrZoom(d);
+  ocrZoom(d); ocrSplit(d);
   d.addEventListener('click',e=>{ if(e.target.dataset.a!=='ok') return;
     addTable(j.data.length,nc,j.title||'');
     cols.forEach((c,i)=>{ d.querySelectorAll('[data-c="'+i+'"]').forEach(x=>{ cellData[c.id][+x.dataset.r]=x.value.trim().replace(/[−–—]/g,'-').replace(',','.'); });
