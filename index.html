@@ -714,6 +714,12 @@ table.lab tbody tr.sel-on td,table.lab tbody td.sel-on,table.lab tfoot td.sel-on
 table.lab thead th.sel-on,table.lab.sel-all thead th{background:#9fc3ff!important}
 .sel-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding:9px 12px;border:1px solid #9fc3ff;background:#eaf2ff;border-radius:12px}
 .sel-bar[hidden]{display:none}
+.sel-bar{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:550;box-shadow:0 6px 18px rgba(15,23,42,.18)}
+table.lab tbody td.rng-on{background:#cfe0ff!important}
+body.rng-drag,body.rng-drag *{user-select:none!important;-webkit-user-select:none!important;cursor:cell!important}
+table.lab tbody td[data-ci],table.lab td.rowhead,table.lab thead th .hview,table.lab thead th .hcell{-webkit-touch-callout:none}
+table.lab thead th .hview{user-select:none;-webkit-user-select:none}
+
 .sel-lbl{font-weight:700;color:#1d4ed8;font-size:13.5px;margin-right:4px}
 .sel-btns{display:flex;flex-wrap:wrap;gap:6px}
 .sel-btns .btn{width:auto;flex:0 0 auto}
@@ -2105,6 +2111,7 @@ window.addEventListener('resize', syncTopbarHeight);
 let cols = [];
 let consts = [];      // o'zgarmas kattaliklar: {id,name,expr,value,ok}
 let constVals = {};   // name -> qiymat
+let RNG = null;       // sürib belgilangan kataklar diapazoni: {r1,c1,r2,c2} (r — qator, c — ustun indeksi)
 let SEL = null;       // jadvalda belgilangan qator/ustun: {kind:'row'|'col'|'all', a, b}
 let constSeq = 0;
 let rowCount = 0;
@@ -2650,14 +2657,14 @@ function bindPreview(inpId, prevId){
 /* ═══ JADVALLAR (ustunlar va kattalik nomlari hammasi uçun umumiy, qatorlar/qiymatlar har jadvalda alohida) ═══ */
 let tables=[{id:'t1',name:'',rowCount:0,cellData:{},rowNames:[],hasRowNames:false,cols:[]}], curTab=0, tabSeq=1;
 function saveTab(){ const T=tables[curTab]; T.cols=cols; T.rowCount=rowCount; T.cellData=cellData; T.rowNames=rowNames; T.hasRowNames=hasRowNames; }
-function loadTab(i){
+function loadTab(i){ RNG=null;
   curTab=i; const T=tables[i];
   cols=T.cols; rowCount=T.rowCount; cellData=T.cellData; hasRowNames=T.hasRowNames;
   rowNames=T.rowNames=Array.from({length:rowCount},(_,k)=>T.rowNames[k]||'');
   cols.forEach(c=>{ if(c.kind==='data'){ if(!cellData[c.id]) cellData[c.id]=[]; while(cellData[c.id].length<rowCount) cellData[c.id].push(''); } });
 }
 function tabName(i){ return tables[i].name || (t('tableDefault')+' '+(i+1)); }
-function switchTab(i){ if(i===curTab) return; SEL=null; saveTab(); loadTab(i); render(); }
+function switchTab(i){ if(i===curTab) return; SEL=null; RNG=null; saveTab(); loadTab(i); render(); }
 function addTable(n0,nc0,nm0){
   saveTab(); const n=Math.max(1,parseInt(n0!=null?n0:document.getElementById('initRows').value)||5), nc=Math.max(1,parseInt(nc0!=null?nc0:document.getElementById('initCols').value)||3);
   const nt={id:'t'+(++tabSeq),name:nm0||'',rowCount:n,cellData:{},rowNames:new Array(n).fill(''),hasRowNames:false,cols:[]};
@@ -2996,7 +3003,7 @@ function addRow(){
   cols.forEach(c=>{ if(c.kind==='data') cellData[c.id].push(''); });
   render();
 }
-function removeRow(idx){
+function removeRow(idx){ RNG=null;
   if(rowCount<=1) return;
   cols.forEach(c=>{ if(c.kind==='data') cellData[c.id].splice(idx,1); });
   RG().splice(idx,1); rowNames.splice(idx,1);
@@ -3029,7 +3036,7 @@ function removeRowNameColumn(){
   rowNames=new Array(rowCount).fill('');
   render();
 }
-function removeColumn(id){
+function removeColumn(id){ RNG=null;
   const col=findCol(id);
   if(!col) return;
   let toRemove=[id];
@@ -3534,15 +3541,15 @@ function handleCellKeydown(e){
    • qator/ustun orasiga siçqonça (barmoq) olib borilsa «＋» çiqadi — bosilsa şu joyga böş qator/ustun qöşiladi;
    • qator raqami / ustun belgisi (DATA) bosilsa qator/ustun töliq belgilanadi (Excel kabi): nusxa oliş, tozalaş, öçiriş, qöyiş
    ════════════════════════════════════════════════ */
-function insertRowsAt(idx, n){
+function insertRowsAt(idx, n){ RNG=null;
   n=Math.max(1,n|0); idx=Math.max(0,Math.min(rowCount,idx));
   if(!cols.some(c=>c.kind==='data')){ showMsg('tableMsg',t('needBuildFirst'),false); return; }
   cols.forEach(c=>{ if(c.kind==='data'){ for(let i=0;i<n;i++) cellData[c.id].splice(idx,0,''); } });
   const rg=RG(), a=rg[idx-1], g=a&&rg[idx]&&a.id===rg[idx].id?a:null;
   for(let i=0;i<n;i++){ rowNames.splice(idx,0,''); rg.splice(idx,0,g); }
-  rowCount+=n; SEL=null; render();
+  rowCount+=n; SEL=null; RNG=null; render();
 }
-function insertColumnAt(idx){
+function insertColumnAt(idx){ RNG=null;
   if(rowCount===0){ showMsg('tableMsg',t('needBuildFirst'),false); return; }
   idx=Math.max(0,Math.min(cols.length,idx));
   while(idx<cols.length && cols[idx].parent) idx++;          // Δ va ε% ustunlari özining formula ustunidan ajralmasin
@@ -3550,7 +3557,7 @@ function insertColumnAt(idx){
   const L=cols[idx-1], R=cols[idx];
   cols.splice(idx,0,Object.assign({id, header:autoName(curTab,dc+1), kind:'data'}, L&&R&&L.gid&&L.gid===R.gid?{gid:L.gid,gname:L.gname}:{}));
   cellData[id]=new Array(rowCount).fill('');
-  SEL=null; render();
+  SEL=null; RNG=null; render();
 }
 function selNorm(){ if(!SEL) return null; return {kind:SEL.kind, a:Math.min(SEL.a,SEL.b), b:Math.max(SEL.a,SEL.b)}; }
 function selValid(){
@@ -3595,7 +3602,7 @@ function selDelete(){
     const n=s.b-s.a+1;
     if(n>=rowCount){ cols.forEach(c=>{ if(c.kind==='data') cellData[c.id]=['']; }); rowNames=['']; rowCount=1; }
     else { cols.forEach(c=>{ if(c.kind==='data') cellData[c.id].splice(s.a,n); }); RG().splice(s.a,n); rowNames.splice(s.a,n); rowCount-=n; }
-    SEL=null; render();
+    SEL=null; RNG=null; render();
   } else if(s.kind==='col'){
     const ids=cols.slice(s.a,s.b+1).map(c=>c.id); SEL=null;
     ids.forEach(id=>{ if(cols.some(c=>c.id===id)) removeColumn(id); });
@@ -3616,6 +3623,9 @@ function applySelUI(){
   tbl.querySelectorAll('.sel-on').forEach(el=>el.classList.remove('sel-on'));
   tbl.classList.remove('sel-all');
   const bar=document.getElementById('selBar'); if(!bar) return;
+  if(SEL && RNG) RNG=null;
+  paintRange();
+  if(!SEL && RNG && rngValid()){ rngBar(bar); return; }
   if(!selValid()){ bar.hidden=true; return; }
   const s=selNorm();
   if(s.kind==='all') tbl.classList.add('sel-all');
@@ -7237,11 +7247,18 @@ function pickTarget(el){ const h=el.closest('thead th[data-ci]'); if(h) return [
 (function(){
   const tb=document.getElementById('labTable'), wrap=tb.closest('.table-wrap'); let tm=0,x=0,y=0,held=false;
   const stop=()=>clearTimeout(tm);
+  // Telefonda brauzer ~0.5 s ushlab turilganda özining uzoq bosiş (kontekst menyu / matn belgilaş) rejimini boşlaydi va
+  // pointercancel yuboradi — 1.5 s taymer shundan oldin öçib ketardi. Shuning uçun barmoq uçun taymer qisqa (0.45 s),
+  // pointercancel esa faqat dastlabki 0.3 s ichida (= sürilgan, ya'ni skroll) taymerni to'xtatadi.
+  let t0=0;
   tb.addEventListener('pointerdown',e=>{ held=false; stop(); if(PICK||e.target.closest('button,input')) return;
-    const p=pickTarget(e.target); if(!p) return; x=e.clientX; y=e.clientY;
-    tm=setTimeout(()=>{ held=true; SEL=null; applySelUI(); startPick(p[0],p[1]); if(navigator.vibrate) navigator.vibrate(40); },1500); },true);
-  tb.addEventListener('pointermove',e=>{ if(Math.hypot(e.clientX-x,e.clientY-y)>10) stop(); },true);
-  ['pointerup','pointercancel'].forEach(n=>tb.addEventListener(n,stop,true));
+    const p=pickTarget(e.target); if(!p) return; x=e.clientX; y=e.clientY; t0=Date.now();
+    const finger=e.pointerType==='touch'||e.pointerType==='pen';
+    tm=setTimeout(()=>{ held=true; SEL=null; RNG=null; applySelUI(); startPick(p[0],p[1]); if(navigator.vibrate) navigator.vibrate(40); },finger?450:1500); },true);
+  tb.addEventListener('pointermove',e=>{ if(Math.hypot(e.clientX-x,e.clientY-y)>(e.pointerType==='mouse'?10:14)) stop(); },true);
+  tb.addEventListener('pointerup',stop,true);
+  tb.addEventListener('pointercancel',e=>{ if(e.pointerType==='mouse'||Date.now()-t0<300) stop(); },true);
+  wrap.addEventListener('scroll',stop,{passive:true});
   tb.addEventListener('contextmenu',e=>{ if(pickTarget(e.target)) e.preventDefault(); });
   tb.addEventListener('click',e=>{ if(held){ held=false; e.stopPropagation(); e.preventDefault(); return; }
     if(!PICK) return; const p=pickTarget(e.target); if(!p||p[0]!==PICK.kind) return;
@@ -7250,6 +7267,252 @@ function pickTarget(el){ const h=el.closest('thead th[data-ci]'); if(h) return [
     document.getElementById('insBtn').hidden=document.getElementById('insLine').hidden=true;
     d.dataset.k==='row'?insertRowsAt(+d.dataset.i,1):insertColumnAt(+d.dataset.i); });
 })();
+/* ════════════════════════════════════════════════
+   JADVAL: kataklarni SÜRIB (telefonda: ½ soniya ushlab sürib) belgilaş — Excel/Word kabi.
+   Belgilangan diapazonni nusxalaş (Excel yoki «vergul bilan» ro'yxat), kesiş, tozalaş.
+   ════════════════════════════════════════════════ */
+const RT={
+  uz:{lbl:'{r}×{c} katak belgilandi', copy:'Nusxa (Excel)', copyL:'Nusxa (vergul bilan)',
+      copyLTip:'Ustun: 1,⏎2,⏎3 · Qator: 1, 2, 3 (böş kataklar tashlanadi)', cut:'Kesiş', clear:'Tozalaş', cancel:'Bekor',
+      cutDone:'Kesib olindi (nusxa xotirada)', cleared:'Tozalandi', calc:'Hisoblangan kataklarni kesib/tozalab bölmaydi',
+      tapHint:' · diapazon oxirini özgartiriş uçun boşqa katakni bosing'},
+  en:{lbl:'{r}×{c} cells selected', copy:'Copy (Excel)', copyL:'Copy (comma list)',
+      copyLTip:'Column: 1,⏎2,⏎3 · Row: 1, 2, 3 (empty cells are skipped)', cut:'Cut', clear:'Clear', cancel:'Cancel',
+      cutDone:'Cut (copy is in the clipboard)', cleared:'Cleared', calc:'Calculated cells cannot be cut or cleared',
+      tapHint:' · tap another cell to change the end of the range'},
+  ru:{lbl:'Выбрано ячеек: {r}×{c}', copy:'Копировать (Excel)', copyL:'Копировать (через запятую)',
+      copyLTip:'Столбец: 1,⏎2,⏎3 · Строка: 1, 2, 3 (пустые ячейки пропускаются)', cut:'Вырезать', clear:'Очистить', cancel:'Отмена',
+      cutDone:'Вырезано (копия в буфере)', cleared:'Очищено', calc:'Вычисляемые ячейки нельзя вырезать или очистить',
+      tapHint:' · нажмите другую ячейку, чтобы изменить конец диапазона'}
+};
+const rt=k=>(RT[lang]||RT.uz)[k];
+
+function rngValid(){
+  if(!RNG) return false;
+  if(RNG.r1>=rowCount||RNG.c1>=cols.length||RNG.r1<0||RNG.c1<0){ RNG=null; return false; }
+  RNG.r2=Math.max(0,Math.min(RNG.r2,rowCount-1)); RNG.c2=Math.max(0,Math.min(RNG.c2,cols.length-1));
+  return true;
+}
+function rngNorm(){ return {r1:Math.min(RNG.r1,RNG.r2), r2:Math.max(RNG.r1,RNG.r2), c1:Math.min(RNG.c1,RNG.c2), c2:Math.max(RNG.c1,RNG.c2)}; }
+function rngCellTxt(c,r){
+  if(c.kind==='data'){ const v=(cellData[c.id]||[])[r]; return v===undefined||v===null?'':String(v); }
+  const v=valueAt(c,r); return isNaN(v)?'':String(+v.toPrecision(12));
+}
+function rngGrid(){
+  const n=rngNorm(), g=[];
+  for(let r=n.r1;r<=n.r2;r++){ const row=[]; for(let ci=n.c1;ci<=n.c2;ci++) row.push(rngCellTxt(cols[ci],r)); g.push(row); }
+  return g;
+}
+// list=false: Excel (katak orasi — Tab, qator orasi — yangi qator); list=true: «1,⏎2,⏎3» (ustun) yoki «1, 2, 3» (qator)
+function rngText(list){
+  const g=rngGrid();
+  if(!list) return g.map(r=>r.join('\t')).join('\n');
+  const rows=g.map(r=>r.filter(v=>v!==''));
+  if(g[0].length===1) return rows.map(r=>r[0]).filter(v=>v!==undefined).join(',\n');
+  if(g.length===1) return rows[0].join(', ');
+  return rows.filter(r=>r.length).map(r=>r.join(', ')).join(',\n');
+}
+function rngDataCells(){
+  const n=rngNorm(), out=[];
+  for(let ci=n.c1;ci<=n.c2;ci++){ const c=cols[ci]; if(c&&c.kind==='data') for(let r=n.r1;r<=n.r2;r++) out.push([c,r]); }
+  return out;
+}
+function rngDoCopy(list){
+  if(!rngValid()) return;
+  copyText(rngText(list)).then(ok=>showMsg('tableMsg', ok?t('selCopied'):t('selCopyFail'), !!ok));
+}
+function rngDoClear(msg){
+  if(!rngValid()) return;
+  const L=rngDataCells();
+  if(!L.length){ showMsg('tableMsg',rt('calc'),false); return; }
+  L.forEach(([c,r])=>{ cellData[c.id][r]=''; });
+  _dirtyCells=false; render(); showMsg('tableMsg',msg||rt('cleared'),true);
+}
+function rngDoCut(){
+  if(!rngValid()) return;
+  const L=rngDataCells();
+  if(!L.length){ rngDoCopy(false); return; }
+  copyText(rngText(false)).then(ok=>{ if(!ok){ showMsg('tableMsg',t('selCopyFail'),false); return; } rngDoClear(rt('cutDone')); });
+}
+function clearRange(){ RNG=null; applySelUI(); }
+function paintRange(){
+  const tb=document.getElementById('labTable'); if(!tb) return;
+  tb.querySelectorAll('.rng-on').forEach(el=>{ el.classList.remove('rng-on'); el.style.boxShadow=''; });
+  if(!RNG || SEL || !rngValid()) return;
+  const n=rngNorm();
+  tb.querySelectorAll('tbody tr').forEach(tr=>{
+    const r=+tr.dataset.r; if(r<n.r1||r>n.r2) return;
+    tr.querySelectorAll('td[data-ci]').forEach(td=>{
+      const ci=+td.dataset.ci; if(ci<n.c1||ci>n.c2) return;
+      const sh=['inset 0 0 0 1px rgba(37,99,235,.35)'];
+      if(r===n.r1) sh.push('inset 0 2px 0 #2563eb');
+      if(r===n.r2) sh.push('inset 0 -2px 0 #2563eb');
+      if(ci===n.c1) sh.push('inset 2px 0 0 #2563eb');
+      if(ci===n.c2) sh.push('inset -2px 0 0 #2563eb');
+      td.classList.add('rng-on'); td.style.boxShadow=sh.join(',');
+    });
+  });
+}
+function rngBar(bar){
+  const n=rngNorm();
+  bar.hidden=false;
+  document.getElementById('selLbl').textContent=rt('lbl').replace('{r}',n.r2-n.r1+1).replace('{c}',n.c2-n.c1+1)+(isTouchDevice?rt('tapHint'):'');
+  const box=document.getElementById('selBtns'); box.innerHTML='';
+  const add=(label,fn,tip)=>{ const b=document.createElement('button'); b.type='button'; b.className='btn btn-ghost btn-sm'; b.textContent=label; if(tip) b.title=tip; b.addEventListener('click',fn); box.appendChild(b); };
+  add(rt('copy'),()=>rngDoCopy(false));
+  add(rt('copyL'),()=>rngDoCopy(true),rt('copyLTip'));
+  add(rt('cut'),rngDoCut);
+  add(rt('clear'),()=>rngDoClear());
+  add(rt('cancel'),clearRange);
+}
+
+(function rangeSelect(){
+  const tb=document.getElementById('labTable'); if(!tb) return;
+  const wrap=tb.closest('.table-wrap');
+  let m=null, tt=null, last=null, raf=0, justDragged=false;
+
+  const cellOf=el=>{ const td=el&&el.closest?el.closest('tbody td[data-ci]'):null; return td?[+td.parentNode.dataset.r,+td.dataset.ci]:null; };
+  // Koordinata bo'yiça katakni topadi (jadvaldan çiqib ketsa — eng yaqin çetki katak)
+  function locate(x,y){
+    const rows=[...tb.tBodies[0].rows], ths=[...tb.tHead.rows[0].cells].filter(th=>th.dataset.ci!==undefined);
+    if(!rows.length||!ths.length) return null;
+    let r=rows.length-1, c=ths.length-1;
+    for(let i=0;i<rows.length;i++){ if(y<rows[i].getBoundingClientRect().bottom){ r=i; break; } }
+    for(let i=0;i<ths.length;i++){ if(x<ths[i].getBoundingClientRect().right){ c=i; break; } }
+    return [+rows[r].dataset.r,+ths[c].dataset.ci];
+  }
+  const blurActive=()=>{ try{ const ae=document.activeElement; if(ae&&ae!==document.body&&ae.blur) ae.blur(); closeCellKeypad(); }catch(_){} };
+  function begin(a){
+    SEL=null; try{ endPick(); }catch(_){} _lastPointerCell=null;
+    RNG={r1:a[0],c1:a[1],r2:a[0],c2:a[1]};
+    blurActive(); document.body.classList.add('rng-drag');
+    try{ window.getSelection().removeAllRanges(); }catch(_){}
+    applySelUI(); startTick();
+  }
+  function finish(){ cancelAnimationFrame(raf); document.body.classList.remove('rng-drag'); last=null; }
+  function updateTo(x,y){
+    const p=locate(x,y);
+    if(p&&RNG&&(RNG.r2!==p[0]||RNG.c2!==p[1])){ RNG.r2=p[0]; RNG.c2=p[1]; applySelUI(); }
+  }
+  // Sürganda jadval çetiga yaqinlaşsa — avtomatik siljiydi
+  function startTick(){
+    cancelAnimationFrame(raf);
+    const step=()=>{
+      if(!(m&&m.active)&&!(tt&&tt.active)) return;
+      if(last){
+        const wr=wrap?wrap.getBoundingClientRect():{left:0,right:innerWidth}, E=36; let dx=0, dy=0;
+        if(last.x<wr.left+E) dx=-16; else if(last.x>wr.right-E) dx=16;
+        if(last.y<50) dy=-14; else if(last.y>innerHeight-50) dy=14;
+        if(dx&&wrap) wrap.scrollLeft+=dx; if(dy) window.scrollBy(0,dy);
+        if(dx||dy) updateTo(last.x,last.y);
+      }
+      raf=requestAnimationFrame(step);
+    };
+    raf=requestAnimationFrame(step);
+  }
+
+  /* ── Kompyuter: sichqoncha bilan sürib belgilaş (Shift+bosiş — diapazonni uzaytiriş) ── */
+  tb.addEventListener('mousedown',e=>{
+    if(e.button!==0||PICK) return;
+    if(e.sourceCapabilities&&e.sourceCapabilities.firesTouchEvents) return;
+    const c=cellOf(e.target); if(!c) return;
+    if(e.shiftKey){
+      let a=null;
+      if(RNG&&rngValid()) a=[RNG.r1,RNG.c1];
+      else { const fa=document.activeElement; if(fa&&fa.classList&&fa.classList.contains('lab-cell-input')){ const td=fa.closest('td'); if(td) a=[+td.parentNode.dataset.r,+td.dataset.ci]; } }
+      if(a){ e.preventDefault(); SEL=null; RNG={r1:a[0],c1:a[1],r2:c[0],c2:c[1]}; blurActive(); applySelUI(); return; }
+    }
+    m={a:c,active:false};
+  },true);
+  document.addEventListener('mousemove',e=>{
+    if(!m) return;
+    if(!(e.buttons&1)){ if(m.active) finish(); m=null; return; }
+    const p=locate(e.clientX,e.clientY); if(!p) return;
+    if(!m.active){ if(p[0]===m.a[0]&&p[1]===m.a[1]) return; m.active=true; begin(m.a); }
+    last={x:e.clientX,y:e.clientY}; updateTo(e.clientX,e.clientY);
+  },true);
+  document.addEventListener('mouseup',()=>{
+    if(m&&m.active){ finish(); justDragged=true; setTimeout(()=>{ justDragged=false; },80); }
+    m=null;
+  },true);
+  tb.addEventListener('click',e=>{ if(justDragged){ justDragged=false; e.stopPropagation(); e.preventDefault(); } },true);
+
+  /* ── Telefon: katakni ½ soniya ushlab turib sürsangiz belgilanadi; qisqa bosiş — diapazon oxirini ko'çiradi ── */
+  const cancelTouch=()=>{ if(tt){ clearTimeout(tt.timer); if(tt.active) finish(); tt=null; } };
+  tb.addEventListener('touchstart',e=>{
+    if(PICK||e.touches.length!==1){ cancelTouch(); return; }
+    const c=cellOf(e.target); if(!c){ cancelTouch(); return; }
+    const p=e.touches[0];
+    clearTimeout(tt&&tt.timer);
+    tt={a:c,x:p.clientX,y:p.clientY,active:false,moved:false,had:!!(RNG&&rngValid())};
+    tt.timer=setTimeout(()=>{
+      if(!tt) return; tt.active=true; last={x:tt.x,y:tt.y}; begin(tt.a);
+      if(navigator.vibrate) navigator.vibrate(35);
+    },420);
+  },{capture:true,passive:true});
+  tb.addEventListener('touchmove',e=>{
+    if(!tt) return; const p=e.touches[0]; if(!p) return;
+    if(tt.active){ if(e.cancelable) e.preventDefault(); last={x:p.clientX,y:p.clientY}; updateTo(p.clientX,p.clientY); return; }
+    if(Math.hypot(p.clientX-tt.x,p.clientY-tt.y)>10){ tt.moved=true; clearTimeout(tt.timer); }
+  },{capture:true,passive:false});
+  const endTouch=e=>{
+    if(!tt) return; clearTimeout(tt.timer);
+    if(tt.active){ finish(); if(e.cancelable) e.preventDefault(); }
+    else if(e.type==='touchend'&&tt.had&&!tt.moved&&RNG&&rngValid()){
+      const n=rngNorm(), a=tt.a;
+      const inside=a[0]>=n.r1&&a[0]<=n.r2&&a[1]>=n.c1&&a[1]<=n.c2;
+      if(!inside){ if(e.cancelable) e.preventDefault(); RNG.r2=a[0]; RNG.c2=a[1]; applySelUI(); }  // tashqariga bosildi — diapazon uzayadi
+    }
+    tt=null;
+  };
+  tb.addEventListener('touchend',endTouch,{capture:true,passive:false});
+  tb.addEventListener('touchcancel',endTouch,{capture:true,passive:false});
+  // Uzoq bosganda brauzer menyusi / matn belgilaş çiqmasin
+  tb.addEventListener('contextmenu',e=>{ if(tt||(isTouchDevice&&cellOf(e.target))) e.preventDefault(); });
+  document.addEventListener('selectstart',e=>{ if(document.body.classList.contains('rng-drag')) e.preventDefault(); },true);
+  document.addEventListener('dragstart',e=>{ if(document.body.classList.contains('rng-drag')) e.preventDefault(); },true);
+
+  // Boşqa katakka kirsangiz (yozmoqçi bölsangiz) belgi öçadi
+  tb.addEventListener('focusin',e=>{
+    if(RNG&&!(m&&m.active)&&!(tt&&tt.active)&&e.target.classList&&e.target.classList.contains('lab-cell-input')){ RNG=null; applySelUI(); }
+  });
+
+  /* ── Klaviatura: Ctrl+C / Ctrl+X / Delete / Esc / Ctrl+V ── */
+  const inField=()=>{ const ae=document.activeElement, tg=ae&&ae.tagName; return tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT'||(ae&&ae.isContentEditable); };
+  document.addEventListener('keydown',e=>{
+    if(!RNG||SEL||inField()||!rngValid()) return;
+    const mod=e.ctrlKey||e.metaKey, k=(e.key||'').toLowerCase();
+    if(mod&&k==='c'){ e.preventDefault(); rngDoCopy(false); }
+    else if(mod&&k==='x'){ e.preventDefault(); rngDoCut(); }
+    else if(e.key==='Delete'||e.key==='Backspace'){ e.preventDefault(); rngDoClear(); }
+    else if(e.key==='Escape'){ clearRange(); }
+  });
+  document.addEventListener('paste',e=>{
+    if(!RNG||SEL||inField()||!rngValid()) return;
+    const cd=e.clipboardData||window.clipboardData; if(!cd) return;
+    const txt=cd.getData('text')||'', n=rngNorm();
+    const dataCols=cols.filter(c=>c.kind==='data'), first=cols.slice(n.c1,n.c2+1).find(c=>c.kind==='data');
+    if(!first) return;
+    e.preventDefault();
+    const grid=parsePasteText(txt);
+    if(grid){ RNG=null; applyPaste({dataset:{row:n.r1,colidx:dataCols.indexOf(first)}},grid); return; }
+    const v=txt.trim().replace(/[−–—]/g,'-').replace(',','.'); if(v==='') return;
+    rngDataCells().forEach(([c,r])=>{ cellData[c.id][r]=v; });
+    _dirtyCells=false; render();
+  });
+})();
+
+// Qo'llanma matniga qo'shimcha
+(function(){
+  const add={
+    uz:" Kataklarni Excel kabi belgilaş: sichqoncha bilan bir katakdan boşqasiga sürib (telefonda — katakni ½ soniya ushlab turib sürib) diapazonni belgilang, so'ng «Nusxa (Excel)», «Nusxa (vergul bilan)» (ustun: 1,⏎2,⏎3 · qator: 1, 2, 3), «Kesiş» yoki «Tozalaş» ni bosing. Bir neçta ustun/qatorni bitta nom ostiga birlaştiriş: ustun belgisi (DATA) yoki qator raqamini ushlab turing (kompyuterda ~1,5 soniya, telefonda ½ soniya), keyin kerakli ustun/qatorlarni bosib tanlang.",
+    en:" Select cells like in Excel: drag from one cell to another (on a phone — hold a cell for ½ s, then drag), then press “Copy (Excel)”, “Copy (comma list)” (column: 1,⏎2,⏎3 · row: 1, 2, 3), “Cut” or “Clear”. To merge several columns/rows under one name: press and hold the column tag (DATA) or the row number (~1.5 s on a computer, ½ s on a phone), then tap the columns/rows you need.",
+    ru:" Выделение ячеек как в Excel: протяните от одной ячейки к другой (на телефоне — удерживайте ячейку ½ с, затем тяните), потом нажмите «Копировать (Excel)», «Копировать (через запятую)» (столбец: 1,⏎2,⏎3 · строка: 1, 2, 3), «Вырезать» или «Очистить». Чтобы объединить несколько столбцов/строк под одним именем: удерживайте метку столбца (DATA) или номер строки (~1,5 с на компьютере, ½ с на телефоне), затем нажимайте нужные столбцы/строки."
+  };
+  Object.keys(add).forEach(l=>{ if(typeof I18N!=='undefined'&&I18N[l]) I18N[l].tableDesc=(I18N[l].tableDesc||'')+add[l]; });
+  try{ applyI18n(); }catch(_){}
+})();
+
 const ocrUrl=()=>String(window.TG_WORKER_URL||'').replace(/\/(send)?\/*$/,'')+'/ocr';
 function ocrBox(html){ const d=document.createElement('div'); d.className='gdlg'; d.innerHTML='<div>'+html+'<button data-a="no">'+gt(2)+'</button></div>';
   d.addEventListener('click',e=>{ if(e.target.dataset.a==='no') d.remove(); }); document.body.appendChild(d); return d; }
