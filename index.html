@@ -7232,23 +7232,25 @@ function ocrPick(){
 }
 async function ocrRun(file){
   try{
-    const bm=await createImageBitmap(file), k=Math.min(1,1800/Math.max(bm.width,bm.height));
+    const bm=await createImageBitmap(file), k=Math.min(1,1536/Math.max(bm.width,bm.height));
     let cv=document.createElement('canvas'); cv.width=bm.width*k; cv.height=bm.height*k; cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);
     const d=ocrBox('<b>Yozuv tik turibdimi?</b><img><button data-a="rot">⟳ Aylantiriş</button><button data-a="go">Öqiş</button>'), img=d.querySelector('img');
-    d.firstChild.classList.add('owide'); img.src=cv.toDataURL('image/jpeg',.85);
+    d.firstChild.classList.add('owide'); img.src=cv.toDataURL('image/jpeg',.8);
     d.addEventListener('click',e=>{ const a=e.target.dataset.a;
-      if(a==='rot'){ const n=document.createElement('canvas'); n.width=cv.height; n.height=cv.width; const x=n.getContext('2d'); x.translate(n.width,0); x.rotate(Math.PI/2); x.drawImage(cv,0,0); cv=n; img.src=cv.toDataURL('image/jpeg',.85); }
+      if(a==='rot'){ const n=document.createElement('canvas'); n.width=cv.height; n.height=cv.width; const x=n.getContext('2d'); x.translate(n.width,0); x.rotate(Math.PI/2); x.drawImage(cv,0,0); cv=n; img.src=cv.toDataURL('image/jpeg',.8); }
       if(a==='go'){ d.remove(); ocrSend(img.src); } });
   }catch(e){ showMsg('tableMsg','Rasmni oçib bölmadi: '+e.message,false); }
 }
 async function ocrSend(url){
-  const wait=ocrBox('<b>Rasm ikki marta öqilyapti, kuting…</b>');
+  const wait=ocrBox('<b>Rasm öqilyapti, kuting… <span id="ocrSec">0</span> s</b>');
+  const t0=Date.now(), tm=setInterval(()=>{ const e=document.getElementById('ocrSec'); if(e) e.textContent=Math.round((Date.now()-t0)/1000); },500);
   try{
-    const r=await fetch(ocrUrl(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:url.split(',')[1]})});
+    const r=await fetch(ocrUrl(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:url.split(',')[1]}),signal:AbortSignal.timeout(90000)});
     const j=await r.json().catch(()=>({error:'Worker /ocr javob bermadi'}));
     if(!r.ok||!j.data||!j.data.length) throw new Error(j.error||'Jadval topilmadi');
     if(!wait.isConnected) return; wait.remove(); ocrReview(j,url);
-  }catch(e){ if(!wait.isConnected) return; wait.remove(); showMsg('tableMsg','Öqib bölmadi: '+e.message,false); }
+  }catch(e){ if(!wait.isConnected) return; wait.remove(); showMsg('tableMsg','Öqib bölmadi: '+(e.name==='TimeoutError'?'javob juda sekin keldi, qayta urinib köring':e.message),false); }
+  finally{ clearInterval(tm); }
 }
 function ocrReview(j,url){
   const nc=Math.max(...j.data.map(r=>r.length)), bad=new Set((j.doubtful||[]).map(String)), q=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
