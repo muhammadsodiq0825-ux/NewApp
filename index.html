@@ -774,6 +774,17 @@ window.stampName=function(ext){
   var d=new Date(), p2=function(n){return String(n).padStart(2,'0');};
   return p2(d.getDate())+'-'+p2(d.getMonth()+1)+'-'+d.getFullYear()+'_'+p2(d.getHours())+'-'+p2(d.getMinutes())+'-'+p2(d.getSeconds())+ext;
 };
+/* Zaxira: Worker ishlamasa (limit tugagan, internet yöq...) faylni qurilmaning özida saqlaşga urinadi: avval "Ulaşiş" (share), bölmasa oddiy yuklab oliş */
+window.tgLocalSave=async function(blob,fname){
+  try{
+    var f=new File([blob],fname,{type:blob.type||'application/octet-stream'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){ await navigator.share({files:[f],title:fname}); return 'share'; }
+  }catch(e){ if(e&&e.name==='AbortError') return 'cancel'; }
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=fname;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ try{URL.revokeObjectURL(a.href);}catch(e){} },30000);
+  return 'anchor';
+};
 window.saveBlobFile=async function(blob,fname){
   var tg=window.Telegram&&Telegram.WebApp;
   var init=(tg&&tg.initData)||window.__tgInit||'';
@@ -795,8 +806,18 @@ window.saveBlobFile=async function(blob,fname){
       window.tgBeep();
       return 'tg';
     }catch(e){
-      window.tgToast('❌ Xato: '+(e&&e.message||e),12000);
-      try{ tg&&tg.showAlert('Xato: '+(e&&e.message||e)); }catch(_){}
+      var em=(e&&e.message)||String(e);
+      /* /start bosilmagan bölsa — foydalanuvchi özi tuzatişi kerak; qolgan hamma holatda (limit tugadi, internet, server xatosi) zaxira yuklab oliş */
+      if(!/\/start/.test(em)){
+        try{
+          var how=await window.tgLocalSave(blob,fname);
+          if(how==='cancel'){ window.tgToast('Bekor qilindi',3000); return 'cancel'; }
+          window.tgToast('⚠️ Bot orqali yuborib bölmadi ('+em.slice(0,80)+').\n'+(how==='share'?'Fayl "Ulaşiş" orqali saqlandi.':'Fayl qurilmaga yuklanmoqda. Tuşmasa, ilovani brauzerda oçib qayta urinib köring.'),12000);
+          return 'local';
+        }catch(_){}
+      }
+      window.tgToast('❌ Xato: '+em,12000);
+      try{ tg&&tg.showAlert('Xato: '+em); }catch(_){}
       throw e;
     }
   }
